@@ -156,7 +156,11 @@ class ContentResource extends Resource
                         static::parentPageSection($firstBlogId, $firstShopId),
                         static::tagsSection(),
                         static::menusSection(),
-                    ])->columnSpan(['lg' => 1]),
+                    ])->columnSpan(['lg' => 1])
+                    // Scope hook so the content-form sidebar sections (Visibility /
+                    // Where to put it / Tags / Menus) can be styled flat with hairline
+                    // dividers like the old admin, instead of separate elevated cards.
+                    ->extraAttributes(['class' => 'mw-content-sidebar']),
             ])->columns(3)->columnSpanFull(),
         ];
 
