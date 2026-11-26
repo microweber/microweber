@@ -803,7 +803,11 @@ class ContentResource extends Resource
                     // readers. Add aria-required="true" so AT users
                     // hear the requirement before submit. Mirrors
                     // the live-edit modal Title (task-66e507).
-                    ->extraInputAttributes(['aria-required' => 'true'])
+                    // Old-admin demo match: the full-form Title is a large
+                    // heading-style input (26px) under a 16px ink label. Scope
+                    // classes carry the styling (brand-classic .mw-fb-title-*).
+                    ->extraInputAttributes(['aria-required' => 'true', 'class' => 'mw-fb-title-input'])
+                    ->extraFieldWrapperAttributes(['class' => 'mw-fb-title-field'])
                     ->hintAction(
                         TranslateFieldAction::make('title')->label('')
                     )->columnSpanFull(),

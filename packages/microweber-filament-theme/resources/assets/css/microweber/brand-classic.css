@@ -653,3 +653,32 @@ html body.fi-panel-admin .mw-content-sidebar .fi-section-content-ctn {
 html body.fi-panel-admin .mw-content-sidebar .fi-section-header {
     padding: 16px 2px 8px !important;
 }
+
+/* ── Content-form Title field → old-admin large heading input ───────────────
+   Measured from the old admin (demo.microweber.org/v2 product edit): the Title
+   is a 26px / weight-500 borderless heading-style input under a 16px ink label
+   (ours was a 15px input with a 13px grey label). Scoped to the full-form Title
+   via .mw-fb-title-field / .mw-fb-title-input (set in ContentResource). */
+/* High-specificity compound so it beats the compact input rule
+   `body.fi-panel-admin .fi-fo-field .fi-input{font-size:15px !important}`. */
+html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .mw-fb-title-input.fi-input {
+    font-size: 26px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    min-height: 52px !important;
+}
+html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label,
+html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label label,
+html body.fi-panel-admin .fi-fo-field.mw-fb-title-field > label {
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    color: #182433 !important;
+}
+/* html.dark, NOT .dark html — `.dark` is the <html> element itself. */
+html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label,
+html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label label,
+html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field > label {
+    color: #e5e7eb !important;
+}
