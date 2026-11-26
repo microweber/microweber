@@ -175,10 +175,17 @@ body.fi-panel-admin .fi-ta:has(.mw-admin-empty-state-posts) .fi-ta-header-toolba
     background-color: #f6f8fb !important;
 }
 
-.dark .fi-resource-list-records-page .fi-header,
-.dark .fi-resource-create-record-page .fi-header,
-.dark .fi-resource-edit-record-page .fi-header,
-.dark .mw-records-page .fi-header {
+/* The `body.fi-panel-admin` qualifier is required: the generic dark header rule
+   `.dark body.fi-panel-admin .fi-header { background: transparent }` (0,3,1) —
+   which intentionally blends NON-sticky page headers into the canvas — otherwise
+   outranks this (0,3,0) and leaves the STICKY record-page header transparent, so
+   the form + tabs scroll through it and bleed over the "Create/Edit" title.
+   Adding body.fi-panel-admin lifts this to (0,4,1) so the sticky header stays
+   opaque. */
+.dark body.fi-panel-admin .fi-resource-list-records-page .fi-header,
+.dark body.fi-panel-admin .fi-resource-create-record-page .fi-header,
+.dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header,
+.dark body.fi-panel-admin .mw-records-page .fi-header {
     background-color: #0d0f14 !important;
 }
 

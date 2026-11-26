@@ -58,7 +58,7 @@ function rewritePanelToken(member, panelClass) {
  */
 function broadenPanelScope(cssText) {
     const root = postcss.parse(cssText);
-    const PANELS = ['fi-panel-profile', 'fi-panel-vendor', 'fi-panel-admin-newsletter'];
+    const PANELS = ['fi-panel-profile', 'fi-panel-vendor', 'fi-panel-admin-newsletter', 'fi-panel-admin-billing'];
     let cloned = 0;
 
     root.walkRules((rule) => {

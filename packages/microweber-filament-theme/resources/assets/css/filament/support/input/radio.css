@@ -77,3 +77,25 @@
     color: #d63939 !important;
   }
 }
+
+/* Dark mode: the pills above had no dark counterpart, so they kept their light
+   pastel backgrounds on the dark canvas, and a generic dark form-text rule
+   repainted the inner label text white — leaving "Unpublished" white-on-pale-pink
+   (invisible). Re-tint both pills as dark semantic washes with a light-but-colored
+   label, and force the inner text to match (beats the generic white rule). */
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="1"]) {
+  background-color: rgba(47, 179, 68, 0.18) !important;
+  color: #5fd37a !important;
+}
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="0"]) {
+  background-color: rgba(214, 57, 57, 0.20) !important;
+  color: #f28b8b !important;
+}
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="1"]) .fi-fo-radio-label-text,
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="1"]) .fi-fo-radio-label-text p {
+  color: #5fd37a !important;
+}
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="0"]) .fi-fo-radio-label-text,
+.dark .mw-visibility-radio .fi-fo-radio-label:has(input[value="0"]) .fi-fo-radio-label-text p {
+  color: #f28b8b !important;
+}

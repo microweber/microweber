@@ -201,6 +201,19 @@ body.fi-panel-admin .fi-ta:has(.fi-ta-header-cell) {
   }
 }
 
+/* Dark mode: the white header-row rule above has no dark counterpart, so the
+   whole header band (TIME / LEVEL / CHANNEL / MESSAGE on Logs, column headers on
+   Users and every other header table) rendered WHITE on the dark canvas. Mirror
+   the light rule with dark values. The `.dark` prefix lifts specificity one class
+   above the light !important rule, so this wins regardless of source order. */
+.dark body.fi-panel-admin .fi-ta:has(.fi-ta-header-cell) thead tr > *,
+.dark body.fi-panel-admin .fi-ta:has(.fi-ta-header-cell) .fi-ta-header-cell,
+.dark body.fi-panel-admin .fi-ta:has(.fi-ta-header-cell) .fi-ta-selection-header-cell,
+.dark body.fi-panel-admin .fi-ta:has(.fi-ta-header-cell) .fi-ta-actions-header-cell {
+  background-color: #111827 !important;
+  border-bottom-color: #374151 !important;
+}
+
 /* ============================================================================ */
 /* Standard column widths — consistent across all table resources */
 /* ============================================================================ */
