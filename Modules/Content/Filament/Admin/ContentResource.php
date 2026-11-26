@@ -156,11 +156,7 @@ class ContentResource extends Resource
                         static::parentPageSection($firstBlogId, $firstShopId),
                         static::tagsSection(),
                         static::menusSection(),
-                    ])->columnSpan(['lg' => 1])
-                    // Scope hook so the content-form sidebar sections (Visibility /
-                    // Where to put it / Tags / Menus) can be styled flat with hairline
-                    // dividers like the old admin, instead of separate elevated cards.
-                    ->extraAttributes(['class' => 'mw-content-sidebar']),
+                    ])->columnSpan(['lg' => 1]),
             ])->columns(3)->columnSpanFull(),
         ];
 
@@ -803,11 +799,7 @@ class ContentResource extends Resource
                     // readers. Add aria-required="true" so AT users
                     // hear the requirement before submit. Mirrors
                     // the live-edit modal Title (task-66e507).
-                    // Old-admin demo match: the full-form Title is a large
-                    // heading-style input (26px) under a 16px ink label. Scope
-                    // classes carry the styling (brand-classic .mw-fb-title-*).
-                    ->extraInputAttributes(['aria-required' => 'true', 'class' => 'mw-fb-title-input'])
-                    ->extraFieldWrapperAttributes(['class' => 'mw-fb-title-field'])
+                    ->extraInputAttributes(['aria-required' => 'true'])
                     ->hintAction(
                         TranslateFieldAction::make('title')->label('')
                     )->columnSpanFull(),

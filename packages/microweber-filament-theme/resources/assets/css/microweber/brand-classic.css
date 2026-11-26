@@ -614,71 +614,8 @@ html body.fi-panel-admin .fi-section-content-ctn {
     padding: 14px 24px !important;
 }
 
-/* ── Content-form sidebar (Add/Edit content) → old-admin flat style ─────────
-   The sidebar column (Visibility / Where to put it / Tags / Menus) rendered as
-   separate elevated cards with gaps between them. The old admin shows them as
-   FLAT sections on the panel, separated by hairline dividers — one continuous
-   list, no card chrome. Scoped via `.mw-content-sidebar` (set on the sidebar
-   Group in ContentResource::mainFormSchema). */
-body.fi-panel-admin .mw-content-sidebar .fi-section {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-}
-/* Collapse the inter-section gap so the dividers read as a continuous rhythm
-   (the default grid gap spaced them apart as separate cards). */
-body.fi-panel-admin .mw-content-sidebar .fi-grid,
-body.fi-panel-admin .mw-content-sidebar .fi-sc-section-ctn {
-    gap: 0 !important;
-    row-gap: 0 !important;
-}
-/* Hairline divider between consecutive TOP-LEVEL sidebar sections. Each section
-   is its own .fi-grid-col inside the sidebar's single-column .fi-grid, so the
-   divider goes on every column after the first (the nested Parent page /
-   Categories live deeper, inside "Where to put it", and are untouched). */
-body.fi-panel-admin .mw-content-sidebar > .fi-grid > .fi-grid-col + .fi-grid-col {
-    border-top: 1px solid #e6ebf2 !important;
-}
-.dark body.fi-panel-admin .mw-content-sidebar > .fi-grid > .fi-grid-col + .fi-grid-col {
-    border-top-color: rgba(255, 255, 255, 0.08) !important;
-}
-/* Compact section rhythm to match the old admin; content runs to the column
-   edge (no card inset) so the dividers span full width. `html body` prefix wins
-   over the 14px 24px rule above. */
-html body.fi-panel-admin .mw-content-sidebar .fi-section-content,
-html body.fi-panel-admin .mw-content-sidebar .fi-section-content-ctn {
-    padding: 14px 2px !important;
-}
-html body.fi-panel-admin .mw-content-sidebar .fi-section-header {
-    padding: 16px 2px 8px !important;
-}
-
-/* ── Content-form Title field → old-admin large heading input ───────────────
-   Measured from the old admin (demo.microweber.org/v2 product edit): the Title
-   is a 26px / weight-500 borderless heading-style input under a 16px ink label
-   (ours was a 15px input with a 13px grey label). Scoped to the full-form Title
-   via .mw-fb-title-field / .mw-fb-title-input (set in ContentResource). */
-/* High-specificity compound so it beats the compact input rule
-   `body.fi-panel-admin .fi-fo-field .fi-input{font-size:15px !important}`. */
-html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .mw-fb-title-input.fi-input {
-    font-size: 26px !important;
-    font-weight: 500 !important;
-    line-height: 1.2 !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-    min-height: 52px !important;
-}
-html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label,
-html body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label label,
-html body.fi-panel-admin .fi-fo-field.mw-fb-title-field > label {
-    font-size: 16px !important;
-    font-weight: 500 !important;
-    color: #182433 !important;
-}
-/* html.dark, NOT .dark html — `.dark` is the <html> element itself. */
-html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label,
-html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field .fi-fo-field-label label,
-html.dark body.fi-panel-admin .fi-fo-field.mw-fb-title-field > label {
-    color: #e5e7eb !important;
-}
+/* (Reverted 2026-11-26 — user decision: the old design looks better. The
+   content-form flat sidebar and large 26px Title migration were removed; the
+   sidebar keeps its elevated cards and the Title stays a normal input. The
+   tighter 14px 24px card padding above is kept, as is the dark nav/tab
+   visibility fix below, neither of which was part of the revert.) */
