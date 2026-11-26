@@ -16,7 +16,7 @@
 /* Form labels — MW v2: 16px/500 on create forms */
 /* ============================================================================ */
 .fi-fo-field-label {
-  font-size: 13px !important;  /* compact form labels */
+  font-size: 16px !important;  /* MW v2 demo: 16px form labels (user decision 2026-11-26) */
   font-weight: 500 !important;
   color: var(--mw-text-primary) !important;
   margin: 2px 0 4px 0 !important;  /* compact label spacing */
