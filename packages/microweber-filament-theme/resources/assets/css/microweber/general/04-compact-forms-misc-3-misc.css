@@ -186,7 +186,11 @@ body.fi-panel-admin .fi-ta:has(.mw-admin-empty-state-posts) .fi-ta-header-toolba
 .dark body.fi-panel-admin .fi-resource-create-record-page .fi-header,
 .dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header,
 .dark body.fi-panel-admin .mw-records-page .fi-header {
-    background-color: #0d0f14 !important;
+    /* Match the dark page canvas (#111827) rather than a darker #0d0f14 band:
+       the sticky header stays OPAQUE (no scroll-through bleed) but no longer reads
+       as a distinct darker band vs the canvas / the transparent settings headers
+       (design-consistency audit #8). */
+    background-color: #111827 !important;
 }
 
 .fi-select-input {

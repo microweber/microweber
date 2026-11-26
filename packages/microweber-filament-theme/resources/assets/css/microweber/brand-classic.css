@@ -709,3 +709,12 @@ body.fi-panel-admin .fi-btn:not([class*="fi-color"]) {
 .dark body.fi-panel-admin .fi-tabs-contained {
     background-color: #1f2937 !important;
 }
+
+/* ── #7 Solid primary buttons (navy New X / Save Settings / green record SAVE)
+   carried a stray blue border that read as a blue OUTLINE on the dark settings
+   page. Match the border to the solid fill so they read as clean filled buttons.
+   (Does not touch the intentionally-outlined "Save & Live Edit", which is a
+   gray/secondary button, not .fi-color-primary.) ── */
+body.fi-panel-admin .fi-btn.fi-color-primary:not(.fi-outlined) {
+    border-color: transparent !important;
+}
