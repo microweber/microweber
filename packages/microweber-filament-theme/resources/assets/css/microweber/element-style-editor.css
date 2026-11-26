@@ -244,9 +244,9 @@
     border-color: var(--ese-border-strong, rgba(15, 23, 42, 0.20));
 }
 .mw-live-edit-page .mw-tool-field__control > select:focus-visible {
-    outline: 2px solid var(--ese-accent, #0d6efd);
+    outline: 2px solid var(--ese-accent, #182433);
     outline-offset: 1px;
-    border-color: var(--ese-accent, #0d6efd);
+    border-color: var(--ese-accent, #182433);
 }
 .mw-live-edit-page .mw-tool-field__control > input[type="number"] {
     width: 52px;
@@ -280,11 +280,11 @@
     opacity: 1;
 }
 .mw-live-edit-page .mw-tool-field__reset:hover {
-    color: var(--ese-accent, #0d6efd);
+    color: var(--ese-accent, #182433);
 }
 .mw-live-edit-page .mw-tool-field__reset:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--ese-accent, #0d6efd);
+    outline: 2px solid var(--ese-accent, #182433);
     outline-offset: 2px;
 }
 /* ESE — 02 tokens & dark theme: --ese-* design tokens, dark surfaces, accent, section-header icons. */
@@ -338,15 +338,16 @@
     /* ── Semantic colour aliases (light) ──────────────────── */
     --ese-surface:        #ffffff;
     --ese-surface-muted:  #f7f8fa;
-    --ese-surface-hover:  rgba(13, 110, 253, 0.05);  /* blue tint — matches --ese-accent */
+    --ese-surface-hover:  rgba(24, 36, 51, 0.05);  /* ink tint — matches --ese-accent */
     --ese-border:         rgba(15, 23, 42, 0.12);
     --ese-border-strong:  rgba(15, 23, 42, 0.20);
     --ese-text:           #182433;
     --ese-text-muted:     #64748b;
     --ese-label:          #475569;
-    --ese-accent:         #0d6efd;            /* brand blue — active states are now blue to
-                                                 match the matched admin (active nav/tab are blue). */
-    --ese-accent-soft:    rgba(13, 110, 253, 0.10);
+    --ese-accent:         #182433;            /* ink — active states match the admin's ink-not-blue
+                                                 controls (active nav/tab are INK #182433, not blue;
+                                                 blue is reserved for links). User decision 2026-11-26. */
+    --ese-accent-soft:    rgba(24, 36, 51, 0.10);
     --ese-danger:         #dc2626;
     --ese-track:          rgba(15, 23, 42, 0.18);
     --ese-track-fill:     var(--ese-accent);
@@ -726,7 +727,7 @@
     transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 #mw-element-style-editor-app .mw-italic-toggle:hover {
-    border-color: rgba(13, 110, 253, 0.3);
+    border-color: rgba(24, 36, 51, 0.3);
 }
 #mw-element-style-editor-app .mw-italic-toggle.active {
     background: var(--ese-accent-soft, rgba(24, 36, 51, 0.1));
@@ -1652,7 +1653,7 @@
 .theme-dark .mw-ese-holder.active,
 [data-theme="dark"] .mw-ese-holder.active {
     background-color: var(--ese-surface, #1a1f2b) !important;
-    border-color: var(--ese-accent, #0d6efd) !important;
+    border-color: var(--ese-accent, #182433) !important;
 }
 
 /* 11b. Spacing-editor value inputs — @apply border-gray-300 is a hardcoded
@@ -1706,9 +1707,9 @@
 .dark #mw-element-style-editor-app .mw-segmented-control button[aria-pressed="true"],
 .theme-dark #mw-element-style-editor-app .mw-segmented-control button.active,
 .theme-dark #mw-element-style-editor-app .mw-segmented-control button[aria-pressed="true"] {
-    background-color: var(--ese-accent-soft, rgba(13, 110, 253, 0.15)) !important;
-    border-color: var(--ese-accent, #0d6efd) !important;
-    color: var(--ese-accent, #0d6efd) !important;
+    background-color: var(--ese-accent-soft, rgba(24, 36, 51, 0.15)) !important;
+    border-color: var(--ese-accent, #182433) !important;
+    color: var(--ese-accent, #182433) !important;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

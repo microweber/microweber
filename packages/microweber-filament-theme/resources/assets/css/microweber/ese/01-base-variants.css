@@ -244,9 +244,9 @@
     border-color: var(--ese-border-strong, rgba(15, 23, 42, 0.20));
 }
 .mw-live-edit-page .mw-tool-field__control > select:focus-visible {
-    outline: 2px solid var(--ese-accent, #0d6efd);
+    outline: 2px solid var(--ese-accent, #182433);
     outline-offset: 1px;
-    border-color: var(--ese-accent, #0d6efd);
+    border-color: var(--ese-accent, #182433);
 }
 .mw-live-edit-page .mw-tool-field__control > input[type="number"] {
     width: 52px;
@@ -280,10 +280,10 @@
     opacity: 1;
 }
 .mw-live-edit-page .mw-tool-field__reset:hover {
-    color: var(--ese-accent, #0d6efd);
+    color: var(--ese-accent, #182433);
 }
 .mw-live-edit-page .mw-tool-field__reset:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--ese-accent, #0d6efd);
+    outline: 2px solid var(--ese-accent, #182433);
     outline-offset: 2px;
 }

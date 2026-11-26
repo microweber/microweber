@@ -124,7 +124,7 @@
 .theme-dark .mw-ese-holder.active,
 [data-theme="dark"] .mw-ese-holder.active {
     background-color: var(--ese-surface, #1a1f2b) !important;
-    border-color: var(--ese-accent, #0d6efd) !important;
+    border-color: var(--ese-accent, #182433) !important;
 }
 
 /* 11b. Spacing-editor value inputs — @apply border-gray-300 is a hardcoded
@@ -178,9 +178,9 @@
 .dark #mw-element-style-editor-app .mw-segmented-control button[aria-pressed="true"],
 .theme-dark #mw-element-style-editor-app .mw-segmented-control button.active,
 .theme-dark #mw-element-style-editor-app .mw-segmented-control button[aria-pressed="true"] {
-    background-color: var(--ese-accent-soft, rgba(13, 110, 253, 0.15)) !important;
-    border-color: var(--ese-accent, #0d6efd) !important;
-    color: var(--ese-accent, #0d6efd) !important;
+    background-color: var(--ese-accent-soft, rgba(24, 36, 51, 0.15)) !important;
+    border-color: var(--ese-accent, #182433) !important;
+    color: var(--ese-accent, #182433) !important;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
