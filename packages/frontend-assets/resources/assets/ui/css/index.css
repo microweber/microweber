@@ -1728,6 +1728,19 @@ html.mw-live-edit-sidebar-start:not(.mw-live-edit-admin-open) #live-edit-frame-h
     border-radius: 4px !important;
 }
 
+/* ── Design-consistency #17: the AI-chat toolbar button kept its light #f0f0f0
+   fill in dark mode (the only light control on the dark bar). Give it the same
+   dark treatment as the other toolbar controls. Non-scoped + two ids so it beats
+   the #toolbar .btn-icon.live-edit-toolbar-buttons light rule. ── */
+html.dark #toolbar #mw-live-edit-ai-chat-button {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f5f9 !important;
+}
+html.dark #toolbar #mw-live-edit-ai-chat-button:hover {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 /* Secondary buttons (undo, redo, VIEW/PREVIEW) — flat gray pills */
 #toolbar .btn.live-edit-toolbar-buttons:not(.btn-dark):not(.mw-save-button):not([aria-label="Add content"]) {
     background-color: #f0f0f0;

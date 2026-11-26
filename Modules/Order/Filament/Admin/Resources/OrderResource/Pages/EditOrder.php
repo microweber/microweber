@@ -31,7 +31,11 @@ class EditOrder extends EditRecord
                 ->icon('heroicon-o-check-circle')
                 ->size('xl')
                 ->label('Save')
-                ->color('primary'),
+                ->color('primary')
+                // The panel globally forces EditAction to icon-only; ->button()
+                // restores the labelled button so order-edit Save matches the
+                // labelled Save on create/other edit forms (consistency audit #6).
+                ->button(),
         ];
     }
 
