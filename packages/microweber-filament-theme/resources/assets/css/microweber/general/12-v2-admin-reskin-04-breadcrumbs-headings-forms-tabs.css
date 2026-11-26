@@ -248,8 +248,11 @@ body.fi-panel-admin .fi-section-header {
     border-bottom: 1px solid #f1f5f9 !important;
 }
 body.fi-panel-admin .fi-section-header-heading {
-    font-size: 15px !important;
-    font-weight: 600 !important;
+    /* Old admin demo: section headings are a subtle 14px/400 ink — lighter than
+       the 16px/500 field labels (the demo's intentional inverted hierarchy, where
+       section titles recede and field labels lead). */
+    font-size: 14px !important;
+    font-weight: 400 !important;
     color: #182433 !important;
 }
 
