@@ -619,3 +619,93 @@ html body.fi-panel-admin .fi-section-content-ctn {
    sidebar keeps its elevated cards and the Title stays a normal input. The
    tighter 14px 24px card padding above is kept, as is the dark nav/tab
    visibility fix below, neither of which was part of the revert.) */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN-CONSISTENCY NORMALIZATION — Fable critic audit, 2026-11-26
+   The admin had buttons in a mix of sizes and some misaligned/overlapping
+   items. Normalize control heights, radii and alignment per the audit.
+   Scoped to body.fi-panel-admin; brand-classic loads last so these win.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── #2/#3 Topbar: one 38px control height + 6px radius, vertically centred,
+   no negative-margin overlap, and a 16px end gutter (avatar was flush). ── */
+body.fi-panel-admin .fi-topbar .admin-toolbar-buttons,
+body.fi-panel-admin .fi-topbar .admin-toolbar-add,
+body.fi-panel-admin .fi-topbar .admin-toolbar-live-edit {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+body.fi-panel-admin .fi-topbar .fi-icon-btn,
+body.fi-panel-admin .fi-topbar .fi-user-menu-trigger {
+    height: 38px !important;
+    width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+body.fi-panel-admin .fi-topbar .fi-input-wrp { border-radius: 6px !important; }
+body.fi-panel-admin .fi-topbar { padding-right: 16px !important; column-gap: 8px !important; }
+/* #9 — the topbar bottom border used the LIGHT value (#e8eef4) in dark → a bright
+   line. Use the dark hairline token. */
+.dark body.fi-panel-admin .fi-topbar { border-bottom-color: rgba(255, 255, 255, 0.10) !important; }
+
+/* ── #4 Table toolbar (search + Filter + Column manager + sort): one 38px
+   height + 6px radius so the three controls stop being 45/38/36. ── */
+body.fi-panel-admin .fi-ta-header-toolbar .fi-btn,
+body.fi-panel-admin .fi-ta-header-toolbar .fi-icon-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+}
+body.fi-panel-admin .fi-ta-header-toolbar .fi-icon-btn { width: 38px !important; }
+body.fi-panel-admin .fi-ta-header-toolbar .fi-input-wrp { border-radius: 6px !important; }
+
+/* ── #5/#12 Small buttons were forced to 45px (same as medium), and small
+   icon-buttons came in two sizes/radii. Give sm a real, smaller size. ── */
+body.fi-panel-admin .fi-btn.fi-size-sm {
+    min-height: 32px !important;
+    height: auto !important;
+}
+body.fi-panel-admin .fi-icon-btn.fi-size-sm {
+    height: 32px !important;
+    width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 6px !important;
+}
+
+/* ── #11 Searchable (JS) selects rendered 50px while native selects/inputs are
+   38px in the same form — kill the extra wrapper padding. ── */
+body.fi-panel-admin .fi-fo-select .fi-input-wrp:has(.fi-fo-select-input),
+body.fi-panel-admin .fi-input-wrp:has(> .choices),
+body.fi-panel-admin .fi-fo-select-input-ctn {
+    min-height: 38px !important;
+}
+body.fi-panel-admin .fi-fo-select-input-ctn { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* ── #14 Pagination per-page select should match the toolbar input height. ── */
+body.fi-panel-admin .fi-pagination .fi-input-wrp {
+    min-height: 38px !important;
+    border-radius: 6px !important;
+}
+
+/* ── #15 Secondary (gray) buttons had border:0 while the primary beside them has
+   a 1px border → add a hairline so peers match. ── */
+body.fi-panel-admin .fi-btn.fi-color-gray,
+body.fi-panel-admin .fi-btn:not([class*="fi-color"]) {
+    border: 1px solid var(--mw-border-color, #e2e8f0) !important;
+}
+.dark body.fi-panel-admin .fi-btn.fi-color-gray,
+.dark body.fi-panel-admin .fi-btn:not([class*="fi-color"]) {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* ── #10 Contained-tabs panel used a neutral #171717 bg in dark while the
+   sections inside are slate #1f2937 → align to the slate surface. ── */
+.dark body.fi-panel-admin .fi-sc-tabs.fi-contained,
+.dark body.fi-panel-admin .fi-tabs-contained {
+    background-color: #1f2937 !important;
+}
