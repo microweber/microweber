@@ -196,15 +196,21 @@ html.mw-setup-wizard-document .back-to-edit{
                     <!-- task-2026-11-10 — AI chat trigger in the Live Edit top
                          bar (consistent with the admin topbar AI icon). Toggles
                          the docked AI chat sidebar for the open page. -->
+                    <!-- task-2026-11-29 — the icon-only AI button wasn't obviously
+                         "AI"; add a visible "AI" text label next to the chat glyph
+                         so it reads as the AI assistant (the icon alone was
+                         ambiguous). Kept the same id/classes so existing hooks +
+                         size normalisation still apply. -->
                     <button
                         type="button"
                         id="mw-live-edit-ai-chat-button"
-                        class="btn-icon live-edit-toolbar-buttons mw-toolbar-icon-btn mw-le-ai-chat-trigger"
+                        class="btn live-edit-toolbar-buttons mw-le-ai-chat-trigger mw-le-ai-chat-trigger--labeled"
                         aria-label="AI assistant"
                         title="AI assistant"
                         @click="openAiChat()"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span class="mw-le-ai-chat-trigger-label">AI</span>
                     </button>
 
 

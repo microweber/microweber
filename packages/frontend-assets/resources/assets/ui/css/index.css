@@ -1728,6 +1728,69 @@ html.mw-live-edit-sidebar-start:not(.mw-live-edit-admin-open) #live-edit-frame-h
     border-radius: 4px !important;
 }
 
+/* task-2026-11-29 — AI assistant trigger now carries a visible "AI" label next
+   to the chat glyph (the icon alone read as a generic comment button). Lay the
+   icon + label out inline with a small gap, and keep it at the shared toolbar
+   control size. */
+#toolbar #mw-live-edit-ai-chat-button.mw-le-ai-chat-trigger--labeled {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+}
+#toolbar #mw-live-edit-ai-chat-button .mw-le-ai-chat-trigger-label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+html.dark #toolbar #mw-live-edit-ai-chat-button.mw-le-ai-chat-trigger--labeled {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
+}
+
+/* task-2026-11-29 — mobile Live-Edit top toolbar fix. On phones the top bar
+   overflowed: the right-hand controls (AI, Save, Preview) overlapped each other
+   and Preview was clipped off the right edge, while the device-preview switcher
+   still took ~65px. Lay the two groups out as tight, non-overlapping single
+   rows and hide the device switcher (a desktop-authoring affordance — the
+   #preview-nav was desktop-only historically), so the essential controls —
+   Admin, +ADD, AI, Preview, Save — all fit without overlap. */
+@media (max-width: 767px) {
+    #toolbar {
+        gap: 4px;
+        padding-inline: 6px;
+    }
+    #toolbar .toolbar-nav,
+    #toolbar .toolbar-col {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+    #toolbar .toolbar-col {
+        justify-content: flex-end;
+        margin-left: auto;
+    }
+    /* Device preview is a desktop-authoring tool; hide it on phones so the
+       remaining controls stop overlapping and Preview isn't clipped. */
+    #toolbar .mw-device-switch,
+    #toolbar .mw-device-switch__trigger {
+        display: none !important;
+    }
+    /* Tighten control padding so the row has breathing room at ~360–400px. */
+    #toolbar .btn.live-edit-toolbar-buttons,
+    #toolbar .mw-toolbar-admin-btn {
+        padding-inline: 10px !important;
+    }
+    #toolbar #mw-live-edit-ai-chat-button.mw-le-ai-chat-trigger--labeled {
+        padding-inline: 8px;
+        gap: 4px;
+    }
+}
+
 /* ── Design-consistency #17: the AI-chat toolbar button kept its light #f0f0f0
    fill in dark mode (the only light control on the dark bar). Give it the same
    dark treatment as the other toolbar controls. Non-scoped + two ids so it beats
