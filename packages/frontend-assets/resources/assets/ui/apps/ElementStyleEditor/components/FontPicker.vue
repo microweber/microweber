@@ -41,6 +41,12 @@
 </template>
 
 <style scoped>
+/*
+ * NOTE: the Font select's dropdown-chevron styling lives in the FILAMENT THEME
+ * (.../microweber/live-edit-input.css), NOT here — this component's scoped
+ * chunk (Lang.css) is never loaded by the ESE blade. See .font-picker-select
+ * there for the chevron + right padding that make this read as a dropdown.
+ */
 .font-picker-selected-font {
     display: block;
     white-space: nowrap;

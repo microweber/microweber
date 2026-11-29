@@ -35,8 +35,26 @@
             </button>
         </div>
     </div>
+    <!--
+      task-2026-11-29: replaced the Vuetify <v-slider> with a styled native
+      <input type="range">. The ESE app deliberately does NOT import
+      'vuetify/styles' (element-style-editor-app.js), so the Vuetify slider
+      rendered its track/thumb with transparent backgrounds — an invisible
+      track and a bare ghost thumb (the "sliders are not visible" report). A
+      native range is self-styled here, always visible, and has no dependency
+      on the un-imported Vuetify theme CSS.
+    -->
     <div data-size="medium" class="slider-small-track-row">
-      <v-slider :min="min" :max="max" :step="step" v-model="selectedValue"></v-slider>
+      <input
+        type="range"
+        class="mw-ese-range"
+        :min="min"
+        :max="max"
+        :step="step"
+        :value="Number.isFinite(selectedValue) ? selectedValue : min"
+        @input="selectedValue = Number($event.target.value)"
+        :aria-label="label"
+      />
     </div>
   </div>
 </template>
@@ -182,6 +200,15 @@ export default {
   position: relative;
   padding: 4px 2px 6px;
 }
+
+/*
+ * NOTE: the ESE's actual, loaded styling lives in the FILAMENT THEME
+ * (packages/microweber-filament-theme .../microweber/ese/03-class-tags-swatches.css),
+ * NOT in this component's <style scoped> — the ESE blade only links
+ * element-style-editor-app.css and this component's scoped chunk (Lang.css) is
+ * never loaded. The native range `.mw-ese-range` is styled there (token-aware
+ * track + accent thumb). Keep .mw-ese-range styling in that file, not here.
+ */
 
 /*
  * task-2026-05-16-b68ce4: reset button is now a real button in the

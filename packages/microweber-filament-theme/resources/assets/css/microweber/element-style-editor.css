@@ -888,6 +888,61 @@
     --slider-track-h: 2px;
     --slider-thumb-d: 16px;
 }
+
+/*
+ * task-2026-11-29: SliderSmall.vue now renders a native
+ * <input type="range" class="mw-ese-range"> instead of the Vuetify <v-slider>.
+ * The Vuetify slider rendered with transparent track/thumb on the ESE panel
+ * (the "sliders are not visible" report). Style the native range here (the
+ * loaded ESE stylesheet), token-aware with solid fallbacks so it is visible
+ * even when the --ese-* tokens are unset. The .v-slider-* rules below are kept
+ * harmless (no v-slider is rendered any more) but could be pruned later.
+ */
+.mw-live-edit-slider-small .mw-ese-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    margin: 7px 0;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--ese-track, rgba(127, 127, 127, 0.28));
+    outline: none;
+    cursor: pointer;
+}
+.mw-live-edit-slider-small .mw-ese-range:focus-visible {
+    outline: 2px solid var(--ese-accent, #182433);
+    outline-offset: 4px;
+}
+.mw-live-edit-slider-small .mw-ese-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--radius-pill, 999px);
+    background: transparent;
+}
+.mw-live-edit-slider-small .mw-ese-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--ese-accent, #182433);
+    box-shadow: 0 0 0 2px var(--ese-surface, #ffffff), 0 1px 3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+.mw-live-edit-slider-small .mw-ese-range::-moz-range-track {
+    height: 4px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--ese-track, rgba(127, 127, 127, 0.28));
+}
+.mw-live-edit-slider-small .mw-ese-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: var(--ese-accent, #182433);
+    box-shadow: 0 0 0 2px var(--ese-surface, #ffffff), 0 1px 3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
 .mw-live-edit-slider-small .v-slider__container {
     position: relative;
     min-height: var(--space-lg);
