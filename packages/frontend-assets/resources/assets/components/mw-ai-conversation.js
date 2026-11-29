@@ -105,6 +105,31 @@ html.dark .mw-ai-conv-edit{ background:#ffffff0d; color:#dfe3e8; border-color:#f
 }
 html:not(.dark) .mw-ai-conv-edit-details{ background:#111827; color:#e5e7eb; }
 
+/* task-2026-11-29 — collapsed internal/system instruction prompt. Same pill
+   look as the "N steps" group so an instruction block reads as one scannable
+   line until expanded, instead of a full-height wall of text. */
+.mw-ai-conv-msg-system{ align-self:flex-start; max-width:100%; }
+.mw-ai-conv-system{ align-self:flex-start; }
+.mw-ai-conv-system-summary{
+    display:inline-flex; align-items:center; gap:7px; list-style:none; cursor:pointer;
+    padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600;
+    background:#18243309; color:#182433; border:1px solid #18243314;
+    font-family:inherit; line-height:1.3; transition:background-color .15s ease;
+}
+.mw-ai-conv-system-summary::-webkit-details-marker{ display:none; }
+.mw-ai-conv-system-summary::before{ content:"⚙"; font-size:12px; opacity:.85; }
+.mw-ai-conv-system-summary::after{ content:"▸"; margin-left:2px; font-size:10px; opacity:.6; }
+.mw-ai-conv-system[open] .mw-ai-conv-system-summary::after{ content:"▾"; }
+.mw-ai-conv-system-summary:hover{ background:#18243312; }
+html.dark .mw-ai-conv-system-summary{ background:#ffffff0d; color:#dfe3e8; border-color:#ffffff1f; }
+html.dark .mw-ai-conv-system-summary:hover{ background:#ffffff16; }
+.mw-ai-conv-system-body{
+    margin:6px 0 0; padding:9px 11px; border-radius:9px; background:#0d1526; color:#cbd5e1;
+    font-size:11.5px; line-height:1.5; max-height:260px; overflow:auto;
+    word-break:break-word; border:1px solid #ffffff14;
+}
+html:not(.dark) .mw-ai-conv-system-body{ background:#111827; color:#e5e7eb; }
+
 /* offer_choices — the AI presents options as clickable pills. */
 .mw-ai-conv-choices{ display:flex; flex-direction:column; gap:8px; align-self:stretch; }
 .mw-ai-conv-choices-prompt{ font-size:13px; line-height:1.45; color:#182433; }
@@ -580,6 +605,35 @@ export class MwAiConversation extends MicroweberBaseClass {
 
         const msg = document.createElement("div");
         msg.className = "mw-ai-conv-msg " + role;
+
+        // task-2026-11-29 — internal instruction / system prompts (e.g. the
+        // self-review QA checklist) were rendered as a full-height message
+        // bubble and clogged the thread. Convention: any message whose text is
+        // wrapped in <system>…</system> or <system-reminder>…</system-reminder>
+        // is an INSTRUCTION, not conversation — collapse it to a one-line
+        // "System prompt ▸" pill the user can expand on demand. Matches the
+        // tool-call "N steps" collapse so the thread stays scannable.
+        const sysMatch = (typeof text === "string")
+            ? text.match(/^\s*<system(?:-reminder)?>([\s\S]*?)<\/system(?:-reminder)?>\s*$/i)
+            : null;
+        if (sysMatch) {
+            msg.classList.add("mw-ai-conv-msg-system");
+            const details = document.createElement("details");
+            details.className = "mw-ai-conv-system";
+            const summary = document.createElement("summary");
+            summary.className = "mw-ai-conv-system-summary";
+            summary.textContent = mw.lang("System prompt");
+            const body = document.createElement("div");
+            body.className = "mw-ai-conv-system-body mw-ai-md";
+            body.innerHTML = this.renderMarkdown(sysMatch[1].trim());
+            details.appendChild(summary);
+            details.appendChild(body);
+            msg.appendChild(details);
+            this.thread.appendChild(msg);
+            this.scrollDown();
+            return { msg, bubble: body };
+        }
+
         if (images && images.length) {
             const wrap = document.createElement("div");
             wrap.className = "mw-ai-conv-msg-images";
