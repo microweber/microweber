@@ -59,6 +59,12 @@
                 </div>
             </div>
 
+            <!-- Font family — a primary typography decision, so it lives in the
+                 main curated controls (not hidden under "More options"). -->
+            <div class="mw-ese-font-row">
+                <FontPicker v-model="fontFamily" v-bind:value="fontFamily" @change="handleFontChange" :label="'Font'"/>
+            </div>
+
             <!-- Align -->
             <Align :textAlign="textAlign" @update:textAlign="setTextAlignment"/>
 
@@ -95,10 +101,6 @@
                     :max="100"
                     :step="1"
                 ></SliderSmall>
-
-                <div class="my-4">
-                    <FontPicker v-model="fontFamily" v-bind:value=fontFamily @change="handleFontChange" :label="'Family'"/>
-                </div>
 
                 <DropdownSmall v-model="fontWeight" :options="fontWeightOptions" :label="'Boldness'"/>
                 <DropdownSmall v-model="textTransform" :options="textTransformOptions" :label="'Letter case'"/>

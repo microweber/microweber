@@ -249,11 +249,11 @@ body {
     color: #000000 !important;
     border-color: #c0c0c0 !important;
 }
-.dark .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons:hover,
-.dark .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons.live-edit-resolution-active,
-.dark .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons.active,
-.dark .mw-live-edit-right-sidebar-wrapper .live-edit-toolbar-buttons:hover,
-.dark .mw-live-edit-right-sidebar-wrapper .live-edit-toolbar-buttons.active {
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons:hover,
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons.live-edit-resolution-active,
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-resolutions-wrapper .live-edit-toolbar-buttons.active,
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-wrapper .live-edit-toolbar-buttons:hover,
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-wrapper .live-edit-toolbar-buttons.active {
     background-color: rgb(55 65 81) !important;
     color: white !important;
     border-color: #4b5563 !important;
@@ -349,13 +349,18 @@ body {
    than the inactive #475569 slate pills, so in dark mode the open panel's icon
    receded instead of standing out — you couldn't tell which was active. Make it
    a clearly LIGHTER filled pill with a dark glyph, plus an accent bar. */
-.dark .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons{
+/* task-2026-11-29: the live-edit dark theme is applied as
+   html[data-mw-theme="dark"] (sometimes also html.dark) — see handles.scss. The
+   active-rail dark rules below previously matched ONLY `.dark`, so in the real
+   dark mode they never applied: the active rail button kept its light pill but
+   with a light glyph + label = "white on white". Match BOTH indicators. */
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons{
     background-color: #e8eaed !important;
     border-color: #e8eaed !important;
     color: #182433 !important;
 }
-.dark .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
-.dark .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg *{
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg *{
     fill: #182433 !important;
     color: #182433 !important;
     stroke: #182433 !important;
@@ -366,7 +371,7 @@ body {
 .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after{
     color: #ffffff !important;
 }
-.dark .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after{
+:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after{
     color: #182433 !important;
 }
 /* An accent ring reinforces the open panel (kept inside the pill so it never
