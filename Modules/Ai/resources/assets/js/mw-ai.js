@@ -941,6 +941,61 @@ function MwAi() {
             try { return this._doPersistGlobalCss(); } catch (e) { return Promise.resolve(); }
         },
 
+        // Snapshot the AI CSS style elements (#mw-ai-global-css / #mw-ai-page-css)
+        // BEFORE a turn runs, so a FAILED turn can be rolled back to the last
+        // known-good design instead of leaving (and saving) a half-applied / broken
+        // state. WHY: apply_css mutates #mw-ai-global-css live AND schedules an
+        // 800ms debounced persist to the template's live_edit.css. If the turn then
+        // errors, that debounce would still fire and OVERWRITE the previously-saved
+        // good CSS with the partial one — the "my old CSS is gone after a failed
+        // edit" bug. We capture existence + content + the seeded flag so restore is
+        // exact (an element the turn CREATED is removed again, not left empty).
+        snapshotAiCss() {
+            const snap = { ids: {} };
+            try {
+                const doc = this.canvasDocument();
+                ['mw-ai-global-css', 'mw-ai-page-css'].forEach(function (id) {
+                    const el = doc.getElementById(id);
+                    snap.ids[id] = el
+                        ? { existed: true, text: el.textContent || '', seeded: el.dataset ? el.dataset.seeded : undefined }
+                        : { existed: false };
+                });
+            } catch (e) {}
+            return snap;
+        },
+
+        // Restore the AI CSS to a snapshot and CANCEL any pending persist, so a
+        // failed turn neither shows nor saves a broken design. Re-asserts the style
+        // elements last in <head> so the restored CSS keeps winning by source order.
+        rollbackAiCss(snap) {
+            if (!snap || !snap.ids) { return; }
+            // Kill the queued debounced save first — the whole point is to stop the
+            // failed turn's CSS from being persisted over the good one.
+            try { clearTimeout(this._persistCssTimer); } catch (e) {}
+            try {
+                const doc = this.canvasDocument();
+                Object.keys(snap.ids).forEach(function (id) {
+                    const prior = snap.ids[id];
+                    const el = doc.getElementById(id);
+                    if (!prior.existed) {
+                        // The turn created this element — remove it to revert fully.
+                        if (el && el.parentNode) { el.parentNode.removeChild(el); }
+                        return;
+                    }
+                    if (el) {
+                        el.textContent = prior.text;
+                        if (el.dataset) {
+                            if (typeof prior.seeded === 'undefined') { delete el.dataset.seeded; }
+                            else { el.dataset.seeded = prior.seeded; }
+                        }
+                        doc.head.appendChild(el); // keep last so it still wins
+                    }
+                });
+            } catch (e) {
+                try { console.error('[mw-ai] rollbackAiCss error:', e && (e.message || e)); } catch (_) {}
+            }
+        },
+
         // Mark the design as having unsaved changes so leaving/refreshing the page
         // trips Live Edit's "Leave site? Changes may not be saved" prompt. Global
         // CSS / CSS-var edits aren't tied to an `.edit.changed` region (which is
@@ -1826,6 +1881,9 @@ function MwAi() {
         //   }
         async agentChatStream(message, options = {}, handlers = {}) {
             const self = this;
+            // Snapshot the AI CSS before the turn so a FAILED turn can roll back to
+            // the last known-good design instead of leaving/saving a broken one.
+            const cssSnapshot = self.snapshotAiCss();
             const body = {
                 message: message,
                 agent_type: options.agent_type || 'liveedit',
@@ -1899,6 +1957,7 @@ function MwAi() {
 
             if (!res.ok || !res.body) {
                 const msg = 'AI stream failed (' + res.status + ')';
+                try { self.rollbackAiCss(cssSnapshot); } catch (e) {}
                 if (handlers.onError) { handlers.onError(msg); }
                 throw new Error(msg);
             }
@@ -1921,6 +1980,10 @@ function MwAi() {
                     const result = self.applyEdit(data);
                     if (handlers.onTool) { handlers.onTool(data, result); }
                 } else if (eventName === 'error') {
+                    // Roll the AI CSS back to the pre-turn snapshot and cancel the
+                    // pending persist so a failed turn can't overwrite the saved,
+                    // good design with its half-applied state.
+                    try { self.rollbackAiCss(cssSnapshot); } catch (e) {}
                     if (handlers.onError) { handlers.onError(data.message || 'error'); }
                 } else if (eventName === 'done') {
                     done = data;

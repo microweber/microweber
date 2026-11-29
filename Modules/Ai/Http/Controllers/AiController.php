@@ -448,7 +448,15 @@ class AiController extends Controller
         ]);
 
         $response = new \Symfony\Component\HttpFoundation\StreamedResponse(function () use (
-            $userId, $message, $agentType, $chatId, $chatTitle, $contentId, $canvasHtml, $screenshot, $referenceImages, $lastModule, $libraries, $request
+            $userId, $message, $agentType, $chatId, $chatTitle, $contentId, $canvasHtml, $screenshot, $referenceImages, $lastModule, $libraries, $request,
+            // These are read inside the closure body (the Live-Edit preamble builder):
+            // $cssVars at formatCssVarsHint() and $selectedElement at the "user has
+            // SELECTED an element" hint. Missing from the use() list, $cssVars threw
+            // "Undefined variable $cssVars" (promoted to ErrorException → the error
+            // chip in the AI chat), and $selectedElement silently fell through its
+            // `?? ''` guards so the selected-element context was never sent — "make
+            // it red" had no target. Both must be captured here.
+            $cssVars, $selectedElement
         ) {
             $emitter = new \Modules\Ai\Services\SseToolEmitter();
 
