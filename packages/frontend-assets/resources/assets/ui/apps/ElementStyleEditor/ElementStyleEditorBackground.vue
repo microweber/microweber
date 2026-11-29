@@ -248,10 +248,41 @@ export default {
 
     methods: {
         // LE redesign (frame 1c) — Color swatches + None + Custom.
+        // Compare by RGB with a small tolerance so a swatch highlights even when
+        // the element's colour is in a different FORMAT (computed rgb() vs hex
+        // swatch) or a near-identical shade — a plain string compare missed both.
         isColorActive: function (sw) {
             if (!this.backgroundColor) return false;
-            return String(this.backgroundColor).replace(/\s/g, '').toLowerCase()
-                === String(sw).replace(/\s/g, '').toLowerCase();
+            return this.colorsMatch(this.backgroundColor, sw);
+        },
+        colorsMatch: function (a, b) {
+            var ca = this._toRgb(a), cb = this._toRgb(b);
+            if (!ca || !cb) { return false; }
+            var tol = 6; // per-channel tolerance for "near-identical"
+            return Math.abs(ca.r - cb.r) <= tol && Math.abs(ca.g - cb.g) <= tol && Math.abs(ca.b - cb.b) <= tol;
+        },
+        _toRgb: function (str) {
+            if (str == null) { return null; }
+            str = String(str).trim();
+            var parse = function (s) {
+                var m = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (m) { return { r: +m[1], g: +m[2], b: +m[3] }; }
+                var h = s.replace(/^#/, '');
+                if (/^[0-9a-f]{3}$/i.test(h)) { return { r: parseInt(h[0] + h[0], 16), g: parseInt(h[1] + h[1], 16), b: parseInt(h[2] + h[2], 16) }; }
+                if (/^[0-9a-f]{6,8}$/i.test(h)) { return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) }; }
+                return null;
+            };
+            var direct = parse(str);
+            if (direct) { return direct; }
+            // Fallback for named/hsl colours: let the browser normalise via canvas.
+            try {
+                if (!this._eseColorCtx) { this._eseColorCtx = document.createElement('canvas').getContext('2d'); }
+                var ctx = this._eseColorCtx;
+                ctx.fillStyle = '#010203';
+                ctx.fillStyle = str;
+                if (ctx.fillStyle.toLowerCase() === '#010203' && str.toLowerCase() !== '#010203') { return null; }
+                return parse(ctx.fillStyle);
+            } catch (e) { return null; }
         },
         selectColor: function (sw) {
             // strip the bg-transparent None affordance (its !important would outrank)
