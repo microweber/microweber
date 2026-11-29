@@ -136,6 +136,62 @@
     color: var(--ese-accent, #182433);
 }
 
+/* task-2026-11-29: the Visibility section header eye icon is a STROKED outline
+   (eye + pupil). A global SVG fill in the ESE was painting it solid, hiding the
+   pupil circle — force fill:none so the outline (and its pupil) show. */
+.mw-live-edit-page .mw-ese-vis-icon,
+.mw-live-edit-page .mw-ese-vis-icon *,
+#mw-element-style-editor-app .mw-ese-vis-icon,
+#mw-element-style-editor-app .mw-ese-vis-icon * {
+    fill: none !important;
+    stroke: currentColor !important;
+}
+
+/* task-2026-11-29: per-device visibility toggle = a horizontal, colour-coded
+   switch (green = visible, gray = hidden) with a sliding knob. Replaces the
+   square eye-icon button that read as a vertical pill and gave no on/off
+   colour cue. */
+.mw-live-edit-page .mw-ese-vis-switch,
+#mw-element-style-editor-app .mw-ese-vis-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    background: var(--ese-track, rgba(127, 127, 127, 0.38));
+    transition: background 0.18s ease;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.mw-live-edit-page .mw-ese-vis-switch.is-on,
+#mw-element-style-editor-app .mw-ese-vis-switch.is-on {
+    background: #22c55e; /* green = visible on this device */
+}
+.mw-live-edit-page .mw-ese-vis-switch:focus-visible,
+#mw-element-style-editor-app .mw-ese-vis-switch:focus-visible {
+    outline: 2px solid var(--ese-accent, #182433);
+    outline-offset: 2px;
+}
+.mw-live-edit-page .mw-ese-vis-switch__knob,
+#mw-element-style-editor-app .mw-ese-vis-switch__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: transform 0.18s ease;
+}
+.mw-live-edit-page .mw-ese-vis-switch.is-on .mw-ese-vis-switch__knob,
+#mw-element-style-editor-app .mw-ese-vis-switch.is-on .mw-ese-vis-switch__knob {
+    transform: translateX(18px);
+}
+
 /* LE redesign (frame 1c) — Size S/M/L/XL segmented (explicit, so it doesn't
    depend on the generic .mw-segmented cascade reaching the ESE). */
 .mw-live-edit-page .mw-ese-size__seg,
