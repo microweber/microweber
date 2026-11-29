@@ -301,3 +301,65 @@
         transparent calc(50% - 1px), #d64545 calc(50% - 1px),
         #d64545 calc(50% + 1px), transparent calc(50% + 1px));
 }
+
+/* task-2026-11-29: polish the AI Style Editor (shared AIChatForm) inside the
+   ESE — compact, token-aware surface, refined submit. Scoped to #ai-gui-editor
+   so the shared widget's defaults elsewhere (setup wizard, main chat) are
+   untouched. */
+#mw-element-style-editor-app #ai-gui-editor {
+    margin-top: 10px;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box {
+    display: block !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-area {
+    background: var(--ese-surface-muted, rgba(0, 0, 0, 0.03)) !important;
+    border: 1px solid var(--ese-border, #e6e6e2) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-area-field {
+    min-height: 66px !important;
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+    color: var(--ese-text, #182433) !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-area-field::placeholder {
+    color: var(--ese-text-muted, #9aa3af) !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-area:has(.mw-ai-chat-box-area-field:focus) {
+    border-color: var(--ese-accent, #182433) !important;
+    box-shadow: 0 0 0 2px var(--ese-accent-soft, rgba(24, 36, 51, 0.12)) !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-footer {
+    padding: 3px 8px !important;
+    border-top: 1px solid var(--ese-border, #e6e6e2) !important;
+    border-bottom: none !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-actions button {
+    width: 34px !important;
+    height: 34px !important;
+    color: var(--ese-text-muted, #9aa3af) !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-actions button svg {
+    width: 18px !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-action-send {
+    width: calc(100% - 20px) !important;
+    margin: 10px !important;
+    min-height: 38px !important;
+    background: #0d6efd !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 9px !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-action-send:hover {
+    background: #0b5ed7 !important;
+}
+#mw-element-style-editor-app #ai-gui-editor .mw-ai-chat-box-action-send svg {
+    width: 16px !important;
+}

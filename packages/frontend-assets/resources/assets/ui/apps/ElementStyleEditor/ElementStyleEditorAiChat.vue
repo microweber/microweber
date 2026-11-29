@@ -162,10 +162,17 @@ export default {
         elementSupportsAiStyles() {
             const el = this.$root && this.$root.selectedElement;
             if (!el || el.nodeType !== 1) return false;
-            var textTags = ['H1','H2','H3','H4','H5','H6','P','SPAN','A','STRONG',
-                'EM','B','I','LABEL','LI','TD','TH','BLOCKQUOTE','FIGCAPTION',
-                'CITE','ABBR','MARK','CODE','PRE','ADDRESS','DT','DD','CAPTION'];
-            return textTags.indexOf((el.tagName || '').toUpperCase()) !== -1;
+            // The AI Style Editor edits box styles too (background, border,
+            // radius, shadow, padding, …), not just text — so it's useful on
+            // sections / divs / buttons, not only text tags. Allow everything
+            // EXCEPT media / form-control / void elements where this CSS-value
+            // editor has nothing meaningful to change (task-2026-11-29: a user
+            // selected a section and the prompt wouldn't show).
+            var exclude = ['IMG','VIDEO','AUDIO','IFRAME','SVG','CANVAS','INPUT',
+                'TEXTAREA','SELECT','OPTION','BR','HR','SCRIPT','STYLE','META',
+                'LINK','SOURCE','TRACK','EMBED','OBJECT','PARAM','AREA','MAP',
+                'WBR','COL','COLGROUP','BASE','HEAD','HTML','BODY'];
+            return exclude.indexOf((el.tagName || '').toUpperCase()) === -1;
         }
     },
 
