@@ -80,13 +80,13 @@ class GetCssVarsTool extends BaseTool
             return $this->handleError("No CSS variable name matched \"{$filter}\".");
         }
 
-        return json_encode([
+        return $this->guardReadLoop((string) json_encode([
             'count' => count($rows),
             'vars' => $rows,
             'hint' => 'Reuse these with var(--name) so your styles match the theme. To '
                 . 'make a CTA readable, give it a colour that contrasts with its section '
                 . 'background rather than the same brand token. To retint the whole '
                 . 'theme, call set_css_var (e.g. --mw-primary-color).',
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }

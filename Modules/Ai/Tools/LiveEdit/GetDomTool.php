@@ -65,20 +65,20 @@ class GetDomTool extends BaseTool
         if ($selector !== '') {
             $part = $this->extractSelector($dom, $selector);
             if ($part !== null) {
-                return json_encode([
+                return $this->guardReadLoop((string) json_encode([
                     'selector' => $selector,
                     'html' => mb_substr($part, 0, self::MAX),
-                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
             }
             return $this->handleError("No element matched the selector \"{$selector}\".");
         }
 
         $truncated = mb_strlen($dom) > self::MAX;
-        return json_encode([
+        return $this->guardReadLoop((string) json_encode([
             'length' => mb_strlen($dom),
             'truncated' => $truncated,
             'dom' => mb_substr($dom, 0, self::MAX),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     /** Best-effort outerHTML extraction for a simple #id or .class selector. */

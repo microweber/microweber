@@ -69,10 +69,10 @@ class GetEditFieldsTool extends BaseTool
             }
         }
 
-        return json_encode([
+        return $this->guardReadLoop((string) json_encode([
             'edit_regions' => $regions,
             'modules' => $modules,
             'count' => count($regions) + count($modules),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }

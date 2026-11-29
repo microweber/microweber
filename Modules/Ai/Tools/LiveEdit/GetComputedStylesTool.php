@@ -78,7 +78,7 @@ class GetComputedStylesTool extends BaseTool
             return $this->handleError("No collected element matched \"{$filter}\".");
         }
 
-        return json_encode([
+        return $this->guardReadLoop((string) json_encode([
             'count' => count($rows),
             'elements' => $rows,
             // These values are a snapshot taken at the START of this turn. They do
@@ -90,6 +90,6 @@ class GetComputedStylesTool extends BaseTool
             'note' => 'Snapshot from the start of this turn — does not reflect edits '
                 . 'made during this turn. Do not re-verify your own apply_css changes '
                 . 'here in the same turn.',
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }

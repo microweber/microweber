@@ -96,7 +96,7 @@ class GetPageContextTool extends BaseTool
                 $ctx['current_custom_js'] = '';
             }
 
-            return json_encode($ctx, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            return $this->guardReadLoop((string) json_encode($ctx, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         } catch (\Throwable $e) {
             return $this->handleError('Failed to read page context: ' . $e->getMessage());
         }

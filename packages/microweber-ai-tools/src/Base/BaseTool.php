@@ -299,6 +299,50 @@ abstract class BaseTool extends Tool implements ToolInterface
     }
 
     /**
+     * The consecutive-read streak at which a read/inspect tool starts telling the
+     * model to stop inspecting and act. Tuned above a normal build's interleaved
+     * reads (which are reset by every write) but below a degenerate read loop.
+     */
+    protected const READ_LOOP_NUDGE_AT = 12;
+
+    /**
+     * Read-loop guard for inspect/read tools (get_dom, get_css_vars, …).
+     *
+     * A weak model can loop on read tools forever — gathering the same context
+     * again and again and never committing a write — so the turn never ends. The
+     * streak of reads-since-last-write is maintained centrally by
+     * SseToolEmitter; once it crosses the threshold, append a firm directive to
+     * the read tool's output telling the model to STOP reading and call a write
+     * tool. A single write resets the streak, so a normal build (reads
+     * interleaved with add_section / apply_css / set_css_var) never trips it.
+     *
+     * Read tools wrap their successful data return:
+     *     return $this->guardReadLoop($result);
+     */
+    protected function guardReadLoop(string $result): string
+    {
+        if (!function_exists('app')) {
+            return $result;
+        }
+        // Plain string key (no cross-package class reference) — the same key
+        // SseToolEmitter writes. Kept in sync by the comment on both sides.
+        $key = 'mw.ai.reads_since_write';
+        $n = (int) (app()->bound($key) ? app($key) : 0);
+        if ($n < static::READ_LOOP_NUDGE_AT) {
+            return $result;
+        }
+
+        return $result . "\n\n"
+            . '[STOP INSPECTING AND ACT NOW — you have called read/inspect tools ' . $n
+            . ' times in a row WITHOUT applying any change. You already have enough context. '
+            . 'Do NOT call another get_* / read tool. Call a WRITE tool now to make the change '
+            . 'the user asked for: set_css_var for theme tokens (brand colour, header/footer, '
+            . 'headings, body, links), apply_css for a specific element, set_text / set_image, '
+            . 'or add_section. If the task is already done, reply with a short summary instead '
+            . 'of reading again.]';
+    }
+
+    /**
      * Format a monetary amount.
      *
      * @param float $amount
