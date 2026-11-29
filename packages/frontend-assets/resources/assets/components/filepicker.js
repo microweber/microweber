@@ -387,7 +387,16 @@ mw.filePicker = function (options) {
             const html = `
 
                 <div class="mw-image-picker-ai w-full">
-                <div class="block p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+                <!-- task-2026-11-29: was a Flowbite card
+                     (block p-6 bg-white border border-gray-200 rounded-lg
+                     shadow-sm hover:bg-gray-100 dark:bg-gray-800 …). Those
+                     Tailwind utilities' theme vars (--color-white,
+                     --gray-200-rgb) are undefined in the live-edit frontend
+                     bundle, so the card resolved to a transparent surface
+                     with a stray white 1px border (and a pointless hover
+                     colour-flip). Replaced with a themed .mw-image-picker-ai-card
+                     styled in the Filament theme's filepicker.css. -->
+                <div class="mw-image-picker-ai-card">
 
                 <div class="form-control-live-edit-label-wrapper empty:hidden" id="${id}"></div>
                 <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-tab-wrap">

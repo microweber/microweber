@@ -58,3 +58,173 @@
 .mw-file-manager-bar-view-type-selector .btn-group, .mw-file-manager-bar-view-type-selector {
     @apply !flex gap-3 items-center;
 }
+
+/* ============================================================
+ * Image-generation ("Enter prompt") tab — shared polish.
+ * task-2026-11-29.
+ *
+ * These styles used to live ONLY under
+ * `.mw_modal_live_edit_link_editor_settings` (linkpicker.css), so the
+ * standalone media-library "Select image" dialog (.mw-dialog-skin-default)
+ * rendered the AI tab unstyled: a stray white card border, dark-on-dark
+ * inputs and an unreadable light-grey native <select> (admin.css paints the
+ * generic .mw-native-select `#bababa` with no dark variant → grey box +
+ * inherited white text). Scoped here on the unique `.mw-image-picker-ai`
+ * class so BOTH modals get the same clean, theme-aware treatment. The
+ * link-editor-scoped rules stay (higher specificity) and keep their ink
+ * focus ring there; the Generate button keeps its blue .btn-primary.
+ * ============================================================ */
+
+/* Panel surface — replaces the broken Flowbite card (see filepicker.js). */
+.mw-image-picker-ai .mw-image-picker-ai-card {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(24, 36, 51, 0.10);
+    background: #f9fafb;
+}
+:is(.dark) .mw-image-picker-ai .mw-image-picker-ai-card {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Labels */
+.mw-image-picker-ai label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+}
+:is(.dark) .mw-image-picker-ai label {
+    color: #e5e7eb;
+}
+
+/* Controls — consistent rounded 40px inputs / selects. */
+.mw-image-picker-ai input,
+.mw-image-picker-ai select,
+.mw-image-picker-ai .mw-native-select {
+    width: 100% !important;
+    border-radius: 8px !important;
+    border: 1px solid #d1d5db !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+:is(.dark) .mw-image-picker-ai input,
+:is(.dark) .mw-image-picker-ai select,
+:is(.dark) .mw-image-picker-ai .mw-native-select {
+    background-color: oklch(0.269 0 0) !important; /* gray-800 */
+    border-color: oklch(0.371 0 0) !important;     /* gray-600 */
+    color: #ffffff !important;
+}
+.mw-image-picker-ai input:focus,
+.mw-image-picker-ai select:focus,
+.mw-image-picker-ai .mw-native-select:focus {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.20) !important;
+}
+/* The standalone "Select image" dialog's own input rule
+   (.mw-dialog-skin-default .mw-dialog-container .form-control-live-edit-input,
+   specificity 0,3,0) sets border-color via `rgb(var(--gray-300-rgb)/1)`, but
+   that var is undefined in the live-edit dialog context → the border falls back
+   to currentColor (near-black) in light mode. Re-assert the intended border at
+   higher specificity (0,3,1) so the text inputs match the select / reference
+   button instead of showing a hard dark outline. */
+.mw-image-picker-ai .mw-image-picker-ai-card input.form-control-live-edit-input {
+    border-color: #d1d5db !important;
+}
+:is(.dark) .mw-image-picker-ai .mw-image-picker-ai-card input.form-control-live-edit-input {
+    border-color: oklch(0.371 0 0) !important;
+}
+
+/* Aspect-ratio customizable <select> — transparent inner button, themed popup,
+   so it reads like the other inputs instead of the raw `#bababa` grey box. */
+.mw-image-picker-ai .mw-native-select button {
+    background: transparent !important;
+    border: 0 !important;
+    color: inherit !important;
+    width: 100% !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.mw-image-picker-ai .mw-native-select::picker(select) {
+    background-color: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+}
+:is(.dark) .mw-image-picker-ai .mw-native-select::picker(select) {
+    background-color: oklch(0.269 0 0) !important;
+    border-color: oklch(0.371 0 0) !important;
+}
+
+/* Prompt field — taller, top-aligned so it reads as a prompt box. */
+.mw-image-picker-ai input[name="prompt"] {
+    min-height: 56px !important;
+    height: auto !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
+
+/* Width / Height — keep as a 2-col row. */
+.mw-image-picker-ai .flex.gap-4 {
+    display: flex !important;
+    gap: 16px !important;
+}
+.mw-image-picker-ai .flex.gap-4 .form-control-live-edit-label-wrapper {
+    width: auto !important;
+    flex: 1 1 0 !important;
+}
+
+/* Collapse the empty reference-image preview. Its `.d-none` util doesn't
+   resolve in the live-edit frontend bundle, so the empty preview (just a
+   trash/remove icon) rendered a stray icon and pushed the "Select image"
+   button down. When a reference is picked, JS removes `.d-none`. */
+.mw-image-picker-ai .refference-image-pick-preview.d-none {
+    display: none !important;
+}
+
+/* Reference-image "Select image" — clean secondary button, not a raw pill. */
+.mw-image-picker-ai .refference-image-pick {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    border-radius: 8px !important;
+    border: 1px solid #d1d5db !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #374151 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+.mw-image-picker-ai .refference-image-pick:hover {
+    background: #f3f4f6 !important;
+    border-color: #9ca3af !important;
+}
+:is(.dark) .mw-image-picker-ai .refference-image-pick {
+    background: oklch(0.269 0 0) !important;
+    border-color: oklch(0.371 0 0) !important;
+    color: #e5e7eb !important;
+}
+:is(.dark) .mw-image-picker-ai .refference-image-pick:hover {
+    background: oklch(0.321 0 0) !important;
+}
+
+/* Generate — full-width primary; ensure the brand blue holds in both modals. */
+.mw-image-picker-ai .mw-filepicker-ai-generate-btn {
+    width: 100% !important;
+    min-height: 42px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    margin-top: 4px !important;
+}
