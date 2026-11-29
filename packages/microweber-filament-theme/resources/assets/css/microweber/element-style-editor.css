@@ -2167,6 +2167,26 @@
     color: var(--ese-accent, #182433);
     flex: 0 0 auto;
 }
+
+/* task-2026-11-29: Custom-colour swatch. By default a rainbow wheel ("pick a
+   colour"); when a custom colour is active the component paints that colour via
+   an inline background-color and we drop the gradient so it shows — so the panel
+   finally reflects the element's actual (custom) background/text colour. */
+#mw-element-style-editor-app .mw-ese-swatch--custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(from 0deg, #f43f5e, #f59e0b, #10b981, #06b6d4, #6366f1, #d946ef, #f43f5e);
+    color: #ffffff;
+}
+#mw-element-style-editor-app .mw-ese-swatch--custom.is-active {
+    background-image: none; /* reveal the inline background-color (the picked colour) */
+}
+#mw-element-style-editor-app .mw-ese-swatch--custom-ico {
+    filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.6));
+    opacity: 0.95;
+    pointer-events: none;
+}
 #mw-element-style-editor-app .mw-ese-color-native {
     position: absolute;
     width: 1px;
