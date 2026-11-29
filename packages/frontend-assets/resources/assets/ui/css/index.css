@@ -1821,11 +1821,13 @@ html.dark #toolbar #mw-live-edit-ai-chat-button:hover {
 #toolbar button[aria-label="Add content"].live-edit-toolbar-buttons {
     background-color: #182433 !important;
     color: #ffffff !important;
-    border: 1px solid #182433 !important;
+    /* task-2026-11-29: a visible hairline so the ink button reads as a button on
+       the dark toolbar (the border was #182433 = its own bg → invisible). */
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 #toolbar button[aria-label="Add content"].live-edit-toolbar-buttons:hover {
     background-color: #243347 !important;
-    border-color: #243347 !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
 #toolbar button[aria-label="Add content"].live-edit-toolbar-buttons svg {
     color: #ffffff;
@@ -1836,7 +1838,9 @@ html.dark #toolbar #mw-live-edit-ai-chat-button:hover {
 #toolbar .btn.live-edit-toolbar-buttons.btn-dark {
     background-color: #182433 !important;
     color: #ffffff !important;
-    border: 1px solid #1f2e41 !important;
+    /* task-2026-11-29: visible hairline border so SAVE reads as a button on the
+       dark toolbar (the #1f2e41 border was nearly invisible against it). */
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
     border-radius: 4px !important;
     font-weight: 400 !important;
     text-transform: uppercase;
@@ -1845,6 +1849,7 @@ html.dark #toolbar #mw-live-edit-ai-chat-button:hover {
 #toolbar .btn.live-edit-toolbar-buttons.mw-save-button:hover,
 #toolbar .btn.live-edit-toolbar-buttons.btn-dark:hover {
     background-color: #21364d !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 /* Device / resolution switch — group the icons into one gray pill (old look),

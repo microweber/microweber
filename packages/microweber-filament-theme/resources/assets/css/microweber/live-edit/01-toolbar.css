@@ -332,52 +332,35 @@ body {
     border-color: transparent !important;
 }
 
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active{
-    background-color: #182433 !important;
-    border: none !important;
-}
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active svg,
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active svg * {
-    fill: #fff !important;
-    color: #fff !important;
-    stroke: #fff !important;
-}
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active {
-    color: #fff !important;
-}
-/* task-2026-09-07-activerail — the active rail icon was rgb(31 41 55), DARKER
-   than the inactive #475569 slate pills, so in dark mode the open panel's icon
-   receded instead of standing out — you couldn't tell which was active. Make it
-   a clearly LIGHTER filled pill with a dark glyph, plus an accent bar. */
-/* task-2026-11-29: the live-edit dark theme is applied as
-   html[data-mw-theme="dark"] (sometimes also html.dark) — see handles.scss. The
-   active-rail dark rules below previously matched ONLY `.dark`, so in the real
-   dark mode they never applied: the active rail button kept its light pill but
-   with a light glyph + label = "white on white". Match BOTH indicators. */
-:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons{
-    background-color: #e8eaed !important;
-    border-color: #e8eaed !important;
-    color: #182433 !important;
-}
-:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
-:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg *{
-    fill: #182433 !important;
-    color: #182433 !important;
-    stroke: #182433 !important;
-}
-/* The label is an ::after pseudo-element with its own colour (#e5e7eb light),
-   which is invisible on the light active pill — recolour it to contrast the
-   pill: dark on the light dark-mode pill, white on the ink light-mode pill. */
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after{
+/* task-2026-11-29: active rail button = BLUE pill + WHITE glyph + WHITE label,
+   identical in LIGHT and dark. Earlier attempts (ink pill / light pill + ink
+   glyph) kept colliding with other rules: a `.dark …template-sidebar .btn-icon`
+   rule (same specificity) painted the pill dark so an ink glyph went
+   dark-on-dark; in light mode the ::after label stayed white on a near-white
+   pill. A solid brand-blue pill with white content reads on BOTH panels and
+   needs no theme split. `.mw-live-edit-page` prefix lifts specificity above the
+   competing 0,4,0 rules. */
+.mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons,
+.mw-live-edit-page .mw-live-edit-right-sidebar-wrapper .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons,
+.mw-admin-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
     color: #ffffff !important;
 }
-:is(html.dark, html[data-mw-theme="dark"]) .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after{
-    color: #182433 !important;
+.mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
+.mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg *,
+.mw-admin-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
+.mw-admin-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg * {
+    fill: #ffffff !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
 }
-/* An accent ring reinforces the open panel (kept inside the pill so it never
-   clips against the adjacent panel). */
-.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active{
-    box-shadow: 0 0 0 2px #0d6efd !important;
+.mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after,
+.mw-admin-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons::after {
+    color: #ffffff !important;
+}
+.mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active {
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.35) !important;
 }
 
 .mw-live-edit-right-sidebar-template-sidebar {
