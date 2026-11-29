@@ -867,13 +867,54 @@ function MwAi() {
                     return lead + token + ': ' + val + '; ' + lead + prop + ': var(' + token + ', ' + val + ')' + bang;
                 }).join(';');
             };
+            // A selector is "bare/global base" when EVERY comma-part is just a base
+            // element (body / h1-h6 / .h1-.h6 / p / li / a / …) with NO ancestor,
+            // class or id — i.e. the GLOBAL surface the Customize/Template panel
+            // governs. For those, HOIST the design-token assignment to :root (where
+            // set_css_var and the panel write it) instead of pinning it on the
+            // element. A pinned `h1 { --mw-heading-color: … }` LOCALLY shadows :root,
+            // so a later panel/global token write can never reach it — "editing the
+            // heading colour does nothing after the AI styled it". The var()-backed
+            // consumer stays on the element, so the AI value still renders by default.
+            // SCOPED selectors (.hero h1) keep their LOCAL token — that is a
+            // deliberate surface-contrast override, not meant to track the panel.
+            const isBareBasePart = function (part) {
+                let s = String(part).trim().replace(/::?[a-z-]+(\([^)]*\))?/gi, '');
+                if (/[\s>+~]/.test(s)) { return false; }            // has a combinator → scoped
+                if (/^\.h[1-6]$/.test(s)) { return true; }          // .h1-.h6 heading class
+                if (/[.#\[]/.test(s)) { return false; }             // any other class/id/attr → scoped
+                return /^(body|html|h[1-6]|p|li|blockquote|dd|dt|figcaption|a)$/i.test(s);
+            };
+            const isBareBaseSelector = function (selector) {
+                const parts = String(selector).split(',');
+                for (let i = 0; i < parts.length; i++) { if (!isBareBasePart(parts[i])) { return false; } }
+                return true;
+            };
+            const splitTokenDecls = function (body) {
+                const root = [], rest = [];
+                String(body).split(';').forEach(function (decl) {
+                    const d = decl.trim();
+                    if (!d) { return; }
+                    const idx = d.indexOf(':');
+                    if (idx > 0 && d.slice(0, idx).trim().indexOf('--') === 0) { root.push(d); }
+                    else { rest.push(d); }
+                });
+                return { root: root.join('; '), rest: rest.join('; ') };
+            };
             const self = this;
             let out = '';
             this.splitTopLevelCss(css || '').forEach(function (b) {
                 if (b.type !== 'rule') { out += b.text.trim() + '\n'; return; } // at-rules verbatim
                 const map = MAPS[kindOfSelector(b.selector)];
-                const body = map ? rewriteBody(b.body, map) : b.body;
-                out += b.selector + ' {' + body + '}\n';
+                if (!map) { out += b.selector + ' {' + b.body + '}\n'; return; }
+                const body = rewriteBody(b.body, map);
+                if (isBareBaseSelector(b.selector)) {
+                    const parts = splitTokenDecls(body);
+                    if (parts.root) { out += ':root { ' + parts.root + '; }\n'; }
+                    out += b.selector + ' {' + (parts.rest ? ' ' + parts.rest + '; ' : '') + '}\n';
+                } else {
+                    out += b.selector + ' {' + body + '}\n';
+                }
             });
             return out.trim() + '\n';
         },
@@ -893,24 +934,14 @@ function MwAi() {
                     if (/!important\s*$/i.test(d)) { return d; }
                     const idx = d.indexOf(':');
                     if (idx < 0) { return d; }
-                    // Leave CSS custom properties (design tokens) CLEAN — they feed the
-                    // theme's own token-consumer rules (which already carry the template's
-                    // !important), so they never need ours. Keeps the token channel
-                    // !important-free (the "stop spraying !important" goal) while normal
-                    // declarations still escalate to beat the template's literal rules.
+                    // Leave CLEAN both (a) a --mw-* token ASSIGNMENT and (b) a
+                    // declaration that CONSUMES one (value has var(--mw-...)). Both are
+                    // the token channel; keeping them !important-free lets the panel /
+                    // a later token write retune them (they still win by SOURCE ORDER —
+                    // the AI block loads after the template base). Forcing !important
+                    // here is what locked the design against the Template editor.
                     if (d.slice(0, idx).trim().indexOf('--') === 0) { return d; }
-                    // Also leave CLEAN any declaration that CONSUMES a --mw-* design
-                    // token, e.g. `color: var(--mw-heading-color, #fff)` emitted by
-                    // tokenizeDesignCss. Forcing !important here is what made the
-                    // Customize-Styles / Template editor unable to retune headings,
-                    // body, links etc. afterwards (a token write or a same-specificity
-                    // panel rule could never beat an !important literal). Without our
-                    // !important this declaration still wins by SOURCE ORDER (the AI
-                    // block persists AFTER the template's base rules) yet stays
-                    // overridable from the panel — so the design keeps being editable
-                    // via the CSS vars, which is the whole point of the token channel.
-                    const val = d.slice(idx + 1);
-                    if (/var\(\s*--mw-/i.test(val)) { return d; }
+                    if (/var\(\s*--mw-/i.test(d.slice(idx + 1))) { return d; }
                     return d + ' !important';
                 }).filter(Boolean).join('; ');
             };
