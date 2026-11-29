@@ -778,6 +778,56 @@ export default {
             }
         },
 
+        // Resolve what the user has selected on the canvas into a pickable
+        // "layout" for the CURRENTLY-EDITING-LAYOUT dropdown.
+        //
+        // WHY: getSelectedLayoutNode() only recognises .module-layouts nodes
+        // (header / content-layout / footer), but refreshAvailableLayouts ALSO
+        // offers static top-level content SECTIONS (a plain .element directly
+        // inside the content area — e.g. an AI-built hero) as pickable layouts.
+        // So clicking such a section on the canvas returned no layout node and
+        // the picker snapped back to "None — select a layout" even though that
+        // section is right there in the dropdown. This bridges the two: a real
+        // layout module wins; otherwise fall back to the selected element's
+        // top-level content section (assigning it a stable id like
+        // refreshAvailableLayouts does, so #id style edits have a target).
+        getSelectedLayoutOrSectionNode() {
+            const app = window.mw?.top?.()?.app;
+            const le = app?.liveEdit;
+            if (!le) return null;
+
+            // 1) A real layout module takes priority (existing behaviour).
+            try {
+                const layoutNode = le.getSelectedLayoutNode?.();
+                if (layoutNode) return layoutNode;
+            } catch (e) {}
+
+            // 2) Fallback: the selected element's top-level content section.
+            const doc = app?.canvas?.getDocument?.();
+            if (!doc) return null;
+            let sel = null;
+            try { sel = le.getSelectedElementNode?.() || le.getSelectedNode?.(); } catch (e) {}
+            if (typeof sel === 'string') { sel = doc.getElementById(sel); }
+            if (!sel || !sel.closest) return null;
+
+            const contentArea = doc.querySelector('.edit.main-content')
+                || doc.querySelector('.edit[field="content"]')
+                || doc.querySelector('[field="content"]');
+            if (!contentArea) return null;
+
+            // Walk up to the direct child of the content area (the section).
+            let node = sel;
+            while (node && node.parentElement && node.parentElement !== contentArea) {
+                node = node.parentElement;
+            }
+            if (!node || node.parentElement !== contentArea) return null;
+            if (!node.classList || !node.classList.contains('element')) return null;
+            if (!node.id) {
+                node.id = 'mw-section-' + this.makeSectionIdSuffix() + '-x';
+            }
+            return node;
+        },
+
         transformSelectorBasedOnMode(selector, rootSelector = '') {
             // If in template mode, no transformation needed
             if (this.isTemplateMode) {
@@ -1231,25 +1281,22 @@ export default {
             // Setup layout selection and tracking
             this.$nextTick(() => {
                 if (window.mw?.top()?.app?.canvas) {
-                    const activeLayout = window.mw.top().app.liveEdit.getSelectedLayoutNode();
-                    this.updateActiveLayoutFromElement(activeLayout);
-                    const activeModule = window.mw.top().app.liveEdit.getSelectedModuleNode();
-                    this.updateActiveModuleFromElement(activeModule);
-                    const activeElement = window.mw.top().app.liveEdit.getSelectedElementNode();
-                    this.updateActiveElementFromElement(activeElement);
-                    this.updateLayoutIdDisplay();
-                    this.refreshAvailableLayouts();
-
-                    window.mw.top().app.canvas.on('canvasDocumentClick', () => {
-                        const activeLayout = window.mw.top().app.liveEdit.getSelectedLayoutNode();
+                    // Refresh the picker options FIRST so static sections get their
+                    // stable ids assigned before we resolve the current selection
+                    // (otherwise a freshly-clicked section has no id to match).
+                    const syncSelectionToPicker = () => {
+                        this.refreshAvailableLayouts();
+                        const activeLayout = this.getSelectedLayoutOrSectionNode();
                         this.updateActiveLayoutFromElement(activeLayout);
                         const activeModule = window.mw.top().app.liveEdit.getSelectedModuleNode();
                         this.updateActiveModuleFromElement(activeModule);
                         const activeElement = window.mw.top().app.liveEdit.getSelectedElementNode();
                         this.updateActiveElementFromElement(activeElement);
                         this.updateLayoutIdDisplay();
-                        this.refreshAvailableLayouts();
-                    });
+                    };
+
+                    syncSelectionToPicker();
+                    window.mw.top().app.canvas.on('canvasDocumentClick', syncSelectionToPicker);
                 }
             });
         },
