@@ -899,6 +899,18 @@ function MwAi() {
                     // !important-free (the "stop spraying !important" goal) while normal
                     // declarations still escalate to beat the template's literal rules.
                     if (d.slice(0, idx).trim().indexOf('--') === 0) { return d; }
+                    // Also leave CLEAN any declaration that CONSUMES a --mw-* design
+                    // token, e.g. `color: var(--mw-heading-color, #fff)` emitted by
+                    // tokenizeDesignCss. Forcing !important here is what made the
+                    // Customize-Styles / Template editor unable to retune headings,
+                    // body, links etc. afterwards (a token write or a same-specificity
+                    // panel rule could never beat an !important literal). Without our
+                    // !important this declaration still wins by SOURCE ORDER (the AI
+                    // block persists AFTER the template's base rules) yet stays
+                    // overridable from the panel — so the design keeps being editable
+                    // via the CSS vars, which is the whole point of the token channel.
+                    const val = d.slice(idx + 1);
+                    if (/var\(\s*--mw-/i.test(val)) { return d; }
                     return d + ' !important';
                 }).filter(Boolean).join('; ');
             };
