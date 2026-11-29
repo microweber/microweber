@@ -405,7 +405,7 @@
                                                  :data-mw-iframe-key="iframeKeyFor(item, index)"
                                                  ref="iframeWrappersMasonry">
                                                 <iframe
-                                                    v-if="iframeIsInView(iframeKeyFor(item, index))"
+                                                    v-if="iframeCanLoad(iframeKeyFor(item, index))"
                                                     :src="item.preview_url"
                                                     :title="item.title"
                                                     class="layout-preview-iframe"
@@ -414,6 +414,7 @@
                                                     frameborder="0"
                                                     sandbox="allow-same-origin allow-scripts"
                                                     v-on:load="onIframeLoaded(iframeKeyFor(item, index))"
+                                                    v-on:error="onIframeError(iframeKeyFor(item, index))"
                                                 ></iframe>
                                                 <div v-else class="layout-iframe-placeholder">
                                                     <span>{{ item.title }}</span>
@@ -519,7 +520,7 @@
                                         :data-mw-iframe-key="iframeKeyFor(item, index)"
                                         ref="iframeWrappersList">
                                         <iframe
-                                            v-if="iframeIsInView(iframeKeyFor(item, index))"
+                                            v-if="iframeCanLoad(iframeKeyFor(item, index))"
                                             :src="item.preview_url"
                                             :title="item.title"
                                             class="layout-preview-iframe"
@@ -528,6 +529,7 @@
                                             frameborder="0"
                                             sandbox="allow-same-origin allow-scripts"
                                             v-on:load="onIframeLoaded(iframeKeyFor(item, index))"
+                                            v-on:error="onIframeError(iframeKeyFor(item, index))"
                                         ></iframe>
                                         <div v-else class="layout-iframe-placeholder">
                                             <span>{{ item.title }}</span>
@@ -2735,10 +2737,76 @@ export default {
             return !!this.iframesLoaded[key];
         },
 
+        // Gate the actual <iframe> mount. A card may be in view yet still be
+        // waiting its turn in the sequential load queue — it only mounts once
+        // the pump has granted it a slot (iframesLoading[key]) or it has
+        // already finished (iframesLoaded[key], so a reflow keeps it mounted).
+        iframeCanLoad(key) {
+            return !!this.iframesLoading[key] || !!this.iframesLoaded[key];
+        },
+
+        // A card has scrolled into view and wants to load its preview. Queue it
+        // (deduped) and try to start it. The queue + IFRAME_MAX_CONCURRENT cap
+        // is what serialises the requests so the preview server isn't hit by
+        // every visible card at once.
+        enqueueIframe(key) {
+            if (!key) return;
+            if (this.iframesLoaded[key] || this.iframesLoading[key]) return;
+            if (this._iframeQueue.indexOf(key) !== -1) return;
+            this._iframeQueue.push(key);
+            this.pumpIframeQueue();
+        },
+
+        // Start as many queued iframes as the concurrency cap allows. Each
+        // started iframe holds its slot until its load/error fires (or the
+        // watchdog trips), then the slot frees and the next one starts — so a
+        // single slow/broken preview can't stall the whole queue.
+        pumpIframeQueue() {
+            const IFRAME_MAX_CONCURRENT = 1; // "one by one" per the request.
+            const IFRAME_LOAD_TIMEOUT = 12000; // ms — don't let a hung preview stall the rest.
+            while (this._iframeActiveCount < IFRAME_MAX_CONCURRENT && this._iframeQueue.length) {
+                const key = this._iframeQueue.shift();
+                if (!key || this.iframesLoaded[key] || this.iframesLoading[key]) { continue; }
+                this.iframesLoading[key] = true; // reactive → mounts the iframe
+                this._iframeActiveCount++;
+                const self = this;
+                // Watchdog: if neither load nor error fires in time, treat the
+                // preview as done and move on (continue-on-error).
+                this._iframeTimers[key] = setTimeout(function () {
+                    self.finishIframe(key);
+                }, IFRAME_LOAD_TIMEOUT);
+            }
+        },
+
+        // Common completion path for load / error / timeout: free the slot,
+        // clear the watchdog, and pump the next queued preview.
+        finishIframe(key) {
+            if (!key) return;
+            if (this._iframeTimers[key]) {
+                clearTimeout(this._iframeTimers[key]);
+                delete this._iframeTimers[key];
+            }
+            if (this.iframesLoading[key]) {
+                delete this.iframesLoading[key];
+                this._iframeActiveCount = Math.max(0, this._iframeActiveCount - 1);
+            }
+            this.pumpIframeQueue();
+        },
+
         onIframeLoaded(key) {
             if (!key) return;
             // Vue 3 reactivity: plain assignment on a data() object is tracked.
             this.iframesLoaded[key] = true;
+            this.finishIframe(key);
+        },
+
+        // A preview failed to load (network/render error). Hide the spinner by
+        // marking it "loaded" (the card falls back to its title placeholder /
+        // blank frame) and release the slot so the queue keeps going.
+        onIframeError(key) {
+            if (!key) return;
+            this.iframesLoaded[key] = true;
+            this.finishIframe(key);
         },
 
         setupIframeObserver() {
@@ -2749,6 +2817,13 @@ export default {
             if (this.iframeObserver) {
                 this.iframeObserver.disconnect();
             }
+            // Fresh load-queue each time the picker (re)opens so a prior run's
+            // pending keys / held slots don't block this one.
+            Object.keys(this._iframeTimers).forEach((k) => clearTimeout(this._iframeTimers[k]));
+            this._iframeTimers = {};
+            this._iframeQueue = [];
+            this._iframeActiveCount = 0;
+            this.iframesLoading = {};
             const self = this;
             this.iframeObserver = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
@@ -2761,6 +2836,12 @@ export default {
                         // data() — no need for $set.
                         self.iframesInView[key] = true;
                     }
+                    // Don't mount the iframe immediately — enqueue it. The
+                    // pump mounts at most IFRAME_MAX_CONCURRENT at a time so
+                    // the previews load sequentially instead of all the
+                    // in-viewport cards (plus the 200px margin) firing their
+                    // requests at once and starving the (few-worker) server.
+                    self.enqueueIframe(key);
                     // Once in view, stop observing this node — next
                     // mount of the same iframe (if the user re-opens
                     // the picker) gets a fresh observation cycle.
@@ -3198,6 +3279,18 @@ export default {
             // spinner (not a blank white box) between the iframe mounting and
             // finishing its render.
             iframesLoaded: {},
+            // Map { iframeKey => true } for iframes the sequential pump has
+            // GRANTED a load slot (mounted but not yet finished). Gates the
+            // actual <iframe> v-if via iframeCanLoad() so only
+            // IFRAME_MAX_CONCURRENT previews fetch at once.
+            iframesLoading: {},
+            // Pending in-view iframe keys waiting their turn, FIFO.
+            _iframeQueue: [],
+            // How many previews are currently loading (holding a slot).
+            _iframeActiveCount: 0,
+            // Map { iframeKey => timeoutId } watchdogs so a hung preview frees
+            // its slot after IFRAME_LOAD_TIMEOUT instead of stalling the queue.
+            _iframeTimers: {},
             // IntersectionObserver instance, retained so beforeUnmount
             // can disconnect cleanly. Sentinel `null` until mounted.
             iframeObserver: null,
@@ -3211,6 +3304,12 @@ export default {
         if (this.iframeObserver) {
             this.iframeObserver.disconnect();
             this.iframeObserver = null;
+        }
+        // Clear any outstanding preview-load watchdogs so they don't fire on a
+        // torn-down component.
+        if (this._iframeTimers) {
+            Object.keys(this._iframeTimers).forEach((k) => clearTimeout(this._iframeTimers[k]));
+            this._iframeTimers = {};
         }
     }
 }
