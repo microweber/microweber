@@ -212,8 +212,15 @@ class ModuleIdAllocatorTest extends TestCase
 
     public function test_module_scope_with_parent_field(): void
     {
+        // A module nested inside another module (parent field "sidebar") scopes
+        // under its parent: the child's generic "module-" base is dropped and the
+        // parent prefix is used instead → "{parentField}-{type}". This matches the
+        // legacy parser (validated side-by-side in b461642651): e.g. a contact_form
+        // "zz-cf-1" containing custom_fields yields "zz-cf-1-custom-fields", NOT
+        // "zz-cf-1-module-custom-fields". (Was asserting the pre-parity
+        // "sidebar-module-btn"; the parity refactor dropped the "module-" prefix.)
         $id = $this->allocator->allocate('btn', null, 'module', 'sidebar', null, 'parent-id', 'sidebar');
-        $this->assertSame('sidebar-module-btn', $id);
+        $this->assertSame('sidebar-btn', $id);
     }
 
     // ── No edit field (outside .edit) ──

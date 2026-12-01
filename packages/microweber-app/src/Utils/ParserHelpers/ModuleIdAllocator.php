@@ -20,7 +20,11 @@ namespace MicroweberPackages\App\Utils\ParserHelpers;
  *    → no content id appended            e.g. "module-btn"
  *
  * 4. If the module is inside a parent module's edit field with rel=module:
- *    → prefix the parent field:          e.g. "{parentField}-module-btn"
+ *    → prefix the parent field AND drop the generic "module-" base, so the
+ *      child scopes under its parent (legacy parser parity):
+ *                                         e.g. "{parentField}-btn"
+ *      (a contact_form "zz-cf-1" containing custom_fields → "zz-cf-1-custom-fields",
+ *      NOT "zz-cf-1-module-custom-fields"). See the inline note at Rule 4 below.
  *
  * 5. Duplicate modules of the same type in the same scope get "--N":
  *    First  → module-btn-3
