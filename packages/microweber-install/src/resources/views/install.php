@@ -553,35 +553,19 @@
             border-radius: var(--mwi-radius-sm) !important;
         }
 
-        #screenshot_preview { margin-top: 18px; }
-        #screenshot_preview:empty {
-            display: block; min-height: 150px; border: 1px dashed #cdd4df;
-            border-radius: 12px; background: #f7f9fc;
-            position: relative;
-        }
-        #screenshot_preview:empty::before {
-            content: "Template preview";
-            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-            color: #9aa3b2; font-size: 13px; letter-spacing: .02em;
-        }
+        /* Preview box is hidden until JS confirms the selected template has a
+           screenshot (setscreenshot()). Most templates ship without one, and an
+           empty dashed placeholder is just dead space — so show nothing instead. */
+        #screenshot_preview { margin-top: 18px; display: none; }
+        #screenshot_preview:empty { display: none !important; }
         #theImg {
             border-radius: 12px !important;
             border: 1px solid var(--mwi-line) !important;
             box-shadow: 0 10px 30px -14px rgba(16, 24, 40, .25) !important;
             height: 260px !important;
-        }
-        /* Template has no screenshot yet — show a tidy placeholder, not a blank box. */
-        #theImg[data-src=""] {
-            height: 180px !important;
-            background: #f7f9fc !important;
-            border: 1px dashed #cdd4df !important;
-            box-shadow: none !important;
-            position: relative;
-        }
-        #theImg[data-src=""]::before {
-            content: "Template preview";
-            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-            color: #9aa3b2; font-size: 13px; letter-spacing: .02em;
+            background-size: cover !important;
+            background-position: top center !important;
+            background-repeat: no-repeat !important;
         }
 
         /* Buttons ------------------------------------------------------------- */
@@ -1068,12 +1052,19 @@
                                                 function setscreenshot() {
                                                     setTimeout(function () {
                                                         var scrshot = ($('#default_template').children('option:selected').data('screenshot'));
+                                                        var preview = $('#screenshot_preview');
                                                         $('#theImg').remove();
 
-                                                        if (typeof (scrshot) != 'undefined') {
-                                                            $('#screenshot_preview').append('<div id="theImg"></div>');
+                                                        // Only render the preview box when the selected template
+                                                        // actually has a screenshot — most templates ship without
+                                                        // one, and an empty dashed placeholder just adds dead space.
+                                                        if (typeof (scrshot) != 'undefined' && String(scrshot).trim() !== '') {
+                                                            preview.show();
+                                                            preview.append('<div id="theImg"></div>');
                                                             $('#theImg').css('background-image', 'url(' + scrshot + ')');
                                                             $('#theImg').attr('data-src', scrshot);
+                                                        } else {
+                                                            preview.hide();
                                                         }
                                                     }, 100);
                                                 }
@@ -1182,11 +1173,11 @@
                                                                            name="subscribe_for_update_notification"
                                                                            value="1" tabindex="13" checked="">
                                                                     <label class="custom-control-label"
-                                                                           for="subscribe_for_update_notification"><?php _e('Update nofitication'); ?></label>
+                                                                           for="subscribe_for_update_notification"><?php _e('Update notification'); ?></label>
                                                                 </div>
 
                                                                 <small
-                                                                    class="text-muted d-block mb-2"><?php _e('If checked, you will get update notifications when new version is avaiable.'); ?></small>
+                                                                    class="text-muted d-block mb-2"><?php _e('If checked, you will get update notifications when a new version is available.'); ?></small>
                                                             </div>
                                                         </div>
                                                     </div>
