@@ -36,7 +36,11 @@
         "serialize-javascript": "^6.0.2",
         "uuid": "^11.1.1",
         "node-notifier": "^10.0.1",
-        "sockjs": "^0.3.24"
+        "sockjs": "^0.3.24",
+        "webpack-dev-server": "^5.2.7",
+        "webpack-dev-middleware": "^7.4.6",
+        "qs": "^6.17.1",
+        "pbkdf2": "^3.1.7"
     },
     "allowScripts": {
         "@parcel/watcher": true
