@@ -1057,13 +1057,20 @@ function MwAi() {
         // fix it instead of writing apply_css blind (which stacks duplicate or
         // contradictory rules). Capped so a huge accumulated layer can't blow the
         // prompt; the merge dedupes by selector so this stays bounded in practice.
-        getAiCssText(maxLen = 24000) {
+        // scope: 'global' (#mw-ai-global-css, the shared/template layer), 'page'
+        // (#mw-ai-page-css, this page only), or 'all' (both, labelled). Default 'all'.
+        getAiCssText(scope = 'all', maxLen = 24000) {
+            var ids = scope === 'global' ? ['mw-ai-global-css']
+                : scope === 'page' ? ['mw-ai-page-css']
+                : ['mw-ai-global-css', 'mw-ai-page-css'];
             var css = '';
             try {
                 var doc = this.canvasDocument();
-                ['mw-ai-global-css', 'mw-ai-page-css'].forEach(function (id) {
+                ids.forEach(function (id) {
                     var el = doc.getElementById(id);
-                    if (el && el.textContent) { css += (css ? '\n' : '') + '/* ' + id + ' */\n' + el.textContent; }
+                    var t = el && el.textContent ? el.textContent.trim() : '';
+                    if (!t) { return; }
+                    css += (css ? '\n\n' : '') + (scope === 'all' ? '/* ' + id + ' */\n' : '') + t;
                 });
             } catch (e) {}
             css = css.trim();
@@ -2020,11 +2027,15 @@ function MwAi() {
                 const cstyles = self.collectComputedStyles();
                 if (cstyles && cstyles.length) { body.computed_styles = cstyles; }
             } catch (e) {}
-            // The CURRENT AI-authored CSS so the model can read its own existing
-            // design (get_css) and extend/fix it instead of writing apply_css blind.
+            // The CURRENT AI-authored CSS, split by layer, so the model can read its
+            // own existing design (get_css / get_css_file) and extend/fix it instead
+            // of writing apply_css blind. global = shared/template CSS (apply_css →
+            // live_edit.css); page = THIS page only (apply_page_css → page custom CSS).
             try {
-                const aiCss = self.getAiCssText();
-                if (aiCss) { body.current_ai_css = aiCss; }
+                const gCss = self.getAiCssText('global');
+                if (gCss) { body.current_ai_css = gCss; }
+                const pCss = self.getAiCssText('page');
+                if (pCss) { body.current_ai_page_css = pCss; }
             } catch (e) {}
             // The template's CSS custom properties (design tokens) so the
             // get_css_vars tool can show the model the theme palette — brand colour,
