@@ -118,7 +118,7 @@ HTML;
     if (!btn || btn.dataset.mwBound) { return; }
     btn.dataset.mwBound = '1';
     btn.addEventListener('click', function(){
-        window.dispatchEvent(new CustomEvent('mw:ai-chat:toggle', { detail: { agentType: 'general', title: {$title}, canvas: false } }));
+        window.dispatchEvent(new CustomEvent('mw:ai-chat:toggle', { detail: { agentType: 'liveedit', title: {$title}, canvas: false, handoff: true } }));
     });
 })();
 </script>

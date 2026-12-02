@@ -1820,6 +1820,46 @@
 
     @endif
 
+    {{-- Admin → Live-Edit AI handoff: the Filament admin AI sidebar has no live
+         canvas, so a build/edit request navigates here carrying mw_ai_prompt
+         (+ mw_ai_mode=single|swarm). Re-open the AI chat in canvas mode and
+         auto-run the prompt against the real DOM, then strip the params so a
+         refresh won't replay the build. --}}
+    @if(request()->get('mw_ai_prompt'))
+
+        @php
+            $mwAiPrompt = (string) request()->get('mw_ai_prompt');
+            $mwAiSwarm = request()->get('mw_ai_mode') === 'swarm';
+        @endphp
+
+        <script>
+            window.addEventListener('load', function () {
+                var mwAiPrompt = {!! json_encode($mwAiPrompt, JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS) !!};
+                var mwAiSwarm = {!! $mwAiSwarm ? 'true' : 'false' !!};
+                setTimeout(function () {
+                    try {
+                        window.dispatchEvent(new CustomEvent('mw:ai-chat:open', { detail: {
+                            agentType: 'liveedit',
+                            canvas: true,
+                            title: 'AI assistant',
+                            prompt: mwAiPrompt,
+                            swarm: mwAiSwarm
+                        } }));
+                    } catch (e) {}
+                    // The conversation's autoRun() waits internally for the canvas +
+                    // MwAi to be ready before it sends, so opening now is safe.
+                    try {
+                        var topSearch = new URLSearchParams(mw.top().win.location.search);
+                        topSearch.delete('mw_ai_prompt');
+                        topSearch.delete('mw_ai_mode');
+                        window.top.history.pushState(null, null, `?${topSearch.toString()}`);
+                    } catch (e) {}
+                }, 1500);
+            });
+        </script>
+
+    @endif
+
     @include('microweber-live-edit::partials.filament-mw-dialog-scripts')
 
 </div>

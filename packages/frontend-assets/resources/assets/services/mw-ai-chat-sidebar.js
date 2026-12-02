@@ -274,6 +274,13 @@ class MwAiChatSidebar {
             // Canvas-coupled behaviour (apply edits to the live canvas, screenshot,
             // save-canvas, self-verify loop) only in a Live-Edit context.
             canvas: typeof opts.canvas === "boolean" ? opts.canvas : (agentType === "liveedit"),
+            // Admin "site builder" surface: no local canvas, so build/edit sends
+            // hand off to the Live-Edit page (which hosts the real canvas).
+            handoff: !!opts.handoff,
+            // Handoff build (opts.prompt set): start a fresh chat and DON'T
+            // auto-restore history, so the async restore can't overwrite the
+            // auto-run build turn.
+            freshChat: !!opts.prompt,
         });
         this.body.appendChild(this.conversation.root);
     }
@@ -325,6 +332,13 @@ class MwAiChatSidebar {
         this.isOpen = true;
         try { this.conversation && this.conversation.input && this.conversation.input.focus(); } catch (e) {}
         try { window.dispatchEvent(new CustomEvent("mw:ai-chat:opened", { detail: this.current })); } catch (e) {}
+        // Receiving side of the admin → Live-Edit handoff: auto-run the carried
+        // prompt once the canvas is ready (the conversation waits internally).
+        try {
+            if (opts.prompt && this.conversation && typeof this.conversation.autoRun === "function") {
+                this.conversation.autoRun(opts.prompt, { swarm: !!opts.swarm });
+            }
+        } catch (e) {}
     }
 
     close() {

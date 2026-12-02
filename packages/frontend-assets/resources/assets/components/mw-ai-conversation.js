@@ -443,7 +443,12 @@ export class MwAiConversation extends MicroweberBaseClass {
 
         // Restore the last-used chat so closing/reopening the panel keeps the
         // conversation + its history instead of dropping to an empty new chat.
-        this.restoreSession();
+        // Skipped for a handoff build (settings.freshChat): the async restore
+        // would otherwise resolve AFTER autoRun has started the build and
+        // overwrite the thread with the previous session's history.
+        if (!this.settings.freshChat) {
+            this.restoreSession();
+        }
     }
 
     handlePaste(e) {
@@ -974,6 +979,96 @@ export class MwAiConversation extends MicroweberBaseClass {
         }
     }
 
+    // Deterministically set swarm mode on/off (reuses toggleSwarm so the header
+    // button + placeholder stay in sync). Used by the Live-Edit auto-run handoff.
+    setSwarmMode(on) {
+        on = !!on;
+        if (this._swarmMode !== on) { this.toggleSwarm(); }
+    }
+
+    // ── Live-Edit canvas handoff ──────────────────────────────────────────────
+    // The AI build/edit tools (apply_css, add_section, getComputedStyle, save…)
+    // operate on the Live-Edit CANVAS iframe (window.MwAi + mw.app.canvas). On a
+    // non-canvas surface — the Filament admin panel sidebar — that canvas does
+    // not exist, so the agent cannot see the real computed styles and every
+    // canvas-coupled lane fails. When the admin "site builder" sidebar is asked
+    // to build/edit, we therefore hand off to the Live-Edit page (the only host
+    // of the real canvas + save pipeline), carrying the prompt so it auto-runs
+    // there against the live DOM.
+
+    // True only when a REAL, loaded Live-Edit canvas document is reachable.
+    _hasLiveCanvas() {
+        try {
+            const c = mw.top().app && mw.top().app.canvas;
+            return !!(c && c.getDocument && c.getDocument());
+        } catch (e) { return false; }
+    }
+
+    // The admin builder sidebar opens with settings.handoff = true. Hand off only
+    // when we have no live canvas of our own (i.e. we're NOT already in Live Edit).
+    _needsCanvasHandoff() {
+        if (!this.settings || !this.settings.handoff) { return false; }
+        return !this._hasLiveCanvas();
+    }
+
+    // Navigate the top window into Live Edit, carrying the prompt + mode. Live
+    // Edit's iframe-page reads mw_ai_prompt/mw_ai_mode and re-opens this chat in
+    // canvas mode, auto-running the prompt once the canvas has loaded.
+    _handoffToLiveEdit(text, opts) {
+        opts = opts || {};
+        const prompt = String(text || "").trim();
+        let base = (window.mw && mw.settings && (mw.settings.admin_url || mw.settings.adminUrl)) || "/admin/";
+        if (base.charAt(base.length - 1) !== "/") { base += "/"; }
+        let siteUrl = "/";
+        try { if (mw.settings && mw.settings.site_url) { siteUrl = mw.settings.site_url; } } catch (e) {}
+        const params = new URLSearchParams();
+        params.set("url", siteUrl);
+        if (prompt) { params.set("mw_ai_prompt", prompt); }
+        params.set("mw_ai_mode", opts.swarm ? "swarm" : "single");
+        const target = base + "live-edit?" + params.toString();
+        try {
+            this.addMessage("assistant", mw.lang("Opening Live Edit to build on the live canvas…"));
+        } catch (e) {}
+        try { this.setPending(true); } catch (e) {}
+        const go = () => {
+            try { (mw.top() ? mw.top().win : window).location.href = target; }
+            catch (e) { window.location.href = target; }
+        };
+        // Let the "opening…" bubble paint before the navigation.
+        setTimeout(go, 150);
+    }
+
+    // Auto-run a prompt once the canvas is ready (the Live-Edit receiving side of
+    // the handoff). Enables swarm mode first when requested, then sends.
+    autoRun(prompt, opts) {
+        opts = opts || {};
+        const self = this;
+        prompt = String(prompt || "").trim();
+        if (!prompt) { return; }
+        let tries = 0;
+        const attempt = () => {
+            tries++;
+            // Wait for the live canvas + MwAi to be ready (up to ~15s) so the
+            // first turn can actually read/apply against the real DOM.
+            const ready = self._hasLiveCanvas() && (typeof window.MwAi === "function" || typeof MwAi === "function");
+            if (ready || tries > 150) {
+                // Start a FRESH chat so the handoff build is not blocked by a
+                // restored thread or a still-pending self-verify loop from a
+                // previous session (the conversation auto-restores the last
+                // chat on mount, which otherwise leaves pending=true and the
+                // auto-sent build turn silently queued → an "empty" chat).
+                try { self.setPending(false); } catch (e) {}
+                try { self.newChat(); } catch (e) {}
+                if (opts.swarm) { try { self.setSwarmMode(true); } catch (e) {} }
+                if (self.input) { self.input.value = prompt; }
+                try { self.send(prompt); } catch (e) {}
+                return;
+            }
+            setTimeout(attempt, 100);
+        };
+        attempt();
+    }
+
     // Swarm turn: drive window.mw.aiSwarm (planner -> per-lane workers over one SSE)
     // and render the build board; the router performs ONE save after all lanes done.
     async _sendSwarm(text, ui) {
@@ -1046,6 +1141,14 @@ export class MwAiConversation extends MicroweberBaseClass {
     }
 
     async send(text) {
+        // Admin "site builder" surface with no live canvas → hand off to Live
+        // Edit (which hosts the real canvas + save pipeline) so the agent can
+        // see the computed styles and build on the live DOM. Only redirects when
+        // there is something to act on (text or an attached reference image).
+        if (this._needsCanvasHandoff() && (String(text || "").trim() || this.pendingImages.length)) {
+            return this._handoffToLiveEdit(text, { swarm: this._swarmMode });
+        }
+
         // Consume any pasted/attached reference images for this turn.
         const refImages = this.pendingImages.slice();
         this.pendingImages = [];
