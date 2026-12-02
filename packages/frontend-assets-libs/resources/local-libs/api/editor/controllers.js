@@ -2273,6 +2273,28 @@ MWEditor.controllers = {
             el.on("change", function (e, val) {
                 var sel = scope.getSelection();
                 var el = scope.api.elementNode(sel.focusNode);
+                // RESET (the reset swatch fires 'revert-layer'): execCommand/foreColor
+                // REJECTS a keyword like 'revert-layer' or 'inherit' (it only takes a
+                // real colour) — which is why Reset did nothing. So reset to the
+                // INHERITED default: clear the inline colour for a caret, or apply the
+                // nearest non-coloured ancestor's computed colour for a selection.
+                if (val === 'revert-layer') {
+                    var def = '';
+                    try {
+                        var win = el.ownerDocument.defaultView;
+                        var cur = el;
+                        while (cur && cur.nodeType === 1) {
+                            if (!cur.style || !cur.style.color) { def = win.getComputedStyle(cur).color; break; }
+                            cur = cur.parentElement;
+                        }
+                    } catch (err) {}
+                    if (sel.isCollapsed) {
+                        try { mw.top().app.cssEditor.temp(el, "color", ""); } catch (err) {}
+                    } else if (def) {
+                        api.execCommandSimple("foreColor", false, def, false);
+                    }
+                    return;
+                }
                 if (sel.isCollapsed) {
                     mw.top().app.cssEditor.temp(el, "color", val);
                 } else {
@@ -2357,6 +2379,17 @@ MWEditor.controllers = {
             el.on("change", function (e, val) {
                 var sel = scope.getSelection();
                 var el = scope.api.elementNode(sel.focusNode);
+                // RESET ('revert-layer'): for a background, reset = REMOVE it. Clear the
+                // inline background for a caret; make the selection transparent for a
+                // range (foreColor/backcolor reject the 'revert-layer' keyword).
+                if (val === 'revert-layer') {
+                    if (sel.isCollapsed) {
+                        try { mw.top().app.cssEditor.temp(el, "background-color", ""); } catch (err) {}
+                    } else {
+                        api.execCommandSimple("backcolor", false, "rgb(0 0 0 / 0%)", false);
+                    }
+                    return;
+                }
                 if (sel.isCollapsed) {
                     mw.top().app.cssEditor.temp(el, "background-color", val);
                 } else {
