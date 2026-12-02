@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Modules\Ai\Models\AgentChat;
 use Modules\Ai\Models\AgentChatMessage;
+use Modules\Ai\Models\SwarmPlan;
 use Modules\Ai\Services\AgentFactory;
 use Modules\Ai\Services\SseToolEmitter;
 use Modules\Ai\Support\CssVarsHint;
@@ -296,14 +297,17 @@ class SwarmController extends Controller
         $this->lockHeaderBrand($plan);
 
         $planId = 'swarm_plan_' . substr((string) Str::uuid(), 0, 12);
-        // Keep the full plan (with prompts) server-side for the lane requests.
-        Cache::put('swarm:plan:' . $planId, [
+        // Keep the full plan (with prompts) in the DATABASE for the concurrent
+        // lane/nav requests. It must NOT live in the cache: page creation during
+        // the build triggers content-save cache invalidation, which would evict
+        // it mid-run and fail late lanes with "plan expired or not found".
+        SwarmPlan::store($planId, [
             'plan' => $plan,
             'brief' => $message,
             'open_url' => $openUrl,
             'open_content_id' => $openContentId,
             'user_id' => auth()->id(),
-        ], now()->addMinutes(15));
+        ]);
 
         $tokens = $plan['design']['tokens'];
         $coordinator = [];
@@ -376,7 +380,7 @@ class SwarmController extends Controller
             $sse = new SseToolEmitter();
 
             try {
-                $cached = Cache::get('swarm:plan:' . $planId);
+                $cached = SwarmPlan::fetch($planId);
                 if (!is_array($cached) || empty($cached['plan']['lanes'])) {
                     $sse->emit('error', ['message' => 'Swarm plan expired or not found — re-run the plan.']);
 
@@ -454,7 +458,7 @@ class SwarmController extends Controller
         $plan = ['lanes' => $lanes];
 
         if (empty($lanes)) {
-            $cached = Cache::get('swarm:plan:' . (string) $request->input('plan_id', ''));
+            $cached = SwarmPlan::fetch((string) $request->input('plan_id', ''));
             if (is_array($cached) && !empty($cached['plan']['lanes'])) {
                 $plan = $cached['plan'];
                 if ($openContentId <= 0) {
