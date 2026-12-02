@@ -395,7 +395,7 @@ export class MwAiConversation extends MicroweberBaseClass {
                     </button>
                     <div class="mw-ai-conv-swarm-menu" role="menu">
                         <button type="button" class="mw-ai-conv-swarm-row" data-mode="single" role="menuitemradio" aria-checked="true">
-                            <span class="lbl">${mw.lang("Single agent")}<small>${mw.lang("One agent edits the open page")}</small></span>
+                            <span class="lbl">${mw.lang("Fast")}<small>${mw.lang("One agent edits the open page")}</small></span>
                             <span class="tick">✓</span>
                         </button>
                         <button type="button" class="mw-ai-conv-swarm-row" data-mode="swarm" role="menuitemradio" aria-checked="false">
@@ -1108,7 +1108,7 @@ export class MwAiConversation extends MicroweberBaseClass {
     // Reflect the current mode + agent selection on the composer picker.
     _syncSwarmUI() {
         if (this.swarmPicker) { this.swarmPicker.classList.toggle("is-swarm", this._swarmMode); }
-        if (this.swarmModeLabel) { this.swarmModeLabel.textContent = this._swarmMode ? mw.lang("Swarm") : mw.lang("Single"); }
+        if (this.swarmModeLabel) { this.swarmModeLabel.textContent = this._swarmMode ? mw.lang("Swarm") : mw.lang("Fast"); }
         if (this.swarmMenu) {
             this.swarmMenu.querySelectorAll("[data-mode]").forEach((r) => {
                 r.setAttribute("aria-checked", (r.getAttribute("data-mode") === (this._swarmMode ? "swarm" : "single")) ? "true" : "false");
@@ -1230,16 +1230,37 @@ export class MwAiConversation extends MicroweberBaseClass {
                 message: text,
                 // Which optional QA reviewers the user enabled in the picker.
                 qaAgents: this.enabledQaAgents(),
-                contextBundle: {
-                    chat_id: this.chatId || undefined,
-                    content_id: this.settings.contentId || undefined,
-                    screenshot: ui.screenshot,
-                    reference_images: ui.refImages,
-                    agent_type: ui.agentType,
-                    // Which JS libraries are loaded (gsap, ScrollTrigger, jQuery, …)
-                    // so every lane worker can drive motion with them.
-                    libraries: (function () { try { return MwAi().collectLibraries(); } catch (e) { return undefined; } })(),
-                },
+                contextBundle: (function () {
+                    // The swarm builds its own request body (it does NOT go through
+                    // MwAi().agentChatStream), so it must collect the SAME live-page
+                    // context the single agent does — otherwise the lane workers get
+                    // no open-page identity (content_id / open_url) and no DOM
+                    // (canvas_html), so none of them can edit the page the user has
+                    // open: they all build NEW pages via create_content and the
+                    // default/open page is left untouched.
+                    const ctx = {
+                        chat_id: self.chatId || undefined,
+                        screenshot: ui.screenshot,
+                        reference_images: ui.refImages,
+                        agent_type: ui.agentType,
+                    };
+                    try {
+                        const api = MwAi();
+                        // Resolve the OPEN page's real content id (settings.contentId
+                        // is 0 on the Live-Edit canvas) + its DOM + theme tokens so the
+                        // open-page lane edits in place and the others match the design.
+                        ctx.content_id = api.canvasContentId() || undefined;
+                        ctx.canvas_html = api.collectCanvas();
+                        const cvars = api.collectCssVars();
+                        if (cvars && Object.keys(cvars).length) { ctx.css_vars = cvars; }
+                        ctx.libraries = api.collectLibraries();
+                        const sel = api.capturedSelection ? api.capturedSelection() : null;
+                        if (sel && sel.element) { ctx.selected_element = sel.element; }
+                        if (sel && sel.layout) { ctx.selected_layout = sel.layout; }
+                    } catch (e) {}
+                    try { ctx.open_url = mw.top().app.canvas.getDocument().location.href; } catch (e) {}
+                    return ctx;
+                })(),
                 onPlan(plan) {
                     if (plan && plan.chat_id) { self._rememberChat(plan.chat_id); }
                     if (board) { try { board.setPlan(plan); } catch (e) {} }
