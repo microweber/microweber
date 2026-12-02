@@ -416,6 +416,7 @@ class AiController extends Controller
         $editFields = (array) $request->input('edit_fields', []);
         $computedStyles = (array) $request->input('computed_styles', []);
         $cssVars = (array) $request->input('css_vars', []);
+        $currentAiCss = (string) $request->input('current_ai_css', '');
         $selectedElement = (array) $request->input('selected_element', []);
         $selectedLayout = (array) $request->input('selected_layout', []);
         // JS libraries detected as loaded on the live page (gsap, ScrollTrigger,
@@ -441,6 +442,7 @@ class AiController extends Controller
             'edit_fields' => $editFields,
             'computed_styles' => $computedStyles,
             'css_vars' => $cssVars,
+            'current_ai_css' => $currentAiCss,
             'selected_element' => $selectedElement,
             'selected_layout' => $selectedLayout,
             'libraries' => $libraries,

@@ -284,7 +284,7 @@ function MwAi() {
 
         // A cleaned snapshot of the canvas markup to send to the model as
         // context, so it writes selectors that actually exist on the page.
-        collectCanvas(maxLen = 12000) {
+        collectCanvas(maxLen = 30000) {
             let html = '';
             try {
                 const doc = this.canvasDocument();
@@ -706,6 +706,15 @@ function MwAi() {
             let i = 0; const n = css.length; let buf = '';
             while (i < n) {
                 const ch = css[i];
+                if (ch === '}') {
+                    // A stray closing brace at top level (no open rule) — the sign of
+                    // a malformed/truncated apply_css that desynced the stream. DROP it
+                    // so the rest of the accumulated CSS re-syncs instead of every
+                    // following rule being swallowed into a broken block (that is the
+                    // bug where the whole #mw-ai-global-css layer stops parsing and the
+                    // page renders unstyled). The text gathered so far is discarded.
+                    buf = ''; i++; continue;
+                }
                 if (ch === '{') {
                     let depth = 1; let j = i + 1;
                     while (j < n && depth > 0) {
@@ -714,14 +723,33 @@ function MwAi() {
                         j++;
                     }
                     const header = buf.trim();
-                    const inner = css.slice(i + 1, j - 1);
+                    // Unclosed block (depth never returned to 0): take the rest as its
+                    // body and stop, rather than dropping the final char / mis-slicing.
+                    const closed = depth === 0;
+                    const inner = css.slice(i + 1, closed ? j - 1 : n);
                     if (header.charAt(0) === '@') { blocks.push({ type: 'at', text: header + ' {' + inner + '}' }); }
                     else if (header) { blocks.push({ type: 'rule', selector: header, body: inner }); }
                     buf = '';
-                    i = j;
+                    i = closed ? j : n;
                 } else { buf += ch; i++; }
             }
             return blocks;
+        },
+
+        // Guarantee balanced braces: drop stray '}' and close any unclosed '{'. A
+        // last-resort guard so whatever we write into a <style> always parses fully
+        // (one malformed rule can otherwise kill every rule after it).
+        balanceCssBraces(css) {
+            let out = ''; let depth = 0;
+            const s = String(css || '');
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (ch === '{') { depth++; out += ch; }
+                else if (ch === '}') { if (depth > 0) { depth--; out += ch; } /* drop stray */ }
+                else { out += ch; }
+            }
+            while (depth > 0) { out += '\n}'; depth--; }
+            return out;
         },
 
         // Merge `add` CSS into `existing`, deduping flat rules by selector (later
@@ -768,7 +796,10 @@ function MwAi() {
                 out += sel + ' {\n' + keys.map(function (k) { return '  ' + k + ': ' + props[k] + ';'; }).join('\n') + '\n}\n';
             });
             ats.forEach(function (t) { out += '\n' + t.trim() + '\n'; });
-            return out.trim() + '\n';
+            // Final guard: whatever we hand to the <style> must have balanced braces
+            // so the browser parses every rule (a single stray/missing brace upstream
+            // otherwise kills every rule after it → the page renders unstyled).
+            return this.balanceCssBraces(out.trim()) + '\n';
         },
 
         // Rewrite LITERAL, token-backed declarations on BASE-ELEMENT selectors into
@@ -1005,6 +1036,25 @@ function MwAi() {
                 });
             } catch (e) {}
             return snap;
+        },
+
+        // The CURRENT AI-authored CSS on the canvas (#mw-ai-global-css +
+        // #mw-ai-page-css), so the agent can SEE the existing design and extend /
+        // fix it instead of writing apply_css blind (which stacks duplicate or
+        // contradictory rules). Capped so a huge accumulated layer can't blow the
+        // prompt; the merge dedupes by selector so this stays bounded in practice.
+        getAiCssText(maxLen = 24000) {
+            var css = '';
+            try {
+                var doc = this.canvasDocument();
+                ['mw-ai-global-css', 'mw-ai-page-css'].forEach(function (id) {
+                    var el = doc.getElementById(id);
+                    if (el && el.textContent) { css += (css ? '\n' : '') + '/* ' + id + ' */\n' + el.textContent; }
+                });
+            } catch (e) {}
+            css = css.trim();
+            if (css.length > maxLen) { css = css.slice(0, maxLen) + '\n/* …(truncated; use change_css to edit a specific rule)… */'; }
+            return css;
         },
 
         // Restore the AI CSS to a snapshot and CANCEL any pending persist, so a
@@ -1955,6 +2005,12 @@ function MwAi() {
             try {
                 const cstyles = self.collectComputedStyles();
                 if (cstyles && cstyles.length) { body.computed_styles = cstyles; }
+            } catch (e) {}
+            // The CURRENT AI-authored CSS so the model can read its own existing
+            // design (get_css) and extend/fix it instead of writing apply_css blind.
+            try {
+                const aiCss = self.getAiCssText();
+                if (aiCss) { body.current_ai_css = aiCss; }
             } catch (e) {}
             // The template's CSS custom properties (design tokens) so the
             // get_css_vars tool can show the model the theme palette — brand colour,

@@ -1285,6 +1285,9 @@ export class MwAiConversation extends MicroweberBaseClass {
                         ctx.canvas_html = api.collectCanvas();
                         const cvars = api.collectCssVars();
                         if (cvars && Object.keys(cvars).length) { ctx.css_vars = cvars; }
+                        // The current AI CSS so the open-page lane + QA reviewers can
+                        // read (get_css) and extend the existing design, not restyle blind.
+                        try { const aics = api.getAiCssText(); if (aics) { ctx.current_ai_css = aics; } } catch (e) {}
                         ctx.libraries = api.collectLibraries();
                         const sel = api.capturedSelection ? api.capturedSelection() : null;
                         if (sel && sel.element) { ctx.selected_element = sel.element; }

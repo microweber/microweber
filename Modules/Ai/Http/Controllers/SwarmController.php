@@ -366,6 +366,7 @@ class SwarmController extends Controller
         $openUrl = (string) $request->input('open_url', '');
         $canvasHtml = (string) $request->input('canvas_html', '');
         $cssVars = (array) $request->input('css_vars', []);
+        $currentAiCss = (string) $request->input('current_ai_css', '');
         $selectedElement = (array) $request->input('selected_element', []);
         $selectedLayout = (array) $request->input('selected_layout', []);
         $libraries = (array) $request->input('libraries', []);
@@ -375,7 +376,7 @@ class SwarmController extends Controller
 
         return new StreamedResponse(function () use (
             $planId, $agentId, $openContentId, $openUrl, $canvasHtml,
-            $cssVars, $selectedElement, $selectedLayout, $isOpenPageReq, $userId, $libraries, $editingTemplate
+            $cssVars, $currentAiCss, $selectedElement, $selectedLayout, $isOpenPageReq, $userId, $libraries, $editingTemplate
         ) {
             $sse = new SseToolEmitter();
 
@@ -420,6 +421,7 @@ class SwarmController extends Controller
                     [
                         'total_lanes' => $totalLanes,
                         'css_vars' => $cssVars,
+                        'current_ai_css' => $currentAiCss,
                         'selected_element' => $selectedElement,
                         'selected_layout' => $selectedLayout,
                         'libraries' => $libraries,
@@ -529,6 +531,7 @@ class SwarmController extends Controller
         $openUrl = (string) $request->input('open_url', '');
         $canvasHtml = (string) $request->input('canvas_html', '');
         $cssVars = (array) $request->input('css_vars', []);
+        $currentAiCss = (string) $request->input('current_ai_css', '');
         $selectedElement = (array) $request->input('selected_element', []);
         $selectedLayout = (array) $request->input('selected_layout', []);
         $libraries = (array) $request->input('libraries', []);
@@ -536,7 +539,7 @@ class SwarmController extends Controller
         $userId = auth()->id();
 
         return new StreamedResponse(function () use (
-            $focus, $openContentId, $openUrl, $canvasHtml, $cssVars,
+            $focus, $openContentId, $openUrl, $canvasHtml, $cssVars, $currentAiCss,
             $selectedElement, $selectedLayout, $libraries, $editingTemplate, $userId
         ) {
             $sse = new SseToolEmitter();
@@ -549,6 +552,7 @@ class SwarmController extends Controller
                 }
                 $this->runQaLane($sse, $reviewers[$focus], $openContentId, $canvasHtml, [
                     'css_vars' => $cssVars,
+                    'current_ai_css' => $currentAiCss,
                     'selected_element' => $selectedElement,
                     'selected_layout' => $selectedLayout,
                     'libraries' => $libraries,
@@ -598,6 +602,9 @@ class SwarmController extends Controller
                 'edit_fields' => [],
                 'computed_styles' => [],
                 'css_vars' => $ctx['css_vars'] ?? [],
+                // The QA reviewer works the finished page — give it the current CSS
+                // so it can read a rule (get_css) and fix it precisely.
+                'current_ai_css' => (string) ($ctx['current_ai_css'] ?? ''),
                 'selected_element' => $ctx['selected_element'] ?? [],
                 'selected_layout' => $ctx['selected_layout'] ?? [],
                 'editing_template' => (string) ($ctx['editing_template'] ?? ''),
@@ -783,6 +790,9 @@ class SwarmController extends Controller
                 'edit_fields' => [],
                 'computed_styles' => [],
                 'css_vars' => $ctx['css_vars'] ?? [],
+                // The open-page lane can read its own current CSS (get_css) to extend
+                // it; off-canvas lanes start fresh so they get none.
+                'current_ai_css' => $isOpenPage ? (string) ($ctx['current_ai_css'] ?? '') : '',
                 'selected_element' => $isOpenPage ? ($ctx['selected_element'] ?? []) : [],
                 'selected_layout' => $isOpenPage ? ($ctx['selected_layout'] ?? []) : [],
                 // So create_content in an off-canvas lane makes the new page on the
