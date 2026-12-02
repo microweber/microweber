@@ -655,6 +655,10 @@ class SwarmController extends Controller
 
             return ['agent_id' => $agentId, 'status' => 'done', 'built' => $fixed, 'url' => ''];
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Swarm QA lane failed [' . $agentId . ']: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
             $sse->emit('lane', [
                 'agent_id' => $agentId,
                 'status' => 'error',
@@ -662,9 +666,10 @@ class SwarmController extends Controller
                 'total' => 1,
                 'title' => $title,
                 'url' => '',
+                'message' => $e->getMessage(),
             ]);
 
-            return ['agent_id' => $agentId, 'status' => 'error', 'built' => 0, 'url' => ''];
+            return ['agent_id' => $agentId, 'status' => 'error', 'built' => 0, 'url' => '', 'message' => $e->getMessage()];
         }
     }
 
@@ -831,6 +836,10 @@ class SwarmController extends Controller
                 'url' => $lane['url'],
             ];
         } catch (\Throwable $laneError) {
+            \Illuminate\Support\Facades\Log::error(
+                'Swarm page lane failed [' . $laneAgentId . ']: ' . $laneError->getMessage(),
+                ['url' => $lane['url'] ?? '', 'exception' => $laneError]
+            );
             $sse->emit('lane', [
                 'agent_id' => $laneAgentId,
                 'status' => 'error',
@@ -838,6 +847,7 @@ class SwarmController extends Controller
                 'total' => $totalLanes,
                 'title' => $lane['title'],
                 'url' => $lane['url'],
+                'message' => $laneError->getMessage(),
             ]);
 
             return [
@@ -845,6 +855,7 @@ class SwarmController extends Controller
                 'status' => 'error',
                 'built' => 0,
                 'url' => $lane['url'],
+                'message' => $laneError->getMessage(),
             ];
         }
     }

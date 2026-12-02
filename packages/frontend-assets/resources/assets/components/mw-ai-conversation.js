@@ -1102,7 +1102,7 @@ export class MwAiConversation extends MicroweberBaseClass {
                 },
                 onLane(agentId, status, built, total, meta) {
                     if (board) {
-                        try { board.updateLane(agentId, { status: status, built: built, total: total, title: meta && meta.title, url: meta && meta.url }); } catch (e) {}
+                        try { board.updateLane(agentId, { status: status, built: built, total: total, title: meta && meta.title, url: meta && meta.url, message: meta && meta.message }); } catch (e) {}
                     }
                     if (cursors && (status === "done" || status === "error")) { try { cursors.finishLane(agentId); } catch (e) {} }
                     self.scrollDown();

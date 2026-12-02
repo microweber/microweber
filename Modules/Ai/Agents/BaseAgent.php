@@ -242,9 +242,29 @@ class BaseAgent extends Agent
             $url = rtrim($url, '/');
             // Strip /generate or /chat suffix if present — NeuronAI appends its own
             $url = preg_replace('#/(generate|chat)$#', '', $url);
+
+            // Resilience: Ollama-cloud models proxy through the local daemon to
+            // ollama.com, which flaps (502 / i/o timeout) during brief outages.
+            // Wrap the HTTP client with a bounded retry so an intermittent blip
+            // self-heals instead of failing the whole lane, and shorten the
+            // request timeout so a genuinely-down backend fails in bounded time
+            // (surfaced per-lane) rather than hanging for the 5-minute default.
+            $connectTimeout = (float) config('modules.ai.drivers.ollama.connect_timeout', 8.0);
+            $requestTimeout = (float) config('modules.ai.drivers.ollama.timeout', 180.0);
+            $maxAttempts = (int) config('modules.ai.drivers.ollama.max_attempts', 3);
+
+            $httpClient = new \Modules\Ai\Services\Http\RetryingHttpClient(
+                new \NeuronAI\HttpClient\Curl\CurlHttpClient(
+                    timeout: $requestTimeout,
+                    connectTimeout: $connectTimeout,
+                ),
+                maxAttempts: max(1, $maxAttempts),
+            );
+
             return new Ollama(
                 url: $url,
                 model: $this->model,
+                httpClient: $httpClient,
             );
         }
 

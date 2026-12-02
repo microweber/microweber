@@ -528,14 +528,23 @@ class MwAiSwarmBoard {
         vm.el.badge.textContent = pct + "%";
         if (vm.el.barWrap) { vm.el.barWrap.setAttribute("aria-valuenow", String(pct)); }
 
+        // Capture the backend's error reason (model timeout, tool failure, …) so
+        // the lane can SHOW why it failed instead of a silent "needs attention".
+        if (data.message) { vm.error = String(data.message); }
+
         let statusText;
         if (vm.status === "done") { statusText = this._lang("Done") + (vm.total ? " · " + vm.built + "/" + vm.total + " " + this._lang("sections") : ""); }
-        else if (vm.status === "error") { statusText = this._lang("Failed — needs attention"); }
+        else if (vm.status === "error") {
+            statusText = this._lang("Failed — needs attention");
+            if (vm.error) { statusText += " — " + this._shortError(vm.error); }
+        }
         else if (vm.status === "started") { statusText = this._lang("Starting…"); }
         else { statusText = this._lang("Building") + (vm.total ? " · " + vm.built + "/" + vm.total : "") + "…"; }
         // Keep a tool-driven status if one is already showing for an in-flight lane.
         if (!(vm._toolStatus && (vm.status === "building" || vm.status === "started"))) {
             vm.el.status.textContent = statusText;
+            // Full error on hover (the short form is truncated for the card).
+            try { vm.el.status.title = (vm.status === "error" && vm.error) ? vm.error : ""; } catch (e) {}
         }
 
         this._renderSkels(vm);
@@ -543,6 +552,31 @@ class MwAiSwarmBoard {
         if (vm.status === "done") { this._announce(vm.name + ": " + vm.title + " " + this._lang("done")); }
         else if (vm.status === "error") { this._announce(vm.name + ": " + this._lang("failed")); }
         return this;
+    }
+
+    // Turn a raw backend error into a short, human-readable reason for the card.
+    // The full text stays available as the status element's title (hover).
+    _shortError(msg) {
+        const s = String(msg || "");
+        const low = s.toLowerCase();
+        // Most common failure here: the AI model backend is unreachable.
+        if (low.indexOf("i/o timeout") !== -1 || low.indexOf("dial tcp") !== -1 ||
+            low.indexOf("connection refused") !== -1 || low.indexOf("could not connect") !== -1 ||
+            (low.indexOf("502") !== -1 && low.indexOf("ollama") !== -1)) {
+            return this._lang("AI model unreachable (connection timed out)");
+        }
+        if (low.indexOf("timeout") !== -1 || low.indexOf("timed out") !== -1) {
+            return this._lang("AI model timed out");
+        }
+        if (low.indexOf("429") !== -1 || low.indexOf("rate limit") !== -1) {
+            return this._lang("AI model rate-limited");
+        }
+        if (low.indexOf("401") !== -1 || low.indexOf("403") !== -1 || low.indexOf("unauthor") !== -1) {
+            return this._lang("AI model auth failed");
+        }
+        // Fallback: a trimmed single line of the raw error.
+        const oneLine = s.replace(/\s+/g, " ").trim();
+        return oneLine.length > 120 ? oneLine.slice(0, 117) + "…" : oneLine;
     }
 
     /* ── public: tool ───────────────────────────────────────────────────── */
