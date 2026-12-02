@@ -365,6 +365,19 @@ function MwAi() {
             try {
                 const doc = this.canvasDocument();
                 const win = doc.defaultView || window;
+                // The FIRST non-transparent surface behind an element — so contrast can
+                // be judged for a transparent/outline/ghost button against the section
+                // it actually sits on (a transparent button's own background is useless).
+                const effBg = function (el) {
+                    var cur = el && el.parentElement;
+                    while (cur && cur.nodeType === 1 && cur !== doc.documentElement) {
+                        var cc = win.getComputedStyle(cur);
+                        if (cc.backgroundColor && cc.backgroundColor !== 'rgba(0, 0, 0, 0)' && cc.backgroundColor !== 'transparent') { return cc.backgroundColor; }
+                        if (cc.backgroundImage && cc.backgroundImage !== 'none') { return 'image:' + cc.backgroundImage.slice(0, 34); }
+                        cur = cur.parentElement;
+                    }
+                    try { return win.getComputedStyle(doc.body).backgroundColor; } catch (e) { return ''; }
+                };
                 const pick = function (el, selector) {
                     const c = win.getComputedStyle(el);
                     return {
@@ -372,37 +385,57 @@ function MwAi() {
                         text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
                         color: c.color,
                         background: c.backgroundColor,
-                        backgroundImage: (c.backgroundImage || 'none').slice(0, 60),
-                        fontFamily: (c.fontFamily || '').slice(0, 40),
+                        // The real surface behind it (for an outline/ghost/link button
+                        // whose own background is transparent) — compare color to THIS.
+                        effectiveBackground: effBg(el),
+                        backgroundImage: (c.backgroundImage || 'none').slice(0, 40),
                         fontSize: c.fontSize,
                         fontWeight: c.fontWeight,
                         padding: c.padding,
-                        margin: c.margin,
                         border: c.border,
                         borderRadius: c.borderRadius,
-                        boxShadow: (c.boxShadow || 'none').slice(0, 60),
                         display: c.display,
-                        textAlign: c.textAlign,
                     };
                 };
-                // Design-critical selectors + the AI's own sections and their key children.
-                const sels = ['body', 'nav', 'header', 'nav a', 'header a', 'h1', 'h2', 'h3',
-                    'p', 'a', '.btn', 'button'];
+                const seen = {};
+                const add = function (el, sel) {
+                    if (!el) { return; }
+                    var key = sel + '|' + (el.textContent || '').slice(0, 14);
+                    if (seen[key]) { return; }
+                    seen[key] = 1;
+                    out.push(pick(el, sel));
+                };
+                // Design-critical singletons.
+                ['body', 'nav', 'header', 'nav a', 'header a', 'h1', 'h2', 'h3', 'p', 'a'].forEach(function (sel) {
+                    add(doc.querySelector(sel), sel);
+                });
+                // EVERY button / CTA — the classic contrast failures are here: a label
+                // the same colour as its button fill, or an OUTLINE/GHOST/LIGHT button
+                // whose text matches the section behind it (white-on-cream, white-on-
+                // white). The old code only sampled the first `.btn`/`button`, so the
+                // AI's own .xx-btn-ghost / .xx-btn-light buttons were never seen. Sample
+                // them ALL, each with its EFFECTIVE background.
+                var btnSel = 'button, .btn, [class*="btn"], [class*="button"], [role="button"], a.element[class]';
+                var btns = [];
+                try { btns = Array.prototype.slice.call(doc.querySelectorAll(btnSel)); } catch (e) {}
+                btns.slice(0, 40).forEach(function (b) {
+                    try {
+                        if (b.closest && b.closest('.mw-editor, .no-select, .mw-powered-by')) { return; }
+                        var t = (b.textContent || '').trim();
+                        if (!t) { return; }
+                        var cls = (b.className || '').split(/\s+/).filter(function (x) { return x && x !== 'element'; })[0];
+                        add(b, (cls ? '.' + cls : b.tagName.toLowerCase()) + ' (button)');
+                    } catch (e) {}
+                });
+                // The AI's sections + their first class (surfaces).
                 doc.querySelectorAll('.mw-ai-built-section, .element[class]').forEach(function (s) {
-                    const cls = (s.className || '').split(/\s+/).filter(function (x) {
+                    var cls = (s.className || '').split(/\s+/).filter(function (x) {
                         return x && x !== 'element' && x !== 'mw-ai-built-section' && x !== 'edit' && x !== 'module';
                     })[0];
-                    if (cls) { sels.push('.' + cls); }
-                });
-                const seen = {};
-                sels.forEach(function (sel) {
-                    if (seen[sel]) { return; }
-                    seen[sel] = 1;
-                    const el = doc.querySelector(sel);
-                    if (el) { out.push(pick(el, sel)); }
+                    if (cls) { add(s, '.' + cls); }
                 });
             } catch (e) {}
-            return out.slice(0, 60);
+            return out.slice(0, 90);
         },
 
         // Collect the template's CSS custom properties (design tokens) from the
