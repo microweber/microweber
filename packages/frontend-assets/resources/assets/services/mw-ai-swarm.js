@@ -227,20 +227,35 @@ class MwAiSwarm {
             // fixes its own defect class in place, so they run against the final
             // built page — and concurrently with each other (contrast only touches
             // colour, spacing only touches spacing, so they never collide).
+            // QA reviewers the user enabled in the composer picker (default: all).
+            // The page-build + navigation lanes always run; these are optional.
+            const qaOn = Array.isArray(opts.qaAgents) ? opts.qaAgents : ["layout", "contrast", "spacing"];
+            const qa = {
+                layout: qaOn.indexOf("layout") !== -1,
+                contrast: qaOn.indexOf("contrast") !== -1,
+                spacing: qaOn.indexOf("spacing") !== -1,
+            };
+
             // LAYOUT QA runs FIRST and alone — it restructures flat/stacked
             // sections into proper responsive grids/cards, so the spacing and
             // contrast reviewers then polish rhythm and colour on the fixed
             // structure (running it concurrently with them would let them fight
             // over the same containers).
-            await self._qaRequest(siteUrl, headers, Object.assign({ focus: "layout" }, opts.contextBundle || {}),
-                { title: "Layout QA", agent_id: "qa-layout" }, { onLane: onLane, onTool: onTool, onError: onError });
+            if (qa.layout) {
+                await self._qaRequest(siteUrl, headers, Object.assign({ focus: "layout" }, opts.contextBundle || {}),
+                    { title: "Layout QA", agent_id: "qa-layout" }, { onLane: onLane, onTool: onTool, onError: onError });
+            }
 
-            await Promise.all([
-                self._qaRequest(siteUrl, headers, Object.assign({ focus: "contrast" }, opts.contextBundle || {}),
-                    { title: "Contrast QA", agent_id: "qa-contrast" }, { onLane: onLane, onTool: onTool, onError: onError }),
-                self._qaRequest(siteUrl, headers, Object.assign({ focus: "spacing" }, opts.contextBundle || {}),
-                    { title: "Spacing QA", agent_id: "qa-spacing" }, { onLane: onLane, onTool: onTool, onError: onError }),
-            ]);
+            const polish = [];
+            if (qa.contrast) {
+                polish.push(self._qaRequest(siteUrl, headers, Object.assign({ focus: "contrast" }, opts.contextBundle || {}),
+                    { title: "Contrast QA", agent_id: "qa-contrast" }, { onLane: onLane, onTool: onTool, onError: onError }));
+            }
+            if (qa.spacing) {
+                polish.push(self._qaRequest(siteUrl, headers, Object.assign({ focus: "spacing" }, opts.contextBundle || {}),
+                    { title: "Spacing QA", agent_id: "qa-spacing" }, { onLane: onLane, onTool: onTool, onError: onError }));
+            }
+            if (polish.length) { await Promise.all(polish); }
 
             // Every lane closed → flush per-lane module-reload queues and fire the
             // single whole-run save (never per lane). Build the done summary from

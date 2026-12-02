@@ -264,8 +264,11 @@ class MwAiChatSidebar {
         if (!this._needsNewConversation(opts)) {
             return;
         }
-        if (this.conversation && this.conversation.root && this.conversation.root.parentNode) {
-            this.conversation.root.parentNode.removeChild(this.conversation.root);
+        if (this.conversation) {
+            try { if (typeof this.conversation.destroy === "function") { this.conversation.destroy(); } } catch (e) {}
+            if (this.conversation.root && this.conversation.root.parentNode) {
+                this.conversation.root.parentNode.removeChild(this.conversation.root);
+            }
         }
         const agentType = opts.agentType || "general";
         this.conversation = new MwAiConversation({

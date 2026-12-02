@@ -272,6 +272,53 @@ html.dark .mw-ai-conv-history-item:hover{ background:#ffffff12; }
 }
 .mw-ai-conv-attach-btn:hover{ background:#18243310; color:inherit; }
 .mw-ai-conv-attach-btn svg{ width:19px; height:19px; }
+
+/* ── Swarm picker (composer) — pick Single vs Swarm and which agents run ── */
+.mw-ai-conv-swarm-picker{ position:relative; flex:0 0 auto; align-self:center; }
+.mw-ai-conv-swarm-toggle{
+    display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 9px;
+    border:1px solid #1824331f; border-radius:9px; background:transparent; color:#4b5563;
+    font:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+    transition:background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.mw-ai-conv-swarm-toggle:hover{ background:#18243310; }
+.mw-ai-conv-swarm-toggle .bolt{ width:14px; height:14px; }
+.mw-ai-conv-swarm-toggle .caret{ width:11px; height:11px; opacity:.6; transition:transform .18s ease; }
+.mw-ai-conv-swarm-picker[data-open="1"] .mw-ai-conv-swarm-toggle .caret{ transform:rotate(180deg); }
+.mw-ai-conv-swarm-picker.is-swarm .mw-ai-conv-swarm-toggle{ background:#0d6efd; color:#fff; border-color:#0d6efd; }
+.mw-ai-conv-swarm-picker.is-swarm .mw-ai-conv-swarm-toggle .caret{ opacity:.9; }
+html.dark .mw-ai-conv-swarm-toggle{ border-color:#ffffff24; color:#cbd5e1; }
+html.dark .mw-ai-conv-swarm-toggle:hover{ background:#ffffff14; }
+.mw-ai-conv-swarm-menu{
+    position:absolute; left:0; bottom:calc(100% + 8px); min-width:236px; max-width:300px; z-index:30; padding:6px;
+    background:#fff; color:#182433; border:1px solid #18243316; border-radius:12px;
+    box-shadow:0 14px 36px rgba(24,36,51,.2); display:none;
+}
+.mw-ai-conv-swarm-picker[data-open="1"] .mw-ai-conv-swarm-menu{ display:block; }
+html.dark .mw-ai-conv-swarm-menu{ background:#23272f; color:#e8eaed; border-color:#ffffff1a; }
+.mw-ai-conv-swarm-sec{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#9aa3af; padding:9px 10px 4px; }
+.mw-ai-conv-swarm-row{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:7px 10px;
+    border:none; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:13px;
+    text-align:left; cursor:pointer; transition:background-color .12s ease;
+}
+.mw-ai-conv-swarm-row:hover{ background:#18243310; }
+html.dark .mw-ai-conv-swarm-row:hover{ background:#ffffff12; }
+.mw-ai-conv-swarm-row .lbl{ flex:1 1 auto; min-width:0; font-weight:600; }
+.mw-ai-conv-swarm-row .lbl small{ display:block; font-size:11px; font-weight:400; color:#8a94a3; margin-top:1px; }
+.mw-ai-conv-swarm-row .tick{ flex:0 0 auto; width:16px; text-align:center; color:#0d6efd; opacity:0; font-weight:700; }
+.mw-ai-conv-swarm-row[aria-checked="true"] .tick{ opacity:1; }
+.mw-ai-conv-swarm-row .box{
+    flex:0 0 auto; width:18px; height:18px; border:1.5px solid #c3c9d2; border-radius:5px;
+    display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:11px; line-height:1;
+}
+.mw-ai-conv-swarm-row[aria-checked="true"] .box{ background:#0d6efd; border-color:#0d6efd; }
+.mw-ai-conv-swarm-row .box span{ opacity:0; }
+.mw-ai-conv-swarm-row[aria-checked="true"] .box span{ opacity:1; }
+html.dark .mw-ai-conv-swarm-row .box{ border-color:#6b7280; }
+.mw-ai-conv-swarm-divider{ height:1px; background:#18243312; margin:5px 4px; }
+html.dark .mw-ai-conv-swarm-divider{ background:#ffffff16; }
+.mw-ai-conv-swarm-agents.is-hidden{ display:none; }
 .mw-ai-conv-msg-images{ display:flex; flex-wrap:wrap; gap:6px; }
 .mw-ai-conv-msg-images img{ max-width:180px; max-height:140px; border-radius:10px; border:1px solid #18243322; }
 
@@ -332,7 +379,6 @@ export class MwAiConversation extends MicroweberBaseClass {
             <div class="mw-ai-conv-head">
                 <div class="mw-ai-conv-title">${this.icon("magic") || this.icon("edit") || ""}<span>${mw.lang("AI Assistant")}</span></div>
                 <div class="mw-ai-conv-head-actions">
-                    <button type="button" class="mw-ai-conv-iconbtn mw-ai-conv-swarm-btn" title="${mw.lang("Swarm mode — many agents build the site in parallel")}" aria-label="${mw.lang("Toggle swarm mode")}" aria-pressed="false">${this.icon("users") || this.icon("group") || "⚡"}</button>
                     <button type="button" class="mw-ai-conv-iconbtn mw-ai-conv-history-btn" title="${mw.lang("History")}" aria-label="${mw.lang("History")}">${this.icon("history") || this.icon("list") || "☰"}</button>
                     <button type="button" class="mw-ai-conv-iconbtn mw-ai-conv-new-btn" title="${mw.lang("New chat")}" aria-label="${mw.lang("New chat")}">${this.icon("plus") || "+"}</button>
                 </div>
@@ -341,6 +387,39 @@ export class MwAiConversation extends MicroweberBaseClass {
             <button type="button" class="mw-ai-conv-scrolldown" title="${mw.lang("Scroll to latest")}" aria-label="${mw.lang("Scroll to latest")}" tabindex="-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="mw-ai-conv-attachments" aria-label="${mw.lang("Attached reference images")}"></div>
             <form class="mw-ai-conv-form">
+                <div class="mw-ai-conv-swarm-picker" data-open="0">
+                    <button type="button" class="mw-ai-conv-swarm-toggle" aria-haspopup="true" aria-expanded="false" title="${mw.lang("Choose Single or Swarm, and which agents run")}">
+                        <svg class="bolt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>
+                        <span class="mode-label">${mw.lang("Single")}</span>
+                        <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="mw-ai-conv-swarm-menu" role="menu">
+                        <button type="button" class="mw-ai-conv-swarm-row" data-mode="single" role="menuitemradio" aria-checked="true">
+                            <span class="lbl">${mw.lang("Single agent")}<small>${mw.lang("One agent edits the open page")}</small></span>
+                            <span class="tick">✓</span>
+                        </button>
+                        <button type="button" class="mw-ai-conv-swarm-row" data-mode="swarm" role="menuitemradio" aria-checked="false">
+                            <span class="lbl">${mw.lang("Swarm")}<small>${mw.lang("Many agents build the whole site in parallel")}</small></span>
+                            <span class="tick">✓</span>
+                        </button>
+                        <div class="mw-ai-conv-swarm-agents is-hidden">
+                            <div class="mw-ai-conv-swarm-divider"></div>
+                            <div class="mw-ai-conv-swarm-sec">${mw.lang("QA agents")}</div>
+                            <button type="button" class="mw-ai-conv-swarm-row" data-agent="layout" role="menuitemcheckbox" aria-checked="true">
+                                <span class="box"><span>✓</span></span>
+                                <span class="lbl">${mw.lang("Layout QA")}<small>${mw.lang("Grids & structure")}</small></span>
+                            </button>
+                            <button type="button" class="mw-ai-conv-swarm-row" data-agent="contrast" role="menuitemcheckbox" aria-checked="true">
+                                <span class="box"><span>✓</span></span>
+                                <span class="lbl">${mw.lang("Contrast QA")}<small>${mw.lang("Readable colours")}</small></span>
+                            </button>
+                            <button type="button" class="mw-ai-conv-swarm-row" data-agent="spacing" role="menuitemcheckbox" aria-checked="true">
+                                <span class="box"><span>✓</span></span>
+                                <span class="lbl">${mw.lang("Spacing QA")}<small>${mw.lang("Consistent rhythm")}</small></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
                 <button type="button" class="mw-ai-conv-attach-btn" title="${mw.lang("Attach a reference image")}" aria-label="${mw.lang("Attach a reference image")}">${this.icon("image") || this.icon("image-change") || "🖼"}</button>
                 <textarea class="mw-ai-conv-input" rows="1" placeholder="${mw.lang("Ask AI, or paste a design…")}" aria-label="${mw.lang("Message AI assistant")}"></textarea>
                 <button type="submit" class="mw-ai-conv-send" disabled aria-label="${mw.lang("Send")}">${this.icon("send") || "→"}</button>
@@ -370,8 +449,16 @@ export class MwAiConversation extends MicroweberBaseClass {
         this.attachments = el.querySelector(".mw-ai-conv-attachments");
         this.attachBtn = el.querySelector(".mw-ai-conv-attach-btn");
         this.fileInput = el.querySelector(".mw-ai-conv-file");
-        this.swarmBtn = el.querySelector(".mw-ai-conv-swarm-btn");
+        // Swarm picker (composer): mode (single/swarm) + which QA agents run.
+        this.swarmPicker = el.querySelector(".mw-ai-conv-swarm-picker");
+        this.swarmToggle = el.querySelector(".mw-ai-conv-swarm-toggle");
+        this.swarmMenu = el.querySelector(".mw-ai-conv-swarm-menu");
+        this.swarmModeLabel = el.querySelector(".mw-ai-conv-swarm-toggle .mode-label");
+        this.swarmAgentsBox = el.querySelector(".mw-ai-conv-swarm-agents");
         this._swarmMode = false;
+        // Which swarm QA agents are enabled (user-togglable). The page-build and
+        // navigation lanes always run; these three are the optional reviewers.
+        this._swarmConfig = { qa: { layout: true, contrast: true, spacing: true } };
         this.pendingImages = [];
 
         // Floating "scroll to latest" arrow: shown when the user scrolls up.
@@ -414,9 +501,7 @@ export class MwAiConversation extends MicroweberBaseClass {
             }
         });
 
-        if (this.swarmBtn) {
-            this.swarmBtn.addEventListener("click", () => this.toggleSwarm());
-        }
+        this._wireSwarmPicker();
         this.root.querySelector(".mw-ai-conv-new-btn").addEventListener("click", () => this.newChat());
         this.root.querySelector(".mw-ai-conv-history-btn").addEventListener("click", () => this.openHistory());
         this.root.querySelector(".mw-ai-conv-history-close").addEventListener("click", () => this.closeHistory());
@@ -964,14 +1049,76 @@ export class MwAiConversation extends MicroweberBaseClass {
         return true;
     }
 
-    // Toggle swarm mode (many agents build in parallel). Reflected on the header
-    // button via aria-pressed + an `is-active` class.
+    // Wire the composer swarm picker: open/close the menu, pick Single vs Swarm,
+    // and check/uncheck which QA agents run (Grok-style dropdown).
+    _wireSwarmPicker() {
+        if (!this.swarmPicker || !this.swarmToggle) { return; }
+        const closeMenu = () => {
+            this.swarmPicker.setAttribute("data-open", "0");
+            this.swarmToggle.setAttribute("aria-expanded", "false");
+        };
+        this._closeSwarmMenu = closeMenu;
+        this.swarmToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = this.swarmPicker.getAttribute("data-open") === "1";
+            this.swarmPicker.setAttribute("data-open", open ? "0" : "1");
+            this.swarmToggle.setAttribute("aria-expanded", open ? "false" : "true");
+        });
+        // Mode rows (single / swarm).
+        this.swarmMenu.querySelectorAll("[data-mode]").forEach((row) => {
+            row.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.setSwarmMode(row.getAttribute("data-mode") === "swarm");
+            });
+        });
+        // QA agent checkboxes — toggle without closing the menu.
+        this.swarmMenu.querySelectorAll("[data-agent]").forEach((row) => {
+            row.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const k = row.getAttribute("data-agent");
+                this._swarmConfig.qa[k] = !this._swarmConfig.qa[k];
+                row.setAttribute("aria-checked", this._swarmConfig.qa[k] ? "true" : "false");
+            });
+        });
+        // Close on outside click / Escape.
+        this._swarmOutside = (e) => { if (!this.swarmPicker.contains(e.target)) { closeMenu(); } };
+        document.addEventListener("click", this._swarmOutside);
+        this.swarmPicker.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); this.swarmToggle.focus(); } });
+        this._syncSwarmUI();
+    }
+
+    // Tear down document-level listeners when the conversation is replaced.
+    destroy() {
+        try { if (this._swarmOutside) { document.removeEventListener("click", this._swarmOutside); } } catch (e) {}
+        try { if (this._beforeUnload) { window.removeEventListener("beforeunload", this._beforeUnload); } } catch (e) {}
+    }
+
+    // Toggle swarm mode (many agents build in parallel).
     toggleSwarm() {
-        this._swarmMode = !this._swarmMode;
-        if (this.swarmBtn) {
-            this.swarmBtn.setAttribute("aria-pressed", this._swarmMode ? "true" : "false");
-            this.swarmBtn.classList.toggle("is-active", this._swarmMode);
+        this.setSwarmMode(!this._swarmMode);
+    }
+
+    // Deterministically set swarm mode on/off and re-sync the picker UI.
+    // Used both by the picker rows and the Live-Edit auto-run handoff.
+    setSwarmMode(on) {
+        this._swarmMode = !!on;
+        this._syncSwarmUI();
+    }
+
+    // Reflect the current mode + agent selection on the composer picker.
+    _syncSwarmUI() {
+        if (this.swarmPicker) { this.swarmPicker.classList.toggle("is-swarm", this._swarmMode); }
+        if (this.swarmModeLabel) { this.swarmModeLabel.textContent = this._swarmMode ? mw.lang("Swarm") : mw.lang("Single"); }
+        if (this.swarmMenu) {
+            this.swarmMenu.querySelectorAll("[data-mode]").forEach((r) => {
+                r.setAttribute("aria-checked", (r.getAttribute("data-mode") === (this._swarmMode ? "swarm" : "single")) ? "true" : "false");
+            });
+            this.swarmMenu.querySelectorAll("[data-agent]").forEach((r) => {
+                const k = r.getAttribute("data-agent");
+                r.setAttribute("aria-checked", this._swarmConfig.qa[k] ? "true" : "false");
+            });
         }
+        if (this.swarmAgentsBox) { this.swarmAgentsBox.classList.toggle("is-hidden", !this._swarmMode); }
         if (this.input) {
             this.input.setAttribute("placeholder", this._swarmMode
                 ? mw.lang("Describe the whole site — the swarm will build every page…")
@@ -979,11 +1126,9 @@ export class MwAiConversation extends MicroweberBaseClass {
         }
     }
 
-    // Deterministically set swarm mode on/off (reuses toggleSwarm so the header
-    // button + placeholder stay in sync). Used by the Live-Edit auto-run handoff.
-    setSwarmMode(on) {
-        on = !!on;
-        if (this._swarmMode !== on) { this.toggleSwarm(); }
+    // The list of QA agent focuses the user has enabled (for the swarm start).
+    enabledQaAgents() {
+        return Object.keys(this._swarmConfig.qa).filter((k) => this._swarmConfig.qa[k]);
     }
 
     // ── Live-Edit canvas handoff ──────────────────────────────────────────────
@@ -1083,6 +1228,8 @@ export class MwAiConversation extends MicroweberBaseClass {
         try {
             const summary = await mw.aiSwarm.start({
                 message: text,
+                // Which optional QA reviewers the user enabled in the picker.
+                qaAgents: this.enabledQaAgents(),
                 contextBundle: {
                     chat_id: this.chatId || undefined,
                     content_id: this.settings.contentId || undefined,
