@@ -1131,6 +1131,33 @@ export class MwAiConversation extends MicroweberBaseClass {
         return Object.keys(this._swarmConfig.qa).filter((k) => this._swarmConfig.qa[k]);
     }
 
+    // Remove the starter template's DEFAULT placeholder sections from the open
+    // canvas (the generic "Welcome to your new website" hero, the "Easy to edit /
+    // Fully responsive / Made yours" feature columns, and the "Ready to build
+    // something great?" CTA). Deterministic + conservative: only removes a section
+    // whose text clearly matches a known stub AND that the AI did not build, so a
+    // real page the user wants to keep is never touched. Returns the count removed.
+    _clearDefaultPlaceholder() {
+        var doc = null;
+        try { doc = mw.top().app.canvas.getDocument(); } catch (e) { return 0; }
+        if (!doc) { return 0; }
+        var region = doc.querySelector('.edit.main-content, [field="content"], .main-content') || doc.body;
+        var strong = ["welcome to your new website", "ready to build something great"];
+        var feature = ["easy to edit", "fully responsive", "made yours"];
+        var removed = 0;
+        try {
+            var sections = region.querySelectorAll("section");
+            sections.forEach(function (sec) {
+                if (sec.classList.contains("mw-ai-built-section")) { return; } // never AI work
+                var txt = (sec.textContent || "").toLowerCase();
+                var hit = strong.some(function (m) { return txt.indexOf(m) !== -1; })
+                    || feature.filter(function (m) { return txt.indexOf(m) !== -1; }).length >= 2;
+                if (hit) { try { sec.remove(); removed++; } catch (e) {} }
+            });
+        } catch (e) {}
+        return removed;
+    }
+
     // ── Live-Edit canvas handoff ──────────────────────────────────────────────
     // The AI build/edit tools (apply_css, add_section, getComputedStyle, save…)
     // operate on the Live-Edit CANVAS iframe (window.MwAi + mw.app.canvas). On a
@@ -1219,6 +1246,11 @@ export class MwAiConversation extends MicroweberBaseClass {
     async _sendSwarm(text, ui) {
         const self = this;
         const { turn, editsWrap, typing } = ui;
+        // Deterministically strip the starter template's placeholder sections from
+        // the OPEN page BEFORE the build, so the open-page lane starts on a clean
+        // page and just builds + styles (it used to waste its whole budget trying
+        // to delete these un-id'd stubs, so the page came out unstyled).
+        try { this._clearDefaultPlaceholder(); } catch (e) {}
         const board = window.mwAiSwarmBoard || null;
         if (board) {
             try { board.mount(editsWrap); } catch (e) {}

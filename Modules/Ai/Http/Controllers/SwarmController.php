@@ -1303,13 +1303,9 @@ class SwarmController extends Controller
                 $preamble .= ' This page is OPEN in the editor (content_id=' . $openContentId . ').';
             }
             $preamble .= ' Build it LIVE on the canvas with add_section (+ apply_css); it is applied live as you go.'
-                . ' FIRST, CLEAR THE DEFAULT PLACEHOLDER CONTENT already on this page before you build:'
-                . ' the starter template ships a generic "Welcome to your new website" hero, three placeholder'
-                . ' feature columns ("Easy to edit" / "Fully responsive" / "Made yours"), and a "Ready to build'
-                . ' something great?" call-to-action. These are TEMPLATE STUBS, not real content — delete every one'
-                . ' of them (delete_element) so the page starts clean, then build the real "' . $lane['title'] . '"'
-                . ' page in their place. Do NOT leave any default welcome/placeholder text on the page, and do NOT'
-                . ' just append your sections below the stubs.]';
+                . ' The page has already been cleared of the starter template\'s placeholder content, so just BUILD'
+                . ' the real "' . $lane['title'] . '" page from the top — do NOT spend tool calls hunting for or'
+                . ' deleting old sections; focus every call on building and STYLING your sections.]';
         } else {
             $preamble .= ' This page is NOT the open canvas page — build it OFF-CANVAS with create_content'
                 . ' (title + url + content HTML) and the content CRUD tools, reusing the shared design classes.]';
