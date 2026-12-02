@@ -489,6 +489,9 @@ class SwarmController extends Controller
     protected function qaReviewers(): array
     {
         return [
+            // Layout runs first so the structure is right before the spacing and
+            // contrast reviewers polish rhythm and colour on top of it.
+            'layout' => ['agent_id' => 'qa-layout', 'title' => 'Layout QA', 'role' => 'layout'],
             'contrast' => ['agent_id' => 'qa-contrast', 'title' => 'Contrast QA', 'role' => 'contrast'],
             'spacing' => ['agent_id' => 'qa-spacing', 'title' => 'Spacing QA', 'role' => 'spacing'],
         ];
@@ -507,7 +510,7 @@ class SwarmController extends Controller
     public function agentSwarmQaStream(Request $request): StreamedResponse
     {
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-            'focus' => 'required|string|in:contrast,spacing',
+            'focus' => 'required|string|in:contrast,spacing,layout',
             'content_id' => 'sometimes|integer',
             'open_url' => 'sometimes|string|max:2000',
             'canvas_html' => 'sometimes|string',
@@ -686,11 +689,29 @@ class SwarmController extends Controller
      */
     protected function buildQaPrompt(array $reviewer, int $openContentId, string $canvasHtml): string
     {
+        // The Layout reviewer is ALLOWED to change layout — but still only via CSS
+        // (it never deletes, moves or duplicates DOM, and never rewrites copy).
+        $scopeLine = $reviewer['role'] === 'layout'
+            ? 'Never delete, move, duplicate DOM or rewrite copy — you restructure LAYOUT with apply_css only (on the container).'
+            : 'Never delete, move, duplicate, or restructure anything; never rewrite copy.';
+
         $head = '[Swarm QA reviewer — you are the "' . $reviewer['title'] . '" agent. The page the user is watching is OPEN LIVE on the canvas'
             . ($openContentId > 0 ? ' (content_id=' . $openContentId . ')' : '')
-            . '. First call get_dom (and get_css_vars) to read the REAL current page, then fix ONLY your own class of defect, in place, with apply_css. Never delete, move, duplicate, or restructure anything; never rewrite copy. Touch nothing that is already fine.]';
+            . '. First call get_dom (and get_css_vars) to read the REAL current page, then fix ONLY your own class of defect, in place, with apply_css. ' . $scopeLine . ' Touch nothing that is already fine.]';
 
-        if ($reviewer['role'] === 'contrast') {
+        if ($reviewer['role'] === 'layout') {
+            $job = "\n\n[YOUR JOB — LAYOUT / STRUCTURE. The sections must be visually STRUCTURED, not a flat vertical stack of text.\n"
+                . "WORK FAST AND DECISIVELY: the current page markup is already given below as [Current page canvas markup]; read it there — do NOT call get_dom more than once or twice. Then fix EVERY flat section in as few apply_css calls as you can (one container per call), and finish. Do not loop re-reading the page.\n"
+                . "ALWAYS make grids RESPONSIVE with grid-template-columns:repeat(auto-fit,minmax(220px,1fr)) — NEVER fixed pixel columns like repeat(3,250px) (those don't adapt or stack on mobile).\n"
+                . "Find every group of repeated sibling items that is stacked in one column but should be a multi-column grid or horizontal flow, and lay it out properly WITH CSS ONLY (apply_css on the CONTAINER that holds the siblings — if they are separate .element blocks under one region, target that region):\n"
+                . "• repeated FEATURE / BENEFIT / SERVICE items (icon + heading + line) stacked vertically -> a responsive card GRID: display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.5rem; align-items:stretch; and give each item a CARD surface (padding ~1.5rem, a subtle background, border-radius ~12px, a light border or soft shadow) so it reads as a card, with its icon sized up and spaced from the heading;\n"
+                . "• numbered STEPS / 'How it works' stacked vertically -> a responsive grid/flow with the number as a badge (circle, accent background);\n"
+                . "• STATS / metrics / value props -> an evenly distributed flex/grid row;\n"
+                . "• PRICING / plans -> equal-width columns;\n"
+                . "• a GALLERY of stacked images -> a responsive image grid (grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); images object-fit:cover, equal radius);\n"
+                . "• body content that runs the FULL page width with no max-width -> constrain text blocks to a readable max-width (~1200px) and centre them (margin-inline:auto).\n"
+                . "Make EVERY grid responsive — prefer auto-fit/minmax, or add an @media (max-width:768px){ grid-template-columns:1fr } so it stacks cleanly on phones. Align items to a shared baseline. Change ONLY structure/layout CSS (display, grid/flex, grid-template-columns, alignment, and the card's own padding/background/border-radius/shadow) — do NOT touch section-to-section spacing (the Spacing agent owns that) or text colour (the Contrast agent owns that), and never change copy. After your fixes, re-read and confirm each group now reads as a designed layout, not a plain list.]";
+        } elseif ($reviewer['role'] === 'contrast') {
             $job = "\n\n[YOUR JOB — COLOUR CONTRAST / BLENDING. Find every place where a foreground colour blends into what is behind it and make it readable:\n"
                 . "• text or a heading the same (or near-same) colour as its background — white/light text on a white/light surface, dark text on a dark surface;\n"
                 . "• HEADER/NAV ICONS that match the bar behind them — search / account / cart / hamburger / the close (×) button — a white × on a cream/white bar, a dark icon on a dark bar;\n"

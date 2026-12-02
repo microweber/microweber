@@ -227,6 +227,14 @@ class MwAiSwarm {
             // fixes its own defect class in place, so they run against the final
             // built page — and concurrently with each other (contrast only touches
             // colour, spacing only touches spacing, so they never collide).
+            // LAYOUT QA runs FIRST and alone — it restructures flat/stacked
+            // sections into proper responsive grids/cards, so the spacing and
+            // contrast reviewers then polish rhythm and colour on the fixed
+            // structure (running it concurrently with them would let them fight
+            // over the same containers).
+            await self._qaRequest(siteUrl, headers, Object.assign({ focus: "layout" }, opts.contextBundle || {}),
+                { title: "Layout QA", agent_id: "qa-layout" }, { onLane: onLane, onTool: onTool, onError: onError });
+
             await Promise.all([
                 self._qaRequest(siteUrl, headers, Object.assign({ focus: "contrast" }, opts.contextBundle || {}),
                     { title: "Contrast QA", agent_id: "qa-contrast" }, { onLane: onLane, onTool: onTool, onError: onError }),
