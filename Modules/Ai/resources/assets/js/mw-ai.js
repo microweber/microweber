@@ -786,8 +786,22 @@ function MwAi() {
                     Object.keys(np).forEach(function (k) { props[k] = np[k]; });
                 });
             };
-            handle(this.splitTopLevelCss(existingCss || ''));
-            handle(this.splitTopLevelCss(addCss || ''));
+            // STRIP CSS COMMENTS before parsing. The model likes to annotate its CSS
+            // with /* section headers */; a comment can contain a stray { or } (e.g.
+            // "/* use { } */") which desyncs the brace matcher, and on re-serialisation
+            // a leading comment becomes part of the SELECTOR ("/* … */ .pz-hero {…}")
+            // which the browser then fails to parse — breaking EVERY rule after it, so
+            // the whole AI CSS layer goes dead and the page renders unstyled. Comments
+            // carry no styling, so drop them. (Also self-heals an already-corrupted
+            // accumulated layer on the next merge.)
+            const stripComments = function (s) {
+                return String(s || '')
+                    .replace(/\/\*[\s\S]*?\*\//g, '')  // closed /* … */ comments
+                    .replace(/\/\*[\s\S]*$/, '')        // an UNCLOSED/truncated comment → drop to end
+                    .replace(/\*\//g, '');              // any orphan */ left by invalid nesting
+            };
+            handle(this.splitTopLevelCss(stripComments(existingCss || '')));
+            handle(this.splitTopLevelCss(stripComments(addCss || '')));
             let out = '';
             order.forEach(function (sel) {
                 const props = bySel[sel];
