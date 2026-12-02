@@ -27,9 +27,9 @@ class ReplaceCssTool extends BaseTool
             'replace_css',
             'Make a SURGICAL edit to the custom CSS — a find/replace within the design '
             . 'CSS you already applied, to CHANGE or REMOVE a rule WITHOUT re-sending '
-            . 'all of it. Read the current CSS with get_page_context, copy the exact '
-            . 'snippet, and pass find + replace (replace may be empty to delete it). '
-            . 'To ADD a new rule, prefer apply_css — it merges by selector.'
+            . 'all of it. Read the current CSS with get_css (the live AI CSS this edits), '
+            . 'copy the exact snippet, and pass find + replace (replace may be empty to '
+            . 'delete it). To ADD a new rule, prefer apply_css — it merges by selector.'
         );
     }
 
@@ -40,7 +40,7 @@ class ReplaceCssTool extends BaseTool
                 name: 'find',
                 type: PropertyType::STRING,
                 description: 'The EXACT current CSS snippet to replace, copied from the '
-                    . 'custom CSS (get_page_context). Note the stored AI CSS carries '
+                    . 'live AI CSS (read it with get_css). Note the stored AI CSS carries '
                     . '!important on each declaration. Every occurrence is replaced.',
                 required: true,
             ),
@@ -58,7 +58,7 @@ class ReplaceCssTool extends BaseTool
     {
         $find = (string) ($args['find'] ?? '');
         if (trim($find) === '') {
-            return $this->handleError('replace_css needs the exact current "find" CSS — read it with get_page_context first.');
+            return $this->handleError('replace_css needs the exact current "find" CSS — read it with get_css first.');
         }
 
         // Side-effect-free: the front-end (frontendTools.replace_css) performs the

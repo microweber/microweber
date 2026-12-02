@@ -1457,7 +1457,7 @@ function MwAi() {
             // Surgical CSS edit — find/replace within the accumulated AI design CSS,
             // to CHANGE or REMOVE a rule you already wrote without re-sending it all.
             // To ADD a new rule, prefer apply_css (it merges by selector). Read the
-            // current CSS with get_page_context and copy the exact snippet to change.
+            // current CSS with get_css and copy the exact snippet to change.
             replace_css: function(args, api) {
                 const find = (args && args.find) ? String(args.find) : '';
                 const replace = (args && typeof args.replace !== 'undefined') ? String(args.replace) : '';
@@ -1467,7 +1467,7 @@ function MwAi() {
                 const cur = el ? String(el.textContent || '') : '';
                 if (!cur) { return { ok: false, message: 'no AI CSS yet — use apply_css to add rules first' }; }
                 if (cur.indexOf(find) === -1) {
-                    return { ok: false, message: 'the "find" CSS was not found. The stored AI CSS carries !important on each declaration; read it with get_page_context and copy the exact snippet, or use apply_css to add/override a rule (it merges by selector).' };
+                    return { ok: false, message: 'the "find" CSS was not found. The stored AI CSS carries !important on each declaration; read it with get_css and copy the exact snippet, or use apply_css to add/override a rule (it merges by selector).' };
                 }
                 el.textContent = cur.split(find).join(replace);
                 doc.head.appendChild(el);

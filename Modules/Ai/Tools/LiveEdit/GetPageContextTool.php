@@ -24,10 +24,12 @@ class GetPageContextTool extends BaseTool
     {
         parent::__construct(
             'get_page_context',
-            'Read the current page being edited: its title, URL, template, layout, '
-            . 'a text excerpt of its content, and the site\'s current custom CSS. '
-            . 'Call this first when you need to know what is on the page before '
-            . 'making a change, or when the user refers to "this page"/"the heading" etc.'
+            'Read PAGE METADATA: the current page\'s title, URL, template, layout and a '
+            . 'text excerpt of its content (plus the SAVED site custom CSS/JS baseline). '
+            . 'Use it to know which page you are on or what its copy says. To read the '
+            . 'LIVE CSS you are editing (your apply_css rules, for restyle/replace_css) '
+            . 'use get_css instead; for rendered colours/sizes use get_computed_styles; '
+            . 'for the theme design tokens use get_css_vars.'
         );
     }
 
