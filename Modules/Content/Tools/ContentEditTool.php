@@ -111,24 +111,52 @@ class ContentEditTool extends AbstractContentTool
                 return $this->handleError("Content with ID {$content_id} not found.");
             }
 
-            // Prepare update data
+            // Prepare scalar metadata update (title/url/description/status/fields).
+            // The BODY is handled separately below — a mass Eloquent update does
+            // NOT write the translatable `content` edit field, so routing the body
+            // through here would leave a page rendering its old content.
             $updateData = [];
             if (!empty($title)) $updateData['title'] = $title;
-            if (!empty($content_body)) $updateData['content_body'] = $content_body;
             if (!empty($description)) $updateData['description'] = $description;
             if (!empty($url)) $updateData['url'] = $url;
             if ($is_active !== '') $updateData['is_active'] = (int)$is_active;
             if (!empty($custom_fields)) $updateData['custom_fields'] = $custom_fields;
 
-            if (empty($updateData)) {
+            // The new body. Callers (incl. the swarm's off-canvas lanes) pass it as
+            // `content_body`; an explicit `content` arg wins. A PAGE renders/edits
+            // the `content` EDIT FIELD; only posts/products carry a `content_body`
+            // INSIDE that field — so write the field that matches the type.
+            $contentArg = (string) ($args['content'] ?? '');
+            $bodyHtml = $contentArg !== '' ? $contentArg : (string) $content_body;
+
+            if (empty($updateData) && $bodyHtml === '') {
                 return $this->handleError('No fields to update provided.');
             }
 
-            // Update the content (updateContent expects the int id, not the model).
-            $success = $this->updateContent((int) $content->id, $updateData);
+            // Scalar metadata via the repository (mass-assignment is fine here).
+            if (!empty($updateData)) {
+                $success = $this->updateContent((int) $content->id, $updateData);
+                if (!$success) {
+                    return $this->handleError('Failed to update content.');
+                }
+            }
 
-            if (!$success) {
-                return $this->handleError('Failed to update content.');
+            // Persist the body through the CANONICAL content save (save_content),
+            // which writes the translatable `content` edit field a plain update
+            // skips and clears the content caches. Pages render `content`;
+            // posts/products use `content_body`.
+            if ($bodyHtml !== '') {
+                $isPostOrProduct = in_array((string) $content->content_type, ['post', 'product'], true);
+                $saveBody = ['id' => (int) $content->id];
+                $saveBody[$isPostOrProduct ? 'content_body' : 'content'] = $bodyHtml;
+                if (function_exists('save_content')) {
+                    save_content($saveBody);
+                } else {
+                    // Fallback: direct assignment bypasses the mass-assignment path.
+                    $content->{$isPostOrProduct ? 'content_body' : 'content'} = $bodyHtml;
+                    $content->save();
+                }
+                $updateData[$isPostOrProduct ? 'content_body' : 'content'] = '[updated]';
             }
 
             // Audit log

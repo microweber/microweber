@@ -1325,8 +1325,28 @@ class SwarmController extends Controller
                 . ' the real "' . $lane['title'] . '" page from the top — do NOT spend tool calls hunting for or'
                 . ' deleting old sections; focus every call on building and STYLING your sections.]';
         } else {
-            $preamble .= ' This page is NOT the open canvas page — build it OFF-CANVAS with create_content'
-                . ' (title + url + content HTML) and the content CRUD tools, reusing the shared design classes.]';
+            // Off-canvas lane. If a page already exists at this url (e.g. the
+            // starter About/Contact pages the main nav links to), EDIT it in place
+            // so the menu keeps pointing at the real content. Creating a new page
+            // here makes an orphaned duplicate at a timestamped url the nav never
+            // links to — the defect this branch exists to avoid.
+            $existing = \Modules\Content\Models\Content::where('url', $lane['url'])
+                ->where('is_deleted', 0)
+                ->orderBy('id')
+                ->first();
+            if ($existing) {
+                $preamble .= ' This page is NOT the open canvas page, but it ALREADY EXISTS'
+                    . ' (content_id=' . (int) $existing->id . ', url: ' . $lane['url'] . ') and the main'
+                    . ' navigation already links to it. EDIT THAT EXISTING PAGE IN PLACE: call'
+                    . ' content_edit with id=' . (int) $existing->id . ' and content_body set to your'
+                    . ' complete new "' . $lane['title'] . '" HTML (reusing the shared design classes).'
+                    . ' Do NOT call create_content — that would make a duplicate page at a new url the'
+                    . ' nav does not link to. You may content_edit again to refine the same page.]';
+            } else {
+                $preamble .= ' This page is NOT the open canvas page and does NOT exist yet — build it'
+                    . ' OFF-CANVAS with create_content (title + url: ' . $lane['url'] . ' + content HTML)'
+                    . ' and the content CRUD tools, reusing the shared design classes.]';
+            }
         }
 
         $designSummary = trim((string) ($plan['design']['summary'] ?? ''));

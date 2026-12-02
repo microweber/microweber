@@ -40,6 +40,7 @@ use Modules\Ai\Tools\LiveEdit\SetImageTool;
 use Modules\Ai\Tools\LiveEdit\SetLinkTool;
 use Modules\Ai\Tools\LiveEdit\SetModuleOptionTool;
 use Modules\Ai\Tools\LiveEdit\SetTextTool;
+use Modules\Content\Tools\ContentEditTool;
 use Modules\Content\Tools\CreateContentTool;
 use Modules\Content\Tools\CreatePostTool;
 use NeuronAI\Agent\SystemPrompt;
@@ -111,6 +112,10 @@ class LiveEditAgent extends BaseAgent
         $this->addTool(new DuplicateElementTool($this->dependencies));
         // Multi-page site management, all from the box.
         $this->addTool(new CreateContentTool($this->dependencies));
+        // Edit an EXISTING page in place (by id) — so rebuilding a page that
+        // already exists (About/Contact that ship with the template) replaces its
+        // body instead of creating a duplicate at a new url the menu never links to.
+        $this->addTool(new ContentEditTool($this->dependencies));
         $this->addTool(new CreatePostTool($this->dependencies));
         $this->addTool(new AddMenuItemTool($this->dependencies));
         $this->addTool(new GetMenuTool($this->dependencies));
