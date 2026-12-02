@@ -1349,6 +1349,13 @@ class SwarmController extends Controller
             }
         }
 
+        // Every lane styles into the ONE shared GLOBAL layer. The swarm is
+        // building a single cohesive site, so page-scoped CSS fragments the
+        // design and the look is lost on the other pages.
+        $preamble .= "\n\n[STYLE GLOBALLY — use apply_css (the GLOBAL layer, shared by every page) for ALL your "
+            . 'CSS, including your own prefixed section classes. Do NOT use apply_page_css: it scopes the styling '
+            . 'to this one page, so the rest of the site loses it. set_css_var (tokens) is global too.]';
+
         $designSummary = trim((string) ($plan['design']['summary'] ?? ''));
         if ($designSummary !== '') {
             $preamble .= "\n\n[SHARED DESIGN SYSTEM (already locked globally by the coordinator — reuse it, do NOT re-pick fonts/colours): "

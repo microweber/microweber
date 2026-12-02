@@ -28,12 +28,17 @@ class ApplyCssTool extends BaseTool
     {
         parent::__construct(
             'apply_css',
-            'Apply custom CSS to the current website to change its visual design '
-            . '(colors, fonts, sizes, spacing, borders, backgrounds, layout, etc.). '
-            . 'Provide one or more COMPLETE CSS rules (selector + declarations). The '
-            . 'change is applied live on the page in the editor; the user saves it '
-            . 'with the Live-Edit Save button. Always use this tool to make visual '
-            . 'changes rather than only describing them.'
+            'Apply GLOBAL custom CSS to change the site\'s visual design (colors, '
+            . 'fonts, sizes, spacing, borders, backgrounds, layout, etc.). This is '
+            . 'the SHARED design layer: it applies to EVERY page of the site, so it '
+            . 'is where your design system and all the component/section styling you '
+            . 'build belong — keeping it here means the look stays consistent and is '
+            . 'NOT lost when you move to another page. Provide one or more COMPLETE '
+            . 'CSS rules (selector + declarations). The change previews live in the '
+            . 'editor and is saved to the template. This is your DEFAULT styling '
+            . 'tool; use apply_page_css ONLY for a change the user explicitly scopes '
+            . 'to one page. Always use this tool to make visual changes rather than '
+            . 'only describing them.'
         );
     }
 
