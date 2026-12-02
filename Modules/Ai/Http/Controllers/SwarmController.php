@@ -1288,6 +1288,12 @@ class SwarmController extends Controller
             . "#mw-header-background .navbar-nav .nav-link, #mw-header-background .menu_element_link, .menu_element_link { color: var(--mw-body-color) !important; }\n"
             . "#mw-header-background .menu_element_link:hover, #mw-header-background .navbar-nav .nav-link:hover { color: var(--mw-link-color) !important; }\n"
             . ".btn-search .nav-link, .btn-member .nav-link, .btn-shopping-cart .nav-link { color: var(--mw-link-color) !important; }\n"
+            // Top promo/contact bar links — the phone number, email and any
+            // other links live there as plain Bootstrap `.nav-link`s whose
+            // default (blue) outranks the template's `.header-top a` token rule,
+            // so they stay unthemed unless we claim them for the token here.
+            . ".header-top .nav-link, .header-top .btn-phone a, .header-top a.nav-link, .top-header-background .nav-link, .templates-top-header-menu .nav-link { color: var(--mw-top-header-link-color, var(--mw-body-color)) !important; }\n"
+            . ".header-top .nav-link:hover, .top-header-background .nav-link:hover, .templates-top-header-menu .nav-link:hover { color: var(--mw-top-header-link-hover-color, var(--mw-link-color)) !important; }\n"
             . ".mw-lang-switcher__toggle, .mw-lang-switcher__current { color: var(--mw-body-color) !important; }\n"
             // Language-switcher dropdown items live as <a> inside the header, so a
             // prior build's `#header-layout .nav-item a { color:#d4af37 !important }`
