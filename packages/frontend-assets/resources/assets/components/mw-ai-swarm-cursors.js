@@ -77,10 +77,17 @@ class MwAiSwarmCursors {
 .mw-ai-swarm-cur{ position:absolute; top:0; left:0; transform:translate(-9999px,-9999px); will-change:transform; transition:transform .5s cubic-bezier(.22,1,.36,1), opacity .3s ease; opacity:0; }
 .mw-ai-swarm-cur.is-live{ opacity:1; }
 .mw-ai-swarm-cur-ptr{ color:var(--c,#0d6efd); filter:drop-shadow(0 2px 4px rgba(0,0,0,.3)); display:block; }
-.mw-ai-swarm-cur-tag{ position:absolute; left:16px; top:16px; white-space:nowrap; font:600 11px/1.4 system-ui,-apple-system,sans-serif; color:#fff; background:var(--c,#0d6efd); padding:2px 8px; border-radius:7px; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.mw-ai-swarm-cur-tag{ position:absolute; left:16px; top:16px; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis; font:600 11px/1.4 system-ui,-apple-system,sans-serif; color:#fff; background:var(--c,#0d6efd); padding:2px 8px; border-radius:7px; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.mw-ai-swarm-cur-tag b{ font-weight:700; }
+.mw-ai-swarm-cur-tag .act{ font-weight:500; opacity:.92; }
 .mw-ai-swarm-cur.is-click .mw-ai-swarm-cur-ptr{ animation:mwSwarmCurClick .35s ease; }
 @keyframes mwSwarmCurClick{ 0%{ transform:scale(1);} 40%{ transform:scale(.72);} 100%{ transform:scale(1);} }
-@media (prefers-reduced-motion: reduce){ .mw-ai-swarm-cur{ transition:opacity .2s ease; } .mw-ai-swarm-cur.is-click .mw-ai-swarm-cur-ptr{ animation:none; } }
+/* The element an agent is editing: a coloured ring drawn over the canvas rect,
+   in the lane's colour, so you can SEE which element each agent is working on. */
+.mw-ai-swarm-hl{ position:absolute; top:0; left:0; width:0; height:0; border:3px solid var(--c,#0d6efd); border-radius:6px; box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 18px -2px var(--c,#0d6efd), 0 6px 20px rgba(0,0,0,.22); background:color-mix(in srgb, var(--c,#0d6efd) 14%, transparent); pointer-events:none; opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), width .45s ease, height .45s ease, opacity .25s ease; will-change:transform,width,height; }
+.mw-ai-swarm-hl.is-on{ opacity:1; animation:mwSwarmHlPulse 1.1s ease-in-out infinite; }
+@keyframes mwSwarmHlPulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 18px -2px var(--c,#0d6efd), 0 6px 20px rgba(0,0,0,.22); } 50%{ box-shadow:0 0 0 3px rgba(255,255,255,.7), 0 0 26px 0 var(--c,#0d6efd), 0 6px 20px rgba(0,0,0,.22); } }
+@media (prefers-reduced-motion: reduce){ .mw-ai-swarm-cur{ transition:opacity .2s ease; } .mw-ai-swarm-cur.is-click .mw-ai-swarm-cur-ptr{ animation:none; } .mw-ai-swarm-hl{ transition:opacity .2s ease; } .mw-ai-swarm-hl.is-on{ animation:none; } }
 `;
             (doc.head || doc.documentElement).appendChild(s);
         }
@@ -118,21 +125,28 @@ class MwAiSwarmCursors {
         el.className = "mw-ai-swarm-cur";
         el.style.setProperty("--c", color);
         el.innerHTML = '<span class="mw-ai-swarm-cur-ptr">' + CURSOR_SVG + "</span>" +
-            '<span class="mw-ai-swarm-cur-tag"></span>';
-        el.querySelector(".mw-ai-swarm-cur-tag").textContent = title;
+            '<span class="mw-ai-swarm-cur-tag"><b></b><span class="act"></span></span>';
+        const tag = el.querySelector(".mw-ai-swarm-cur-tag");
+        tag.querySelector("b").textContent = title;
         this.layer.appendChild(el);
+        // The element-highlight ring for this lane (drawn over the edited element).
+        const hl = doc.createElement("div");
+        hl.className = "mw-ai-swarm-hl";
+        hl.style.setProperty("--c", color);
+        this.layer.appendChild(hl);
         // Park cursors spread across the top of the canvas.
         const span = Math.max(1, total);
         const x = r.left + (r.width * (i + 0.5)) / span;
         const y = r.top + 48;
-        const vm = { el, color, title, x, y, done: false };
+        const vm = { el, hl, tag, color, title, x, y, done: false, _actTimer: null };
         this.cursors[agentId] = vm;
         this._place(vm, x, y);
         // Fade in on the next frame.
         try { requestAnimationFrame(() => el.classList.add("is-live")); } catch (e) { el.classList.add("is-live"); }
     }
 
-    /** A tool frame fired for this agent — hop the cursor to the edited element. */
+    /** A tool frame fired for this agent — hop the cursor to the edited element,
+     *  ring that element, and show what the agent is doing on the cursor tag. */
     tool(agentId, edit) {
         try {
             const vm = this.cursors[agentId] || this._lazy(agentId, edit);
@@ -141,13 +155,89 @@ class MwAiSwarmCursors {
             if (target) {
                 const p = this._pointFor(target);
                 if (p) { this._place(vm, p.x, p.y); }
+                this._ring(vm, target);          // show WHICH element is being edited
+            } else {
+                this._hideRing(vm);              // off-canvas work: no element to ring
             }
+            this._setAction(vm, this._actionLabel(edit));
             // Click pulse regardless (shows activity even for off-canvas work).
             vm.el.classList.remove("is-click");
             // Force reflow so the animation restarts.
             void vm.el.offsetWidth;
             vm.el.classList.add("is-click");
         } catch (e) { /* no-op */ }
+    }
+
+    /** Draw the lane's highlight ring over the element the agent is editing. */
+    _ring(vm, el) {
+        try {
+            const iframe = this._canvasIframe();
+            if (!iframe || !vm.hl) { return; }
+            const ir = iframe.getBoundingClientRect();
+            const er = el.getBoundingClientRect();
+            // Element rect in top-window coords, clamped to the visible canvas.
+            let left = ir.left + er.left;
+            let top = ir.top + er.top;
+            let w = er.width;
+            let h = er.height;
+            const minX = ir.left, minY = ir.top, maxX = ir.right, maxY = ir.bottom;
+            if (left < minX) { w -= (minX - left); left = minX; }
+            if (top < minY) { h -= (minY - top); top = minY; }
+            if (left + w > maxX) { w = maxX - left; }
+            if (top + h > maxY) { h = maxY - top; }
+            if (w <= 0 || h <= 0) { this._hideRing(vm); return; }
+            vm.hl.style.width = Math.round(w) + "px";
+            vm.hl.style.height = Math.round(h) + "px";
+            vm.hl.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+            vm.hl.classList.add("is-on");
+            // Fade the ring out shortly after the last touch so it tracks the
+            // agent's current focus rather than leaving a trail of old rings.
+            clearTimeout(vm._ringTimer);
+            vm._ringTimer = setTimeout(() => { this._hideRing(vm); }, 1400);
+        } catch (e) { /* no-op */ }
+    }
+
+    _hideRing(vm) {
+        try { if (vm && vm.hl) { vm.hl.classList.remove("is-on"); } } catch (e) {}
+    }
+
+    /** Update the cursor tag's action line ("· Styling .hero"), auto-clearing. */
+    _setAction(vm, label) {
+        try {
+            const act = vm.tag && vm.tag.querySelector(".act");
+            if (!act) { return; }
+            act.textContent = label ? (" · " + label) : "";
+            clearTimeout(vm._actTimer);
+            if (label) {
+                vm._actTimer = setTimeout(() => { try { act.textContent = ""; } catch (e) {} }, 2200);
+            }
+        } catch (e) { /* no-op */ }
+    }
+
+    /** A short, human verb for what a tool frame is doing (for the cursor tag). */
+    _actionLabel(edit) {
+        if (!edit) { return ""; }
+        const tool = String(edit.tool || "");
+        const a = edit.args || {};
+        const sel = (a.selector || a.target || a.id || "").toString().slice(0, 28);
+        switch (tool) {
+            case "apply_css": return sel ? ("Styling " + sel) : "Styling";
+            case "set_css_var": return "Theming";
+            case "set_text": return sel ? ("Editing " + sel) : "Editing text";
+            case "set_image": case "generate_image": return "Adding image";
+            case "set_link": return "Linking";
+            case "add_section": return "Adding section";
+            case "insert_module": return a.module ? ("Inserting " + String(a.module).slice(0, 20)) : "Inserting module";
+            case "insert_layout": return "Inserting layout";
+            case "delete_element": return "Removing element";
+            case "move_element": return "Moving element";
+            case "duplicate_element": return "Duplicating";
+            case "set_module_option": return "Configuring";
+            case "add_menu_item": case "edit_menu_item": return "Updating menu";
+            case "create_content": case "create_post":
+                return a.title ? ("Building " + String(a.title).slice(0, 24)) : "Building page";
+            default: return tool ? tool.replace(/_/g, " ") : "";
+        }
     }
 
     /** Lane finished — fade its cursor out. */
@@ -157,7 +247,8 @@ class MwAiSwarmCursors {
             if (!vm) { return; }
             vm.done = true;
             vm.el.classList.remove("is-live");
-            setTimeout(() => { try { vm.el.remove(); } catch (e) {} }, 400);
+            this._hideRing(vm);
+            setTimeout(() => { try { vm.el.remove(); } catch (e) {} try { vm.hl && vm.hl.remove(); } catch (e) {} }, 400);
         } catch (e) { /* no-op */ }
     }
 
@@ -171,7 +262,7 @@ class MwAiSwarmCursors {
 
     destroy() {
         try {
-            Object.values(this.cursors).forEach((vm) => { try { vm.el.remove(); } catch (e) {} });
+            Object.values(this.cursors).forEach((vm) => { try { vm.el.remove(); } catch (e) {} try { vm.hl && vm.hl.remove(); } catch (e) {} });
         } catch (e) { /* no-op */ }
         this.cursors = {};
         if (this.layer) { this.layer.innerHTML = ""; }
@@ -210,9 +301,15 @@ class MwAiSwarmCursors {
         const doc = this._canvasDoc();
         if (!doc || !edit) { return null; }
         const a = edit.args || {};
-        // Selector-based tools (apply_css, set_text, set_image, set_link, …).
+        // Selector-based tools (set_text, set_image, set_link, …).
         if (a.selector && typeof a.selector === "string") {
             try { const el = doc.querySelector(a.selector); if (el) { return el; } } catch (e) { /* bad selector */ }
+        }
+        // apply_css carries the selector INSIDE the css string, not as an arg —
+        // pull the first rule's selector out and resolve it on the canvas.
+        if ((edit.tool === "apply_css" || a.css) && typeof a.css === "string") {
+            const el = this._elForCss(doc, a.css);
+            if (el) { return el; }
         }
         // Id/target based tools (set_module_option, delete_element, …).
         const id = a.target || a.id || a.element_id || a.module_id;
@@ -227,6 +324,39 @@ class MwAiSwarmCursors {
                 if (kids && kids.length) { return kids[kids.length - 1]; }
             } catch (e) { /* no-op */ }
         }
+        return null;
+    }
+
+    /** Resolve the first CSS rule's selector in a css string to a canvas element.
+     *  Skips at-rules (@media/@keyframes/…) and tries each leading selector until
+     *  one matches a real element. */
+    _elForCss(doc, css) {
+        try {
+            // Strip comments, then walk top-level rule heads (text before each "{").
+            const clean = String(css).replace(/\/\*[\s\S]*?\*\//g, "");
+            const heads = clean.split("{");
+            for (let i = 0; i < heads.length - 1 && i < 6; i++) {
+                let head = heads[i];
+                // The head may trail a previous rule's "}" — keep only after it.
+                const lastClose = head.lastIndexOf("}");
+                if (lastClose !== -1) { head = head.slice(lastClose + 1); }
+                head = head.trim();
+                if (!head || head.charAt(0) === "@") { continue; } // at-rule / nested block
+                // Try each comma-group selector, de-scoped to its last simple part
+                // if the whole thing doesn't match (e.g. "#mod .hero h1" → "h1").
+                const groups = head.split(",");
+                for (let g = 0; g < groups.length; g++) {
+                    const selRaw = groups[g].trim();
+                    if (!selRaw) { continue; }
+                    const candidates = [selRaw];
+                    const parts = selRaw.split(/\s+/);
+                    if (parts.length > 1) { candidates.push(parts[parts.length - 1]); }
+                    for (let c = 0; c < candidates.length; c++) {
+                        try { const el = doc.querySelector(candidates[c]); if (el) { return el; } } catch (e) { /* bad */ }
+                    }
+                }
+            }
+        } catch (e) { /* no-op */ }
         return null;
     }
 
