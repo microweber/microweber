@@ -384,101 +384,102 @@ mw.filePicker = function (options) {
             // truly full-width primary; secondary fields keep
             // their 200px narrow constraint via .mw-filepicker-
             // ai-field-narrow.
+            // task-2026-12-04 — AI image tab redesign. The old layout was a tall
+            // stack of label+field rows (prompt, aspect dropdown, width, height,
+            // number, reference) that overflowed the modal and read as a bare
+            // form. New layout: a header, a hero prompt textarea, visual aspect
+            // chips (reusing the .mw-aspect-ratio-<slug> shapes), and width /
+            // height / reference tucked into a collapsed <details> — so the
+            // default view is short (no scroll) and intuitive. All the elements
+            // the JS binds to are preserved: [name="prompt"] (now a textarea),
+            // the hidden <select name="aspect_ratio">, [name="width"/"height"/
+            // "number_of_images"], the reference-image nodes, [data-action=
+            // "generate"], the #status output and the #${id} preview container.
+            const sparkIcon =
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 4.5L18.3 8.3l-4.5 1.8L12 14.6l-1.8-4.5L5.7 8.3l4.5-1.8L12 2zm7 11l.95 2.35L22.3 16.3l-2.35.95L19 19.6l-.95-2.35L15.7 16.3l2.35-.95L19 13zM5 12l.8 1.95L7.75 14.75l-1.95.8L5 17.5l-.8-1.95L2.25 14.75l1.95-.8L5 12z"/></svg>';
             const html = `
-
                 <div class="mw-image-picker-ai w-full">
-                <!-- task-2026-11-29: was a Flowbite card
-                     (block p-6 bg-white border border-gray-200 rounded-lg
-                     shadow-sm hover:bg-gray-100 dark:bg-gray-800 …). Those
-                     Tailwind utilities' theme vars (--color-white,
-                     --gray-200-rgb) are undefined in the live-edit frontend
-                     bundle, so the card resolved to a transparent surface
-                     with a stray white 1px border (and a pointless hover
-                     colour-flip). Replaced with a themed .mw-image-picker-ai-card
-                     styled in the Filament theme's filepicker.css. -->
-                <div class="mw-image-picker-ai-card">
+                <div class="mw-image-picker-ai-card mw-aigen">
 
-                <div class="form-control-live-edit-label-wrapper empty:hidden" id="${id}"></div>
-                <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-tab-wrap">
-                <div class="form-control-live-edit-label-wrapper">
-                    <label>${scope._getComponentObject("ai").label}</label>
-                    <input class="form-control-live-edit-input" name="prompt" placeholder="${mw.lang(
-                        "Describe your image"
-                    )}">
-                </div>
-                <div class="form-control-live-edit-label-wrapper">
-                    <label>${mw.lang("Aspect ratio")}</label>
-                    <select name="aspect_ratio" class="mw-native-select">
-                        <button>
-                            <selectedcontent></selectedcontent>
-                        </button>
-                        ${aspectRatio
-                            .map((o) => {
-                                return `<option value="${o.value}" data-aspect-ratio="${o.value}">
-                                <span class="mw-filepicker-aspect-ratio-icon mw-aspect-ratio-${o.slug}"></span>
-                                <span class="mw-filepicker-aspect-ratio-label" >${o.label}</span>
-                            </option>`;
-                            })
-                            .join("")}
-                    </select>
-                </div>
-                 <div class="flex gap-4">
-                    <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow">
-                        <label>${mw.lang("Width")}</label>
-                        <!-- audit-test 2026-05-07 Image Picker audit
-                             finding 2: width and height had min=1 but
-                             no max - a 99999x99999 request burns AI
-                             provider quota and could wedge backend.
-                             Cap at 2048 client-side as a UX guard;
-                             server-side validation is the security
-                             guarantee (TICKET-VV). -->
-                        <input class="form-control-live-edit-input" name="width" type="number" min="1" max="2048">
+                    <div class="mw-aigen-head">
+                        <span class="mw-aigen-head-icon">${sparkIcon}</span>
+                        <div class="mw-aigen-head-text">
+                            <div class="mw-aigen-title">${mw.lang("Generate an image with AI")}</div>
+                            <div class="mw-aigen-sub">${mw.lang("Describe it, pick a shape, and generate.")}</div>
+                        </div>
                     </div>
-                    <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow">
-                        <label>${mw.lang("Height")}</label>
-                        <input class="form-control-live-edit-input" name="height" type="number" min="1" max="2048">
-                    </div>
-                </div>
-                <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow d-none">
-                    <label>${mw.lang("Number of images")}</label>
-                    <input class="form-control-live-edit-input" name="number_of_images" type="number" min="1" max="${
-                        scope.settings.multiple ? 6 : 1
-                    }" value="1">
-                </div>
 
-                <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow">
-                    <!-- task-2026-05-05-54cda2 (Audit-#1) — fixed
-                         "Refference image" typo per external audit.
-                         User-facing label is now correctly spelled
-                         "Reference image". CSS class names retain
-                         the legacy spelling to avoid breaking any
-                         existing CSS selectors / theme overrides. -->
-                    <label>${mw.lang("Reference image")}</label>
-                    <div class="refference-image-pick-container">
-                        <span class="refference-image-pick-preview d-none">
-                            <span class="refference-image-pick-preview-remove">
-                             ${mw.top().app.iconService.icon("delete")}
-                            </span>
-                        </span>
-                        <span class="btn  refference-image-pick">
-                            ${mw.lang("Select image")}
-                            <!-- audit-test 2026-05-07 Image Picker audit
-                                 finding 3: file input had no accept
-                                 attr, so a user could attach a PDF or
-                                 exe or zip as a reference image. The
-                                 accept="image/*" attr makes the OS
-                                 file-picker filter to images only;
-                                 server-side type validation is the
-                                 backstop. -->
-                            <input type="file" accept="image/*">
-                        </span>
-                    </div>
-                </div>
+                    <div class="form-control-live-edit-label-wrapper empty:hidden mw-aigen-preview" id="${id}"></div>
 
-                    <br>
-                    <button type="button" id="${generateId}" disabled class="btn btn-primary btn-pill w-100 mw-filepicker-ai-generate-btn" data-action="generate" aria-describedby="${statusId}">${mw.lang("Generate")}</button>
+                    <div class="mw-aigen-field">
+                        <textarea class="form-control-live-edit-input mw-aigen-prompt" name="prompt" rows="3" placeholder="${mw.lang(
+                            "e.g. a warm, photorealistic close-up of roasted coffee beans in soft morning light"
+                        )}"></textarea>
+                    </div>
+
+                    <div class="mw-aigen-field">
+                        <label class="mw-aigen-shape-label">${mw.lang("Shape")}</label>
+                        <div class="mw-aigen-ratios" role="radiogroup" aria-label="${mw.lang("Aspect ratio")}">
+                            ${aspectRatio
+                                .map((o, i) => {
+                                    return `<button type="button" class="mw-aigen-ratio${i === 0 ? " is-active" : ""}" data-ratio="${o.value}" role="radio" aria-checked="${i === 0 ? "true" : "false"}" title="${o.label}">
+                                        <span class="mw-aigen-ratio-box mw-aspect-ratio-${o.slug}"></span>
+                                        <span class="mw-aigen-ratio-label">${o.label}</span>
+                                    </button>`;
+                                })
+                                .join("")}
+                        </div>
+                        <!-- Hidden native select kept so submit()'s [name] sweep
+                             still reads the chosen aspect_ratio; chips sync it. -->
+                        <select name="aspect_ratio" class="mw-aigen-hidden-select" aria-hidden="true" tabindex="-1">
+                            ${aspectRatio
+                                .map((o, i) => `<option value="${o.value}"${i === 0 ? " selected" : ""}>${o.label}</option>`)
+                                .join("")}
+                        </select>
+                    </div>
+
+                    <details class="mw-aigen-advanced">
+                        <summary class="mw-aigen-advanced-summary">${mw.lang("More options")}</summary>
+                        <div class="mw-aigen-advanced-body">
+                            <div class="flex gap-4">
+                                <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow">
+                                    <label>${mw.lang("Width")}</label>
+                                    <!-- width/height capped at 2048 client-side (UX
+                                         guard); server validation is the guarantee. -->
+                                    <input class="form-control-live-edit-input" name="width" type="number" min="1" max="2048" placeholder="auto">
+                                </div>
+                                <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow">
+                                    <label>${mw.lang("Height")}</label>
+                                    <input class="form-control-live-edit-input" name="height" type="number" min="1" max="2048" placeholder="auto">
+                                </div>
+                            </div>
+                            <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow d-none">
+                                <label>${mw.lang("Number of images")}</label>
+                                <input class="form-control-live-edit-input" name="number_of_images" type="number" min="1" max="${
+                                    scope.settings.multiple ? 6 : 1
+                                }" value="1">
+                            </div>
+                            <div class="form-control-live-edit-label-wrapper mw-aigen-ref-field">
+                                <label>${mw.lang("Reference image")} <span class="mw-aigen-optional">${mw.lang("optional")}</span></label>
+                                <div class="refference-image-pick-container">
+                                    <span class="refference-image-pick-preview d-none">
+                                        <span class="refference-image-pick-preview-remove">${mw.top().app.iconService.icon("delete")}</span>
+                                    </span>
+                                    <span class="btn refference-image-pick">
+                                        ${mw.lang("Select image")}
+                                        <input type="file" accept="image/*">
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="button" id="${generateId}" disabled class="btn btn-primary btn-pill w-100 mw-filepicker-ai-generate-btn mw-aigen-generate" data-action="generate" aria-describedby="${statusId}">
+                        <span class="mw-aigen-generate-icon">${sparkIcon}</span>
+                        <span>${mw.lang("Generate")}</span>
+                    </button>
                     <output id="${statusId}" role="status" aria-live="polite" class="mw-filepicker-ai-status"></output>
-                </div>
+
                 </div>
                 </div>
             `;
@@ -587,6 +588,38 @@ mw.filePicker = function (options) {
                 .querySelector('[data-action="generate"]')
                 .addEventListener("click", (e) => {
                     submit();
+                });
+
+            // Aspect-ratio chips drive the hidden <select name="aspect_ratio">
+            // so submit()'s [name] sweep still reads the chosen value.
+            const ratioSelect = $wrap[0].querySelector('select[name="aspect_ratio"]');
+            const ratioChips = Array.from(
+                $wrap[0].querySelectorAll(".mw-aigen-ratio")
+            );
+            ratioChips.forEach((chip) => {
+                chip.addEventListener("click", () => {
+                    if (ratioSelect) {
+                        ratioSelect.value = chip.getAttribute("data-ratio");
+                    }
+                    ratioChips.forEach((c) => {
+                        const on = c === chip;
+                        c.classList.toggle("is-active", on);
+                        c.setAttribute("aria-checked", on ? "true" : "false");
+                    });
+                });
+            });
+
+            // Enter-to-generate from the prompt textarea (Shift+Enter = newline).
+            $wrap[0]
+                .querySelector('textarea[name="prompt"]')
+                .addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                        const btn = $wrap[0].querySelector('[data-action="generate"]');
+                        if (btn && !btn.disabled) {
+                            e.preventDefault();
+                            submit();
+                        }
+                    }
                 });
 
             return $wrap[0];

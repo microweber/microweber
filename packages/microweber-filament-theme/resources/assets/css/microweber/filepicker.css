@@ -228,3 +228,202 @@
     font-weight: 600 !important;
     margin-top: 4px !important;
 }
+
+/* ── AI image tab redesign (task-2026-12-04) ──────────────────────────────
+   Short, intuitive layout: header + hero prompt + visual shape chips, with
+   width/height/reference tucked into a collapsed <details> so the default
+   view fits the modal without scrolling. */
+.mw-image-picker-ai .mw-aigen {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+}
+
+/* Header */
+.mw-image-picker-ai .mw-aigen-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.mw-image-picker-ai .mw-aigen-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+}
+.mw-image-picker-ai .mw-aigen-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #111827;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-title { color: #f9fafb; }
+.mw-image-picker-ai .mw-aigen-sub {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: #6b7280;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-sub { color: #9ca3af; }
+
+.mw-image-picker-ai .mw-aigen-field { margin: 0; }
+
+/* Prompt textarea — the hero field */
+.mw-image-picker-ai textarea.mw-aigen-prompt {
+    width: 100% !important;
+    min-height: 84px !important;
+    height: auto !important;
+    resize: vertical !important;
+    line-height: 1.5 !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d5db !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+}
+:is(.dark) .mw-image-picker-ai textarea.mw-aigen-prompt {
+    background-color: oklch(0.269 0 0) !important;
+    border-color: oklch(0.371 0 0) !important;
+    color: #ffffff !important;
+}
+.mw-image-picker-ai textarea.mw-aigen-prompt:focus {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.20) !important;
+    outline: none !important;
+}
+
+/* Shape label + chips */
+.mw-image-picker-ai .mw-aigen-shape-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6b7280;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-shape-label { color: #9ca3af; }
+.mw-image-picker-ai .mw-aigen-ratios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.mw-image-picker-ai .mw-aigen-ratio {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 54px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.mw-image-picker-ai .mw-aigen-ratio:hover {
+    border-color: #9ca3af;
+    background: #f9fafb;
+}
+.mw-image-picker-ai .mw-aigen-ratio.is-active {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, .06);
+    box-shadow: 0 0 0 1px #0d6efd inset;
+}
+.mw-image-picker-ai .mw-aigen-ratio-box {
+    display: block;
+    height: 22px;
+    width: auto;            /* width follows the .mw-aspect-ratio-<slug> ratio */
+    border-radius: 3px;
+    border: 2px solid #9ca3af;
+    background: transparent;
+}
+.mw-image-picker-ai .mw-aigen-ratio.is-active .mw-aigen-ratio-box { border-color: #0d6efd; }
+.mw-image-picker-ai .mw-aigen-ratio-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #374151;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-ratio {
+    background: oklch(0.269 0 0);
+    border-color: oklch(0.371 0 0);
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-ratio:hover { background: oklch(0.321 0 0); }
+:is(.dark) .mw-image-picker-ai .mw-aigen-ratio.is-active { background: rgba(13, 110, 253, .18); }
+:is(.dark) .mw-image-picker-ai .mw-aigen-ratio-label { color: #e5e7eb; }
+
+/* Hidden native select — only stores the chosen aspect_ratio for submit(). */
+.mw-image-picker-ai .mw-aigen-hidden-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+}
+
+/* "More options" <details> */
+.mw-image-picker-ai .mw-aigen-advanced {
+    border-top: 1px solid rgba(24, 36, 51, .08);
+    padding-top: 12px;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-advanced { border-top-color: rgba(255, 255, 255, .08); }
+.mw-image-picker-ai .mw-aigen-advanced-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6b7280;
+}
+.mw-image-picker-ai .mw-aigen-advanced-summary::-webkit-details-marker { display: none; }
+.mw-image-picker-ai .mw-aigen-advanced-summary::before {
+    content: "\25B8";
+    font-size: 10px;
+    transition: transform .15s;
+}
+.mw-image-picker-ai .mw-aigen-advanced[open] .mw-aigen-advanced-summary::before { transform: rotate(90deg); }
+:is(.dark) .mw-image-picker-ai .mw-aigen-advanced-summary { color: #9ca3af; }
+.mw-image-picker-ai .mw-aigen-advanced-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+.mw-image-picker-ai .mw-aigen-optional {
+    font-weight: 400;
+    font-size: 11px;
+    text-transform: none;
+    color: #9ca3af;
+}
+
+/* Generate — icon + label, prominent. */
+.mw-image-picker-ai .mw-aigen-generate {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 46px !important;
+    font-size: 14px !important;
+}
+.mw-image-picker-ai .mw-aigen-generate-icon { display: inline-flex; align-items: center; }
+
+/* Generated-image preview thumbnails */
+.mw-image-picker-ai .mw-aigen-preview img {
+    max-width: 100%;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
