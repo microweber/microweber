@@ -100,6 +100,22 @@ class CreateContentTool extends BaseTool
             $url = $this->generateSlug($title);
         }
 
+        // Guard the slug against reserved frontend-route collisions. A page url
+        // whose first segment STARTS WITH "shop" is intercepted by the Shop
+        // module's greedy catch-all route (so e.g. "shop-support" and
+        // "shopping-guide" 404 as pages), and a url whose first segment EXACTLY
+        // equals another reserved route word (admin, api, cart, …) is owned by
+        // that route. In either case prepend a safe segment so the page stays
+        // routable. Validated: "shop-support" 404s, "page-shop-support" renders.
+        if ($content_type === 'page' && !empty($url)) {
+            $firstSeg = strtolower(explode('/', ltrim((string) $url, '/'))[0] ?? '');
+            $reservedExact = ['admin', 'api', 'cart', 'checkout', 'module', 'editor',
+                'login', 'logout', 'register', 'rss', 'sitemap', 'search', 'shop'];
+            if ($firstSeg !== '' && (str_starts_with($firstSeg, 'shop') || in_array($firstSeg, $reservedExact, true))) {
+                $url = 'page-' . ltrim((string) $url, '/');
+            }
+        }
+
         // Create the content
         $contentData = [
             'title' => $title,
