@@ -81,6 +81,11 @@ export const EditorComponent = function () {
             // ✦ Rewrite (AI).
             'ai',
 
+            // "+" Insert module — kept on the MAIN bar (not the overflow): it is
+            // the primary way to drop a module into editable text, so it must be
+            // one click away, not buried under "⋯".
+            'plus',
+
             // Pin / unpin the toolbar — kept on the main bar.
             'pin',
 
@@ -100,7 +105,6 @@ export const EditorComponent = function () {
                         'unlink',
                         'textEffectClassApplier',
                         'removeFormat',
-                        'plus',
                         // task-2026-09-07-elementmenu — "⋮" element action menu
                         // (Duplicate / Edit styles / Delete).
                         'elementMore',
