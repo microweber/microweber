@@ -31,6 +31,12 @@
   display: flex;
   gap: var(--mw-space-xs);  /* GR: xs(6) */
   margin-bottom: var(--mw-space-sm);  /* GR: sm(10) */
+  /* task-2026-12-04 — the Unsplash tab sits in the padding-less content panel;
+     give the search bar its own breathing room + a hairline divider so it reads
+     as a toolbar above the results. */
+  padding: var(--mw-space-md) var(--mw-space-md) var(--mw-space-sm);  /* GR: md(16) sm(10) */
+  border-bottom: 1px solid var(--mw-border-subtle);
+  margin-bottom: 0;
 }
 
 .mw-media-unsplash-input {
@@ -66,9 +72,9 @@
 .mw-media-unsplash-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--mw-space-xs);  /* GR: xs(6) */
+  gap: var(--mw-space-sm);  /* GR: sm(10) */
   overflow-y: auto;
-  padding: 0 var(--mw-space-hair);  /* GR: hair(4) */
+  padding: var(--mw-space-md);  /* GR: md(16) */
 }
 
 .mw-media-unsplash-item {
@@ -159,6 +165,42 @@
   padding: var(--mw-space-lg);  /* GR: lg(26) */
   color: var(--mw-text-muted);
   font-size: 13px;
+}
+
+/* task-2026-12-04 — proper centered empty state for the Unsplash tab (it was a
+   bare icon + line of text floating on a black panel). Grow to fill the center,
+   seat the camera in a soft circle, and add a helper line. */
+.mw-media-unsplash-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mw-space-xs);  /* GR: xs(6) */
+  padding: var(--mw-space-xl, 40px) var(--mw-space-lg);
+  min-height: 260px;
+}
+.mw-media-unsplash-empty svg {
+  width: 46px;
+  height: 46px;
+  padding: 14px;
+  box-sizing: content-box;
+  color: var(--mw-accent);
+  background: var(--mw-accent-light);
+  border-radius: 50%;
+  margin-bottom: var(--mw-space-xs);
+}
+.mw-media-unsplash-empty p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mw-text-primary);
+}
+.mw-media-unsplash-empty p + p,
+.mw-media-unsplash-empty small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mw-text-muted);
 }
 
 .mw-media-unsplash-loading {

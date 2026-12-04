@@ -264,6 +264,37 @@
   flex-shrink: 0;
 }
 
+/* task-2026-12-04 — the picker embeds this toolbar in a NARROW (<1024px) iframe,
+   which trips the global mobile touch-target rule
+   (body.fi-panel-admin .mw-media-view-btn { min-width/height: 44px }). The toggle
+   is pinned to 36px tall with overflow:hidden, so the 44px buttons were cropped
+   top & bottom — the "cut off" glyphs. This is a compact desktop toolbar inside a
+   modal, not a phone, so hold the buttons at the row height and stop the clip.
+   These selectors carry body.fi-panel-admin to match the mobile rule's
+   specificity, and media-library.css is imported AFTER mobile-touch.css, so they
+   win on source order. */
+body.fi-panel-admin .mw-media-view-toggle,
+.mw-media-view-toggle {
+  height: 36px;
+  align-items: center;
+  overflow: visible;
+}
+body.fi-panel-admin .mw-media-view-btn {
+  min-width: 36px;
+  min-height: 34px;
+  width: 36px;
+  height: 34px;
+}
+/* Keep the toggle's rounded corners clean now that overflow is visible. */
+.mw-media-view-toggle .mw-media-view-btn:first-child {
+  border-top-left-radius: var(--mw-radius-sm);
+  border-bottom-left-radius: var(--mw-radius-sm);
+}
+.mw-media-view-toggle .mw-media-view-btn:last-child {
+  border-top-right-radius: var(--mw-radius-sm);
+  border-bottom-right-radius: var(--mw-radius-sm);
+}
+
 /* Date range moved into a compact popover so the whole toolbar stays on ONE row.
    The trigger is a small "Date" button; From/To live in a dropdown. */
 .mw-media-date-filter { position: relative; flex: 0 0 auto; }

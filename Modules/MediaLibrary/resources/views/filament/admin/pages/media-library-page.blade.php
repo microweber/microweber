@@ -73,10 +73,10 @@
             </select>
 
             {{-- Date range in a compact popover so the whole toolbar stays on one row. --}}
-            <div class="mw-media-date-filter" x-data="{ open: false }" @click.outside="open = false">
+            <div class="mw-media-date-filter" x-data="{ open: false }">
                 <button
                     type="button"
-                    @click="open = !open"
+                    @click.stop="open = !open"
                     class="mw-media-date-btn {{ ($dateFrom || $dateTo) ? 'active' : '' }}"
                     title="Filter by date"
                     aria-label="Filter by date"
@@ -86,7 +86,14 @@
                     <span>Date</span>
                     @if($dateFrom || $dateTo)<span class="mw-media-date-dot" aria-hidden="true"></span>@endif
                 </button>
-                <div x-show="open" x-cloak x-transition.opacity class="mw-media-date-popover">
+                <div
+                    x-show="open"
+                    @click.away="open = false"
+                    @keydown.escape.window="open = false"
+                    x-cloak
+                    x-transition.opacity
+                    class="mw-media-date-popover"
+                >
                     <label class="mw-media-date-popover-field">
                         <span>From</span>
                         <input type="date" wire:model.live.debounce.500ms="dateFrom" aria-label="From date" />
@@ -387,13 +394,15 @@
                     @endif
                 @elseif($unsplashSearch && !$unsplashLoading)
                     <div class="mw-media-unsplash-empty" wire:loading.remove wire:target="searchUnsplash">
-                        <x-heroicon-o-camera class="w-16 h-16 text-gray-300" />
+                        <x-heroicon-o-camera class="w-16 h-16" />
                         <p>No photos found for "{{ $unsplashSearch }}"</p>
+                        <small>Try a different keyword, like "nature" or "office".</small>
                     </div>
                 @else
                     <div class="mw-media-unsplash-empty" wire:loading.remove wire:target="searchUnsplash">
-                        <x-heroicon-o-camera class="w-16 h-16 text-gray-300" />
-                        <p>Search for free stock photos from Unsplash</p>
+                        <x-heroicon-o-camera class="w-16 h-16" />
+                        <p>Search free stock photos from Unsplash</p>
+                        <small>Millions of high-resolution images, free to use.</small>
                     </div>
                 @endif
             </div>

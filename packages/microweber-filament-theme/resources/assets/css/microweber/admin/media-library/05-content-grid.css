@@ -5,6 +5,11 @@
   overflow: visible;
   display: flex;
   flex-direction: column;
+  /* task-2026-12-04 — paint the center panel. The media library renders inside a
+     dark-chrome picker iframe (Live Edit "Select image"); with no background the
+     transparent content region let the modal's black show through, which was
+     glaring on the near-empty Unsplash tab. */
+  background: var(--mw-bg-surface);
 }
 
 /* --- Grid view --- */
