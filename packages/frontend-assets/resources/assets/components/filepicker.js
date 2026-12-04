@@ -409,8 +409,6 @@ mw.filePicker = function (options) {
                         </div>
                     </div>
 
-                    <div class="form-control-live-edit-label-wrapper empty:hidden mw-aigen-preview" id="${id}"></div>
-
                     <div class="mw-aigen-field">
                         <textarea class="form-control-live-edit-input mw-aigen-prompt" name="prompt" rows="3" placeholder="${mw.lang(
                             "e.g. a warm, photorealistic close-up of roasted coffee beans in soft morning light"
@@ -438,6 +436,23 @@ mw.filePicker = function (options) {
                         </select>
                     </div>
 
+                    ${
+                        scope.settings.multiple
+                            ? `<div class="mw-aigen-field mw-aigen-count-field">
+                                <label class="mw-aigen-shape-label">${mw.lang("Number of images")}</label>
+                                <div class="mw-aigen-count">
+                                    ${[1, 2, 3, 4]
+                                        .map(
+                                            (n) =>
+                                                `<button type="button" class="mw-aigen-count-chip${n === 1 ? " is-active" : ""}" data-count="${n}" role="radio" aria-checked="${n === 1 ? "true" : "false"}">${n}</button>`
+                                        )
+                                        .join("")}
+                                </div>
+                                <input type="hidden" name="number_of_images" value="1">
+                            </div>`
+                            : `<input type="hidden" name="number_of_images" value="1">`
+                    }
+
                     <details class="mw-aigen-advanced">
                         <summary class="mw-aigen-advanced-summary">${mw.lang("More options")}</summary>
                         <div class="mw-aigen-advanced-body">
@@ -452,12 +467,6 @@ mw.filePicker = function (options) {
                                     <label>${mw.lang("Height")}</label>
                                     <input class="form-control-live-edit-input" name="height" type="number" min="1" max="2048" placeholder="auto">
                                 </div>
-                            </div>
-                            <div class="form-control-live-edit-label-wrapper mw-filepicker-ai-field-narrow d-none">
-                                <label>${mw.lang("Number of images")}</label>
-                                <input class="form-control-live-edit-input" name="number_of_images" type="number" min="1" max="${
-                                    scope.settings.multiple ? 6 : 1
-                                }" value="1">
                             </div>
                             <div class="form-control-live-edit-label-wrapper mw-aigen-ref-field">
                                 <label>${mw.lang("Reference image")} <span class="mw-aigen-optional">${mw.lang("optional")}</span></label>
@@ -479,6 +488,11 @@ mw.filePicker = function (options) {
                         <span>${mw.lang("Generate")}</span>
                     </button>
                     <output id="${statusId}" role="status" aria-live="polite" class="mw-filepicker-ai-status"></output>
+
+                    <!-- Results render here as small thumbnails (JS fills #${id})
+                         BELOW the form, so the prompt/shape stay visible and the
+                         user can tweak and regenerate. :empty hides it until then. -->
+                    <div class="mw-aigen-preview" id="${id}"></div>
 
                 </div>
                 </div>
@@ -602,6 +616,26 @@ mw.filePicker = function (options) {
                         ratioSelect.value = chip.getAttribute("data-ratio");
                     }
                     ratioChips.forEach((c) => {
+                        const on = c === chip;
+                        c.classList.toggle("is-active", on);
+                        c.setAttribute("aria-checked", on ? "true" : "false");
+                    });
+                });
+            });
+
+            // "Number of images" chips drive the hidden number_of_images input.
+            const countInput = $wrap[0].querySelector(
+                'input[name="number_of_images"]'
+            );
+            const countChips = Array.from(
+                $wrap[0].querySelectorAll(".mw-aigen-count-chip")
+            );
+            countChips.forEach((chip) => {
+                chip.addEventListener("click", () => {
+                    if (countInput) {
+                        countInput.value = chip.getAttribute("data-count");
+                    }
+                    countChips.forEach((c) => {
                         const on = c === chip;
                         c.classList.toggle("is-active", on);
                         c.setAttribute("aria-checked", on ? "true" : "false");

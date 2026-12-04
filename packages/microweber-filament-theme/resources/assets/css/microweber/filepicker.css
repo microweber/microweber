@@ -430,13 +430,58 @@
 }
 .mw-image-picker-ai .mw-aigen-generate-icon { display: inline-flex; align-items: center; }
 
-/* Generated-image preview — capped so the result stays visible alongside the
-   controls instead of blowing the modal open into a long scroll. */
-.mw-image-picker-ai .mw-aigen-preview img {
-    max-width: 100%;
-    max-height: 260px;
-    width: auto;
-    object-fit: contain;
+/* "Number of images" chips — compact square counters. */
+.mw-image-picker-ai .mw-aigen-count { display: flex; gap: 8px; }
+.mw-image-picker-ai .mw-aigen-count-chip {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
     border-radius: 10px;
-    margin-bottom: 6px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s;
 }
+.mw-image-picker-ai .mw-aigen-count-chip:hover { border-color: #9ca3af; background: #f9fafb; }
+.mw-image-picker-ai .mw-aigen-count-chip.is-active {
+    border-color: #0d6efd;
+    color: #0d6efd;
+    background: rgba(13, 110, 253, .06);
+    box-shadow: 0 0 0 1px #0d6efd inset;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-count-chip {
+    background: oklch(0.269 0 0);
+    border-color: oklch(0.371 0 0);
+    color: #e5e7eb;
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-count-chip:hover { background: oklch(0.321 0 0); }
+:is(.dark) .mw-image-picker-ai .mw-aigen-count-chip.is-active {
+    background: rgba(13, 110, 253, .18);
+    color: #fff;
+}
+
+/* Results — small thumbnails BELOW the form so the prompt/shape stay usable
+   for tweaking and re-generating. Hidden until an image exists. */
+.mw-image-picker-ai .mw-aigen-preview:empty { display: none; }
+.mw-image-picker-ai .mw-aigen-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(24, 36, 51, .08);
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-preview { border-top-color: rgba(255, 255, 255, .08); }
+.mw-image-picker-ai .mw-aigen-preview img {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    margin: 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+:is(.dark) .mw-image-picker-ai .mw-aigen-preview img { border-color: oklch(0.371 0 0); }
