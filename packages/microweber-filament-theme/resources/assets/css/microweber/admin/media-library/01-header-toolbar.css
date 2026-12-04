@@ -229,3 +229,22 @@
   }
 }
 
+/* task-2026-12-04 — compact toolbar. The From/To text labels were removed, so
+   the date inputs are standalone and narrower; the Upload button is now a
+   <label> wrapping a hidden file input (opens the browser directly). */
+.mw-media-filter-date {
+  width: 134px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.mw-media-upload-btn {
+  cursor: pointer;
+}
+.mw-media-upload-btn input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+

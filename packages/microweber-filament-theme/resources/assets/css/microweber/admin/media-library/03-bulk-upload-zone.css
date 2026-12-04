@@ -175,3 +175,59 @@
   to { transform: rotate(360deg); }
 }
 
+/* task-2026-12-04 — the big always-on dropzone box was replaced by a GLOBAL
+   dropzone (drop anywhere) + a compact sidebar box. These are the two pieces
+   that stay: a slim upload-status bar, and the drag overlay. */
+.mw-media-upload-status-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  background: var(--mw-surface, #f9fafb);
+  border: 1px solid var(--mw-border-subtle, #e5e7eb);
+}
+.mw-media-upload-status-bar.is-complete { border-color: var(--mw-success, #2fb344); }
+.mw-media-upload-status-bar.is-error { border-color: var(--mw-danger, #d63939); }
+.mw-media-upload-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--mw-text-primary, #111827);
+}
+.mw-media-upload-status-row .mw-media-upload-progress-bar { flex: 1; min-width: 60px; }
+.mw-media-upload-retry {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: var(--mw-text-muted, #6b7280);
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+/* Global drop overlay — covers the panels only while files are dragged over. */
+.mw-media-drop-overlay {
+  position: absolute;
+  inset: 6px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 110, 253, 0.08);
+  border: 2px dashed var(--mw-primary, #0d6efd);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.mw-media-drop-overlay-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--mw-primary, #0d6efd);
+  font-weight: 600;
+  font-size: 15px;
+}
+

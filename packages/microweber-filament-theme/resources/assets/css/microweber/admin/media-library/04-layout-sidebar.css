@@ -206,3 +206,34 @@
   }
 }
 
+/* task-2026-12-04 — panels are the positioning context for the global drop
+   overlay; a compact upload box sits at the top of the folder sidebar. */
+.mw-media-panels { position: relative; }
+
+.mw-media-sidebar-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--mw-space-xs);
+  padding: 14px 10px;
+  border: 1.5px dashed var(--mw-border, #d1d5db);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s, background .15s;
+}
+.mw-media-sidebar-upload:hover {
+  border-color: var(--mw-primary, #0d6efd);
+  background: rgba(13, 110, 253, 0.04);
+}
+.mw-media-sidebar-upload-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--mw-text-muted, #6b7280);
+}
+.mw-media-sidebar-upload-inner.is-complete { color: var(--mw-success, #2fb344); }
+.mw-media-sidebar-upload-text { font-size: 12px; line-height: 1.3; }
+.mw-media-sidebar-upload-text strong { color: var(--mw-primary, #0d6efd); }
+

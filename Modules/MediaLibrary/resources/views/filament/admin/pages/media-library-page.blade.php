@@ -1,13 +1,51 @@
 
 <div
     x-data="{
-        showUploadZone: true,
         dragOver: false,
+        dragDepth: 0,
         confirmBulkDelete: false,
         showMoveToFolder: false,
         showCreateFolder: false,
+        uploading: false,
+        progress: 0,
+        fileCount: 0,
+        uploadComplete: false,
+        uploadError: false,
+        errorMessage: '',
+        handleFiles(files) {
+            files = Array.from(files || []);
+            if (this.uploading || !files.length) return;
+            this.uploading = true;
+            this.progress = 0;
+            this.fileCount = files.length;
+            this.uploadComplete = false;
+            this.uploadError = false;
+            this.errorMessage = '';
+            $wire.uploadMultiple('uploads', files,
+                () => {
+                    this.progress = 100;
+                    this.uploadComplete = true;
+                    setTimeout(() => {
+                        this.uploading = false;
+                        this.uploadComplete = false;
+                        this.progress = 0;
+                    }, 2000);
+                },
+                (error) => {
+                    this.uploadError = true;
+                    this.errorMessage = 'Upload failed. Check file size (max 10MB) and type.';
+                    this.uploading = false;
+                    this.progress = 0;
+                },
+                (event) => { this.progress = event.detail.progress; }
+            );
+        }
     }"
     class="mw-media-library"
+    x-on:dragenter.prevent="dragDepth++; dragOver = true"
+    x-on:dragover.prevent="dragOver = true"
+    x-on:dragleave.prevent="dragDepth--; if (dragDepth <= 0) { dragOver = false; dragDepth = 0; }"
+    x-on:drop.prevent="dragOver = false; dragDepth = 0; handleFiles($event.dataTransfer.files)"
 >
     {{-- ================================================================== --}}
     {{-- Toolbar: Search, Filters, View Toggle, Upload                     --}}
@@ -34,24 +72,20 @@
                 <option value="file">Documents</option>
             </select>
 
-            <label class="mw-media-filter-date-wrap">
-                <span class="mw-media-filter-date-label">From</span>
-                <input
-                    type="date"
-                    wire:model.live.debounce.500ms="dateFrom"
-                    class="mw-media-filter-date"
-                    aria-label="From date"
-                />
-            </label>
-            <label class="mw-media-filter-date-wrap">
-                <span class="mw-media-filter-date-label">To</span>
-                <input
-                    type="date"
-                    wire:model.live.debounce.500ms="dateTo"
-                    class="mw-media-filter-date"
-                    aria-label="To date"
-                />
-            </label>
+            <input
+                type="date"
+                wire:model.live.debounce.500ms="dateFrom"
+                class="mw-media-filter-date"
+                aria-label="From date"
+                title="From date"
+            />
+            <input
+                type="date"
+                wire:model.live.debounce.500ms="dateTo"
+                class="mw-media-filter-date"
+                aria-label="To date"
+                title="To date"
+            />
 
             @if($search || $typeFilter || $dateFrom || $dateTo || $selectedFolderId)
                 <button wire:click="clearFilters" class="mw-media-clear-filters" title="Clear all filters" aria-label="Clear all filters">
@@ -94,14 +128,19 @@
                 Unsplash
             </button>
 
-            {{-- Upload button --}}
-            <button
-                @click="showUploadZone = !showUploadZone"
-                class="mw-media-upload-btn"
-            >
+            {{-- Upload button — opens the file browser directly (upload also works
+                 by dropping files anywhere, or via the sidebar box). --}}
+            <label class="mw-media-upload-btn">
                 <x-heroicon-m-arrow-up-tray class="w-4 h-4" />
                 Upload
-            </button>
+                <input
+                    type="file"
+                    multiple
+                    class="sr-only"
+                    accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+                    x-on:change="handleFiles($event.target.files)"
+                />
+            </label>
         </div>
     </div>
 
@@ -142,124 +181,87 @@
         </div>
     @endif
 
-    {{-- Upload zone with progress indicators --}}
+    {{-- Slim upload status bar — appears ONLY while uploading, or on
+         completion / error. The big always-on dropzone box is gone: you can
+         drop files anywhere on the library (global dropzone + overlay below),
+         use the compact sidebar box, or the toolbar Upload button. --}}
     <div
-        x-data="{
-            uploading: false,
-            progress: 0,
-            fileCount: 0,
-            uploadComplete: false,
-            uploadError: false,
-            errorMessage: '',
-            handleFiles(files) {
-                if (this.uploading || !files.length) return;
-                this.uploading = true;
-                this.progress = 0;
-                this.fileCount = files.length;
-                this.uploadComplete = false;
-                this.uploadError = false;
-                this.errorMessage = '';
-                $wire.uploadMultiple('uploads', files,
-                    () => {
-                        this.progress = 100;
-                        this.uploadComplete = true;
-                        setTimeout(() => {
-                            this.uploading = false;
-                            this.uploadComplete = false;
-                            this.progress = 0;
-                            showUploadZone = false;
-                        }, 2000);
-                    },
-                    (error) => {
-                        this.uploadError = true;
-                        this.errorMessage = 'Upload failed. Check file size (max 10MB) and type.';
-                        this.uploading = false;
-                        this.progress = 0;
-                    },
-                    (event) => {
-                        this.progress = event.detail.progress;
-                    }
-                );
-            }
-        }"
-        x-show="showUploadZone || dragOver"
+        x-show="uploading || uploadComplete || uploadError"
         x-cloak
-        class="mw-media-upload-zone mw-media-library-dropzone"
-        :class="{
-            'drag-over': dragOver,
-            'is-uploading': uploading,
-            'is-complete': uploadComplete,
-            'is-error': uploadError
-        }"
-        x-on:dragover.prevent="dragOver = true"
-        x-on:dragleave.prevent="dragOver = false"
-        x-on:drop.prevent="
-            dragOver = false;
-            handleFiles($event.dataTransfer.files);
-        "
+        class="mw-media-upload-status-bar"
+        :class="{ 'is-uploading': uploading, 'is-complete': uploadComplete, 'is-error': uploadError }"
     >
-        <div class="mw-media-upload-zone-inner">
-            {{-- Default state --}}
-            <template x-if="!uploading && !uploadComplete && !uploadError">
-                <div class="mw-media-upload-default">
-                    <x-heroicon-o-cloud-arrow-up class="w-10 h-10 text-gray-400" />
-                    <p>Drag files here or click to browse</p>
-                    <label class="mw-media-upload-browse-btn">
-                        Browse files
-                        <input
-                            type="file"
-                            multiple
-                            class="sr-only"
-                            accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
-                            x-on:change="handleFiles($event.target.files)"
-                        />
-                    </label>
+        <template x-if="uploading && !uploadComplete">
+            <div class="mw-media-upload-status-row">
+                <div class="mw-media-upload-spinner"></div>
+                <span class="mw-media-upload-status">Uploading <span x-text="fileCount"></span> file<span x-show="fileCount > 1">s</span>…</span>
+                <div class="mw-media-upload-progress-bar">
+                    <div class="mw-media-upload-progress-fill" :style="'width: ' + progress + '%'"></div>
                 </div>
-            </template>
-
-            {{-- Uploading state --}}
-            <template x-if="uploading && !uploadComplete">
-                <div class="mw-media-upload-progress">
-                    <div class="mw-media-upload-spinner"></div>
-                    <p class="mw-media-upload-status">
-                        Uploading <span x-text="fileCount"></span> file<span x-show="fileCount > 1">s</span>...
-                    </p>
-                    <div class="mw-media-upload-progress-bar">
-                        <div class="mw-media-upload-progress-fill" :style="'width: ' + progress + '%'"></div>
-                    </div>
-                    <span class="mw-media-upload-percent" x-text="Math.round(progress) + '%'"></span>
-                </div>
-            </template>
-
-            {{-- Complete state --}}
-            <template x-if="uploadComplete">
-                <div class="mw-media-upload-complete">
-                    <x-heroicon-o-check-circle class="w-10 h-10" style="color: var(--mw-success, #2fb344);" />
-                    <p>Upload complete</p>
-                </div>
-            </template>
-
-            {{-- Error state --}}
-            <template x-if="uploadError">
-                <div class="mw-media-upload-error">
-                    <x-heroicon-o-exclamation-triangle class="w-10 h-10" style="color: var(--mw-danger, #d63939);" />
-                    <p x-text="errorMessage"></p>
-                    <button
-                        class="mw-media-upload-browse-btn"
-                        @click="uploadError = false; errorMessage = '';"
-                    >Try again</button>
-                </div>
-            </template>
-        </div>
+                <span class="mw-media-upload-percent" x-text="Math.round(progress) + '%'"></span>
+            </div>
+        </template>
+        <template x-if="uploadComplete">
+            <div class="mw-media-upload-status-row is-complete-row">
+                <x-heroicon-m-check-circle class="w-5 h-5" style="color: var(--mw-success, #2fb344);" />
+                <span>Upload complete</span>
+            </div>
+        </template>
+        <template x-if="uploadError">
+            <div class="mw-media-upload-status-row is-error-row">
+                <x-heroicon-m-exclamation-triangle class="w-5 h-5" style="color: var(--mw-danger, #d63939);" />
+                <span x-text="errorMessage"></span>
+                <button class="mw-media-upload-retry" @click="uploadError = false; errorMessage = '';">Dismiss</button>
+            </div>
+        </template>
     </div>
 
     {{-- ================================================================== --}}
     {{-- 3-Panel Layout                                                     --}}
     {{-- ================================================================== --}}
-    <div class="mw-media-panels" x-on:dragover.prevent="dragOver = true">
+    <div class="mw-media-panels">
+
+        {{-- Global drop overlay — the WHOLE library is a dropzone; this covers it
+             only while dragging files over the window. --}}
+        <div x-show="dragOver" x-cloak class="mw-media-drop-overlay">
+            <div class="mw-media-drop-overlay-inner">
+                <x-heroicon-o-cloud-arrow-up class="w-12 h-12" />
+                <p>Drop files to upload</p>
+            </div>
+        </div>
 
         {{-- Left: Folder sidebar --}}
         <aside class="mw-media-sidebar">
+            {{-- Compact upload box — sits above the folders so uploading is always
+                 one click/drop away without a giant always-on dropzone. --}}
+            <label class="mw-media-sidebar-upload">
+                <input
+                    type="file"
+                    multiple
+                    class="sr-only"
+                    accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+                    x-on:change="handleFiles($event.target.files)"
+                />
+                <template x-if="!uploading && !uploadComplete">
+                    <span class="mw-media-sidebar-upload-inner">
+                        <x-heroicon-o-cloud-arrow-up class="w-6 h-6" />
+                        <span class="mw-media-sidebar-upload-text">Drop files or <strong>browse</strong></span>
+                    </span>
+                </template>
+                <template x-if="uploading && !uploadComplete">
+                    <span class="mw-media-sidebar-upload-inner">
+                        <span class="mw-media-upload-spinner"></span>
+                        <span class="mw-media-sidebar-upload-text" x-text="Math.round(progress) + '%'"></span>
+                    </span>
+                </template>
+                <template x-if="uploadComplete">
+                    <span class="mw-media-sidebar-upload-inner is-complete">
+                        <x-heroicon-m-check-circle class="w-6 h-6" style="color: var(--mw-success, #2fb344);" />
+                        <span class="mw-media-sidebar-upload-text">Uploaded</span>
+                    </span>
+                </template>
+            </label>
+
             <div class="mw-media-sidebar-header">
                 <span class="mw-media-sidebar-title">Folders</span>
                 <button @click="showCreateFolder = !showCreateFolder" class="mw-media-sidebar-add" title="New folder">
