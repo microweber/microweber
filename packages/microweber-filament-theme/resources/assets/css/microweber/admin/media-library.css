@@ -248,6 +248,78 @@
   pointer-events: none;
 }
 
+/* View-toggle buttons were clipping their icons (no explicit size/padding, so a
+   non-resolving w-4 SVG overflowed the rounded toggle). Pin the button width and
+   the icon size so the grid/list glyphs sit centred and uncropped. */
+.mw-media-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  padding: 0;
+}
+.mw-media-view-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Date range moved into a compact popover so the whole toolbar stays on ONE row.
+   The trigger is a small "Date" button; From/To live in a dropdown. */
+.mw-media-date-filter { position: relative; flex: 0 0 auto; }
+.mw-media-date-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--mw-border-color);
+  border-radius: var(--mw-radius-sm);
+  background: var(--mw-bg-surface);
+  color: var(--mw-text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mw-media-date-btn:hover { border-color: var(--mw-accent); }
+.mw-media-date-btn.active { border-color: var(--mw-accent); color: var(--mw-accent); }
+.mw-media-date-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mw-primary, #0d6efd);
+}
+.mw-media-date-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  min-width: 210px;
+  background: var(--mw-bg-surface, #fff);
+  border: 1px solid var(--mw-border-color, #d1d5db);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.mw-media-date-popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mw-text-muted);
+}
+.mw-media-date-popover-field input {
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--mw-border-color, #d1d5db);
+  border-radius: 6px;
+  background: var(--mw-bg-surface);
+  color: var(--mw-text-primary);
+}
+
 /* --- Unsplash Panel --- */
 
 .mw-media-unsplash-btn {
@@ -1048,10 +1120,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: var(--mw-space-xs);
-  padding: 14px 10px;
+  margin: var(--mw-space-sm);
+  padding: 26px 14px;
+  min-height: 108px;
   border: 1.5px dashed var(--mw-border, #d1d5db);
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
   text-align: center;
   transition: border-color .15s, background .15s;
@@ -1064,11 +1137,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--mw-text-muted, #6b7280);
 }
+.mw-media-sidebar-upload-inner svg { width: 28px; height: 28px; }
 .mw-media-sidebar-upload-inner.is-complete { color: var(--mw-success, #2fb344); }
-.mw-media-sidebar-upload-text { font-size: 12px; line-height: 1.3; }
+.mw-media-sidebar-upload-text { font-size: 13px; line-height: 1.35; }
 .mw-media-sidebar-upload-text strong { color: var(--mw-primary, #0d6efd); }
 
 /* --- Content area --- */

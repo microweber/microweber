@@ -72,20 +72,31 @@
                 <option value="file">Documents</option>
             </select>
 
-            <input
-                type="date"
-                wire:model.live.debounce.500ms="dateFrom"
-                class="mw-media-filter-date"
-                aria-label="From date"
-                title="From date"
-            />
-            <input
-                type="date"
-                wire:model.live.debounce.500ms="dateTo"
-                class="mw-media-filter-date"
-                aria-label="To date"
-                title="To date"
-            />
+            {{-- Date range in a compact popover so the whole toolbar stays on one row. --}}
+            <div class="mw-media-date-filter" x-data="{ open: false }" @click.outside="open = false">
+                <button
+                    type="button"
+                    @click="open = !open"
+                    class="mw-media-date-btn {{ ($dateFrom || $dateTo) ? 'active' : '' }}"
+                    title="Filter by date"
+                    aria-label="Filter by date"
+                    :aria-expanded="open"
+                >
+                    <x-heroicon-m-calendar class="w-4 h-4" aria-hidden="true" />
+                    <span>Date</span>
+                    @if($dateFrom || $dateTo)<span class="mw-media-date-dot" aria-hidden="true"></span>@endif
+                </button>
+                <div x-show="open" x-cloak x-transition.opacity class="mw-media-date-popover">
+                    <label class="mw-media-date-popover-field">
+                        <span>From</span>
+                        <input type="date" wire:model.live.debounce.500ms="dateFrom" aria-label="From date" />
+                    </label>
+                    <label class="mw-media-date-popover-field">
+                        <span>To</span>
+                        <input type="date" wire:model.live.debounce.500ms="dateTo" aria-label="To date" />
+                    </label>
+                </div>
+            </div>
 
             @if($search || $typeFilter || $dateFrom || $dateTo || $selectedFolderId)
                 <button wire:click="clearFilters" class="mw-media-clear-filters" title="Clear all filters" aria-label="Clear all filters">
