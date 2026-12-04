@@ -28,7 +28,11 @@ class ReplicateAiDriver extends BaseDriver implements AiImageServiceInterface
      *
      * @var string
      */
-    protected string $defaultImageModel = 'google/imagen-3';
+    // google/imagen-3 and imagen-4-fast were DISCONTINUED by their provider on
+    // Replicate (422 "This model has been discontinued"). flux-schnell is a
+    // current, fast, reliably-available model — use it as the fallback so image
+    // generation keeps working when no model is configured.
+    protected string $defaultImageModel = 'black-forest-labs/flux-schnell';
 
     /**
      * Whether to use caching.
@@ -56,7 +60,7 @@ class ReplicateAiDriver extends BaseDriver implements AiImageServiceInterface
         // Keep this a string even when unconfigured — assigning null to the typed
         // property throws a TypeError that would abort the whole agent turn.
         $this->apiToken = (string) ($config['api_key'] ?? env('REPLICATE_API_TOKEN') ?? '');
-        $this->defaultImageModel = $config['model'] ?? 'google/imagen-3';
+        $this->defaultImageModel = $config['model'] ?? 'black-forest-labs/flux-schnell';
         $this->useCache = $config['use_cache'] ?? false;
         $this->cacheDuration = $config['cache_duration'] ?? 600;
 

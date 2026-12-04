@@ -224,20 +224,17 @@ return [
             // REPLICATE_API_TOKEN is Replicate's own standard env name; accept it
             // first, fall back to the legacy REPLICATE_API_KEY.
             'api_key' => env('REPLICATE_API_TOKEN', env('REPLICATE_API_KEY')),
-            'model' => env('REPLICATE_MODEL', 'google/imagen-4-fast'),
+            'model' => env('REPLICATE_MODEL', 'black-forest-labs/flux-schnell'),
             'max_tokens' => env('REPLICATE_MAX_TOKENS', null),
             'temperature' => env('REPLICATE_TEMPERATURE', 0.7),
             'api_endpoint' => env('REPLICATE_API_ENDPOINT', 'https://api.replicate.com'),
             'models' => [
-                'google/imagen-4-fast' => 'Imagen 4 Fast',
-                'google/imagen-3-fast' => 'Imagen 3 Fast',
-                'google/imagen-3' => 'Imagen 3',
-                'minimax/image-01' => 'Minimax Image 0.1',
+                // The google/imagen models above were discontinued by their
+                // provider on Replicate; flux-schnell + sd3.5 are current.
+                'black-forest-labs/flux-schnell' => 'Flux Schnell (fast)',
+                'black-forest-labs/flux-dev' => 'Flux Dev',
                 'stability-ai/stable-diffusion-3.5-medium' => 'Stable Diffusion 3.5 Medium',
-
-                'black-forest-labs/flux-dev-lora' => 'Flux Dev Lora',
-
-
+                'minimax/image-01' => 'Minimax Image 0.1',
             ],
 
             'default_parameters' => [
