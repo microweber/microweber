@@ -684,7 +684,8 @@ if (self === top) {
                     border-radius: 0 0 16px 16px;
                     font-family: Arial, sans-serif;
                     border: none;
-                    box-shadow: 0 8px 24px rgba(41, 128, 185, 0.18);
+                    box-shadow: 0 8px 24px rgba(41, 128, 185, 0.18) !important;
+                    outline: none !important;
                     cursor: pointer;
                     display: flex;
                     align-items: center;
@@ -705,6 +706,16 @@ if (self === top) {
                 #back-to-live-sticky-button:active {
                     text-decoration: none !important;
                     color: inherit;
+                }
+                /* Explicit focus ring — a clean white outline, NOT the browser's
+                   OS-accent :focus-visible glow (which renders as a big purple
+                   halo on some systems) nor a template .btn focus box-shadow.
+                   !important so no page/Bootstrap rule can bleed onto it. */
+                #back-to-live-sticky-button:focus,
+                #back-to-live-sticky-button:focus-visible {
+                    outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+                    outline-offset: 2px !important;
+                    box-shadow: 0 8px 24px rgba(41, 128, 185, 0.28) !important;
                 }
                 @keyframes back-to-live-slide-down {
                     from { top: -60px; }

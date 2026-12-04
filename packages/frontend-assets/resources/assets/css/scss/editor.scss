@@ -14,6 +14,23 @@ $editorSpacing: 5px;
     display: none;
     box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
     z-index: 1101;
+    outline: none !important;
+
+    // Suppress the browser's OS-accent :focus-visible glow on the toolbar and
+    // its buttons (renders as a big purple/lavender halo on some systems) and
+    // keep only the toolbar's own subtle shadow. !important so no page /
+    // Bootstrap focus rule bleeds onto this Live-Edit-injected toolbar.
+    &:focus,
+    &:focus-within {
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
+        outline: none !important;
+    }
+    .mw-editor-controller-component:focus,
+    .mw-editor-controller-component:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.5) !important;
+        outline-offset: 1px !important;
+        box-shadow: none !important;
+    }
     &.pinned{
         position: fixed;
         top: 20px !important;

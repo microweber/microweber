@@ -676,6 +676,17 @@ body.mw--resizing{
         background-color: #016ce6;
     }
 
+    // Explicit focus ring instead of the browser's OS-accent :focus-visible
+    // glow (which renders as a big purple/lavender halo on some systems).
+    // !important so a page/Bootstrap focus rule cannot bleed onto this
+    // Live-Edit-injected button.
+    &:focus,
+    &:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+        outline-offset: 2px !important;
+        box-shadow: #11111a1a 0 4px 16px, #11111a0d 0 8px 32px !important;
+    }
+
     &.mw-le-ghost-layout{
         position: static;
         display: flex;
