@@ -25,11 +25,16 @@ class SetModuleOptionTool extends BaseTool
     {
         parent::__construct(
             'set_module_option',
-            'Set a configuration option on a module you inserted (for example a '
-            . 'contact form\'s recipient email). If you just inserted a module you '
-            . 'can omit module_id and it targets that module. The change is saved '
-            . 'through the module options; the user still saves the page with the '
-            . 'Live-Edit Save button.'
+            'Set a configuration option on a module (e.g. a contact form\'s recipient '
+            . 'email or success message, a map\'s address, a testimonials title). '
+            . 'To change a module ALREADY on the page, you MUST pass its real '
+            . 'module_id — read it from get_dom first, where every module is listed '
+            . 'with its id (e.g. "module-contact-form-90045", "module-testimonials-90045"). '
+            . 'Do NOT insert a new module to change an existing one, and do NOT invent '
+            . 'an id: an option saved under the wrong id is ignored by the page. Only '
+            . 'omit module_id to configure a module you JUST inserted this turn. The '
+            . 'change is saved through the module options; the user still saves the '
+            . 'page with the Live-Edit Save button.'
         );
     }
 
@@ -52,8 +57,18 @@ class SetModuleOptionTool extends BaseTool
             new ToolProperty(
                 name: 'module_id',
                 type: PropertyType::STRING,
-                description: 'The id of the module to configure. Omit to use the most '
-                    . 'recently inserted module.',
+                description: 'The REAL id of the module to configure, copied from '
+                    . 'get_dom (e.g. "module-contact-form-90045"). Required to edit a '
+                    . 'module already on the page. Omit ONLY to target a module you '
+                    . 'just inserted this turn.',
+                required: false,
+            ),
+            new ToolProperty(
+                name: 'module_type',
+                type: PropertyType::STRING,
+                description: 'Optional module type (e.g. "contact_form", "testimonials", '
+                    . '"map") — a safety net: if module_id is not found on the page, the '
+                    . 'option is applied to the on-page module of this type instead.',
                 required: false,
             ),
         ];

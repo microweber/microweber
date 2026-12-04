@@ -1934,11 +1934,30 @@ function MwAi() {
                 const value = (args && typeof args.value !== 'undefined') ? args.value : '';
                 if (!key) { return { ok: false, message: 'no option key' }; }
                 const last = mw.top().app._mwAiLastModule || {};
-                const group = (args && args.module_id) ? String(args.module_id) : (last.id || '');
-                if (!group) { return { ok: false, message: 'no module to configure (insert one first or pass module_id)' }; }
+                let group = (args && args.module_id) ? String(args.module_id) : (last.id || '');
+                let type = (args && args.module_type) ? String(args.module_type) : (last.type || '');
+                // Resolve `group` to a module that ACTUALLY exists on the canvas. A
+                // module reads its options from the option group whose name equals
+                // its own id, so an option saved under an id that is not on the page
+                // (a stale/invented id, or a just-inserted module that was not kept)
+                // is silently ignored — the #1 reason "edit this module" did nothing.
+                // If the given id is not on the canvas, fall back to a module of the
+                // same type so the edit lands on the real module the user sees.
+                try {
+                    const doc = api.canvasDocument();
+                    let el = group ? doc.querySelector('[id="' + group + '"]') : null;
+                    if (!el && type) {
+                        el = doc.querySelector('.module[data-type="' + type + '"], .module[type="' + type + '"]');
+                    }
+                    if (el && el.id) {
+                        group = el.id;
+                        if (!type) { type = el.getAttribute('data-type') || el.getAttribute('type') || ''; }
+                    }
+                } catch (e) {}
+                if (!group) { return { ok: false, message: 'no module to configure — read the module id from get_dom and pass it as module_id' }; }
                 try {
                     const opt = { group: group, key: key, value: value };
-                    if (last.type) { opt.module = last.type; }
+                    if (type) { opt.module = type; }
                     mw.top().options.saveOption(opt);
                     // Reload the module on the canvas so the new setting shows.
                     setTimeout(function () { try { api.reloadCanvasModule(group); } catch (e) {} }, 250);
