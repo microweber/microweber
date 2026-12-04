@@ -31,10 +31,12 @@
 
         <ul class="d-flex align-items-center flex-wrap gap-2 mb-0">
             <li class="nav-item dropdown btn-phone ps-md-3 my-xl-0 my-1">
-                <a href="tel:0888%20888%20888" class="nav-link text-decoration-none ps-0 pe-2" style="font-size: 16px;">
-                    <span class="mdi mdi-phone"></span>
-                    0888 888 888
-                </a>
+                <div class="edit" field="header-skin-1-phone" rel="global" id="header-skin-1-phone">
+                    <a href="tel:0888 888 888" class="nav-link text-decoration-none ps-0 pe-2" style="font-size: 16px;">
+                        <span class="mdi mdi-phone"></span>
+                        0888 888 888
+                    </a>
+                </div>
             </li>
 
             <a class="nav-item dropdown btn-contacts ps-md-3 my-xl-0 my-1">
