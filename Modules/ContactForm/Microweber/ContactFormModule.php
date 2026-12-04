@@ -40,6 +40,11 @@ class ContactFormModule extends BaseModule
         $viewData['form_id'] = 'contact_form_id' . $findForm->id;
         $viewData['default_fields'] = implode(',', $default_fields);
         $viewData['button_text'] = $viewData['options']['button_text'] ?? 'Send Message';
+        // The form heading ("Leave a Message") was a hardcoded @lang in the
+        // template, so it could not be changed from the settings panel or by the
+        // AI. Drive it from a `title` option (editable via set_module_option and
+        // the module settings), defaulting to the translated string.
+        $viewData['title'] = get_option('title', $this->params['id']) ?: __('Leave a Message');
 
         // task-2026-05-22-759a88 / AI-921 — wire newsletter_subscription toggle.
         // ContactFormModuleSettings defines options.newsletter_subscription but

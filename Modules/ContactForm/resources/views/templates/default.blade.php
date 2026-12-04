@@ -16,8 +16,8 @@
 
 >
     <div class="contact-form">
-        <div class="edit" field="contact_form_title" rel="contact_form_module" data-id="{{ $params['id'] }}">
-            <h3 class="element contact-form-title">@lang('Leave a Message')</h3>
+        <div class="edit" field="contact_form_title" rel="module-{{ $params['id'] }}">
+            <h3 class="element contact-form-title">{{ $title }}</h3>
         </div>
         <form data-form-id="{{ $form_id }}" name="{{ $form_id }}" method="post"
               x-on:submit="submitForm">

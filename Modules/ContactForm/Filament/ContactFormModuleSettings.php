@@ -31,6 +31,16 @@ class ContactFormModuleSettings extends LiveEditModuleSettings
                         Tabs\Tab::make('Content')
                             ->schema([
 
+                                \Filament\Schemas\Components\Section::make('Heading')
+                                    ->icon('heroicon-o-pencil-square')
+                                    ->schema([
+                                        TextInput::make('options.title')
+                                            ->label('Form heading')
+                                            ->placeholder(__('Leave a Message'))
+                                            ->helperText('Shown above the form. Leave empty for the default.')
+                                            ->columnSpanFull(),
+                                    ]),
+
                                 \Filament\Schemas\Components\Section::make('Form Fields')
                                     ->icon('heroicon-o-rectangle-stack')
                                     ->collapsible()
