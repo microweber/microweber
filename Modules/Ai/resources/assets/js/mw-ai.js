@@ -212,7 +212,23 @@ function MwAi() {
                 } else if (target && target.nodeType) {
                     els = [target];
                 }
-                els.forEach(function (el) { try { reload.call(win.mw, el); } catch (e) {} });
+                const doReload = function () {
+                    els.forEach(function (el) { try { reload.call(win.mw, el); } catch (e) {} });
+                };
+                // reload_module re-fetches and REPLACES the module's DOM, which
+                // DISCARDS any unsaved edit-field text inside it (an `.edit.changed`
+                // region that has not round-tripped to the server yet). So if there
+                // are unsaved edit fields on the page, persist them FIRST, then
+                // reload — otherwise a module-settings change (set_module_option,
+                // add_list_item, add_form_field, set_custom_field) silently wipes
+                // in-progress text the user or AI just typed.
+                let hasUnsaved = false;
+                try { hasUnsaved = !!doc.querySelector('.edit.changed'); } catch (e) {}
+                if (hasUnsaved && typeof this.saveCanvasAsync === 'function') {
+                    this.saveCanvasAsync().then(doReload).catch(doReload);
+                } else {
+                    doReload();
+                }
                 return els.length > 0;
             } catch (e) {
                 return false;
