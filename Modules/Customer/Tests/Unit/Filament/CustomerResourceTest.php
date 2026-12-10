@@ -140,6 +140,10 @@ class CustomerResourceTest extends TestCase
         $currency = Currency::factory()->create();
         $customer = Customer::factory()->create([
             'name' => 'Original Name',
+            // Deterministic, valid phone: the form's phone field is ->tel(), and
+            // EditCustomer pre-fills from the record, so a Faker phone with an
+            // extension/letters would fail "phone format is invalid" on save.
+            'phone' => '1234567890',
             'user_id' => $user->id,
             'currency_id' => $currency->id,
         ]);
@@ -147,6 +151,7 @@ class CustomerResourceTest extends TestCase
         Livewire::test(EditCustomer::class, ['record' => $customer->getRouteKey()])
             ->fillForm([
                 'name' => 'Updated Name',
+                'phone' => '1234567890',
                 'user_id' => $user->id,
                 'currency_id' => $currency->id,
             ])
