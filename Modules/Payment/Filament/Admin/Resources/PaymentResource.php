@@ -75,6 +75,7 @@ class PaymentResource extends Resource
                     ->schema([
                         TextInput::make('rel_id')
                             ->label('Related ID')
+                            ->numeric()
                             ->required(),
                         TextInput::make('rel_type')
                             ->label('Related Type')

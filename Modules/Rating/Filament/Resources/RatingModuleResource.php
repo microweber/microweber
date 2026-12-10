@@ -65,6 +65,7 @@ class RatingModuleResource extends Resource
                     ->required()
                     ->maxLength(255),
                 TextInput::make('rel_id')
+                    ->numeric()
                     ->required()
                     ->maxLength(255),
                 TextInput::make('rating')

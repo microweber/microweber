@@ -5,7 +5,9 @@ namespace Modules\Customer\Tests\Unit\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Customer\Filament\CustomerResource;
-use Modules\Customer\Filament\CustomerResource\Pages\ManageCustomers;
+use Modules\Customer\Filament\CustomerResource\Pages\ListCustomers;
+use Modules\Customer\Filament\CustomerResource\Pages\CreateCustomer;
+use Modules\Customer\Filament\CustomerResource\Pages\EditCustomer;
 use Modules\Customer\Models\Customer;
 use Modules\Company\Models\Company;
 use MicroweberPackages\User\Models\User;
@@ -35,7 +37,7 @@ class CustomerResourceTest extends TestCase
     #[Test]
     public function it_index_page_loads_without_errors(): void
     {
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->assertSuccessful();
     }
 
@@ -44,7 +46,7 @@ class CustomerResourceTest extends TestCase
     {
         $customers = Customer::factory()->count(3)->create();
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->loadTable()
             ->assertCanSeeTableRecords($customers);
     }
@@ -54,7 +56,7 @@ class CustomerResourceTest extends TestCase
     {
         Customer::factory()->count(15)->create();
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->assertSuccessful();
     }
 
@@ -66,7 +68,7 @@ class CustomerResourceTest extends TestCase
             'email' => 'search@test.com',
         ]);
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->searchTable('Test Search')
             ->assertCanSeeTableRecords([$customer]);
     }
@@ -74,7 +76,7 @@ class CustomerResourceTest extends TestCase
     #[Test]
     public function it_create_page_renders_form(): void
     {
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->assertSuccessful()
             ->assertActionExists('create');
     }
@@ -82,13 +84,13 @@ class CustomerResourceTest extends TestCase
     #[Test]
     public function it_create_page_validates_required_fields(): void
     {
-        Livewire::test(ManageCustomers::class)
-            ->callAction('create', data: [
+        Livewire::test(CreateCustomer::class)
+            ->fillForm([
                 'name' => '',
                 'user_id' => '',
-                'currency_id' => '',
             ])
-            ->assertHasActionErrors(['name']);
+            ->call('create')
+            ->assertHasFormErrors(['name']);
     }
 
     #[Test]
@@ -97,8 +99,8 @@ class CustomerResourceTest extends TestCase
         $user = User::factory()->create();
         $currency = Currency::factory()->create();
 
-        Livewire::test(ManageCustomers::class)
-            ->callAction('create', data: [
+        Livewire::test(CreateCustomer::class)
+            ->fillForm([
                 'name' => 'Test Customer',
                 'first_name' => 'John',
                 'last_name' => 'Doe',
@@ -108,7 +110,8 @@ class CustomerResourceTest extends TestCase
                 'user_id' => $user->id,
                 'currency_id' => $currency->id,
             ])
-            ->assertHasNoActionErrors();
+            ->call('create')
+            ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('customers', [
             'name' => 'Test Customer',
@@ -125,7 +128,7 @@ class CustomerResourceTest extends TestCase
             'email' => 'edit@test.com',
         ]);
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->assertSuccessful()
             ->assertCanSeeTableRecords([$customer]);
     }
@@ -141,14 +144,14 @@ class CustomerResourceTest extends TestCase
             'currency_id' => $currency->id,
         ]);
 
-        Livewire::test(ManageCustomers::class)
-            ->loadTable()
-            ->callTableAction('edit', $customer, data: [
+        Livewire::test(EditCustomer::class, ['record' => $customer->getRouteKey()])
+            ->fillForm([
                 'name' => 'Updated Name',
                 'user_id' => $user->id,
                 'currency_id' => $currency->id,
             ])
-            ->assertHasNoTableActionErrors();
+            ->call('save')
+            ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('customers', [
             'id' => $customer->id,
@@ -161,7 +164,7 @@ class CustomerResourceTest extends TestCase
     {
         $customer = Customer::factory()->create();
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->loadTable()
             ->callTableAction('delete', $customer);
 
@@ -176,7 +179,7 @@ class CustomerResourceTest extends TestCase
         $activeCustomer = Customer::factory()->create(['active' => true]);
         $inactiveCustomer = Customer::factory()->create(['active' => false]);
 
-        Livewire::test(ManageCustomers::class)
+        Livewire::test(ListCustomers::class)
             ->loadTable()
             ->filterTable('active')
             ->assertCanSeeTableRecords([$activeCustomer])
