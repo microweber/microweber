@@ -53,7 +53,10 @@ class TemplateFontsSettings extends Page
             'use_google_fonts_proxy' => $useProxy,
             'download_google_fonts_locally' => (bool) ($config['download_google_fonts_locally'] ?? true),
             'google_fonts_domain' => is_string($domain) ? $domain : 'fonts.googleapis.com',
-            'enabled_count' => $this->countEnabled(),
+            // Cast to string: this is a disabled, display-only field, and Filament
+            // applies a default `string` rule to the TextInput — an int count
+            // (countEnabled()) would otherwise fail "must be a string" on save.
+            'enabled_count' => (string) $this->countEnabled(),
         ]);
     }
 
