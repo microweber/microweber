@@ -100,18 +100,32 @@ class ImagePickerAiTabCspContractTest extends TestCase
     {
         $aiTab = $this->aiTabSource();
 
-        // Positive: the option emits both the class (CSS hook) and
-        // the data-attribute (JS / future-CSS hook).
-        $this->assertMatchesRegularExpression(
-            '/<option value="\\$\\{o\\.value\\}" data-aspect-ratio="\\$\\{o\\.value\\}">/',
+        // task-2026-12-04 — the AI tab was redesigned (no-scroll, intuitive):
+        // the aspect-ratio <select> is now a visual chip radiogroup (a hidden
+        // <select name="aspect_ratio"> still carries the value for the picker).
+        // AI-83's CSP/a11y intent is unchanged: the shape swatch still uses a
+        // per-ratio CLASS (not an inline `style="aspect-ratio:"`), and each chip
+        // exposes the raw value via a data-attribute hook — now `data-ratio` on
+        // the chip button rather than `data-aspect-ratio` on an <option>.
+        // The chip's class is a template literal with embedded quotes
+        // (`mw-aigen-ratio${i === 0 ? " is-active" : ""}`), so pin the
+        // data-attribute hook and the chip class with two plain substring
+        // checks rather than one brittle regex spanning the quotes.
+        $this->assertStringContainsString(
+            'data-ratio="${o.value}"',
             $aiTab,
-            'AI tab: aspect-ratio <option> must carry both `value` and `data-aspect-ratio` attrs'
+            'AI tab: each aspect-ratio chip must carry a `data-ratio="${o.value}"` hook exposing the raw ratio value'
+        );
+        $this->assertStringContainsString(
+            'class="mw-aigen-ratio',
+            $aiTab,
+            'AI tab: the aspect-ratio chips must be `.mw-aigen-ratio` radio buttons'
         );
 
         $this->assertMatchesRegularExpression(
-            '/class="mw-filepicker-aspect-ratio-icon mw-aspect-ratio-\\$\\{o\\.slug\\}"/',
+            '/class="mw-aigen-ratio-box mw-aspect-ratio-\\$\\{o\\.slug\\}"/',
             $aiTab,
-            'AI tab: aspect-ratio swatch must use `mw-aspect-ratio-${o.slug}` class lookup'
+            'AI tab: the shape swatch must use the per-ratio `mw-aspect-ratio-${o.slug}` class (CSP: no inline aspect-ratio style)'
         );
 
         // Each aspectRatio entry must define a `slug` field.

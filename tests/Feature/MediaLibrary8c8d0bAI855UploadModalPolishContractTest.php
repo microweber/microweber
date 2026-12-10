@@ -54,17 +54,26 @@ class MediaLibrary8c8d0bAI855UploadModalPolishContractTest extends TestCase
     // Group A — Defect 1: persistent dropzone affordance
     // ─────────────────────────────────────────────────────────────────────
 
+    // task-2026-12-04 — Media Library redesign: the single always-on dropzone
+    // box was replaced by a STRONGER affordance — a GLOBAL drop target (drop
+    // files anywhere over the library, surfaced by .mw-media-drop-overlay while
+    // dragging) PLUS an always-visible sidebar upload box
+    // (.mw-media-sidebar-upload). Defect 1's intent (a persistent, visible drag
+    // target, no extra clicks) is preserved and improved; these three tests now
+    // pin the new contract rather than the retired box.
+
     #[Test]
     public function show_upload_zone_defaults_true(): void
     {
         $source = $this->read(self::BLADE);
 
-        // The root x-data block declares showUploadZone: true (was false
-        // pre-fix). Whitespace-tolerant regex.
-        $this->assertMatchesRegularExpression(
-            '/x-data\s*=\s*"\s*\{\s*showUploadZone\s*:\s*true\s*,/s',
+        // The persistent affordance is now the sidebar upload box, which is
+        // always rendered (no x-show gate) — strictly more visible than the
+        // old box that defaulted hidden until an Upload click.
+        $this->assertStringContainsString(
+            'class="mw-media-sidebar-upload"',
             $source,
-            'AI-855 Defect 1: root x-data MUST declare showUploadZone: true so the dropzone is visible by default. Pre-fix default was false; users saw no drag-target without first clicking Upload.'
+            'AI-855 Defect 1 (2026-12 redesign): an always-visible sidebar upload box (.mw-media-sidebar-upload) MUST be present so users have a persistent drag/click target without first clicking Upload.'
         );
     }
 
@@ -73,10 +82,17 @@ class MediaLibrary8c8d0bAI855UploadModalPolishContractTest extends TestCase
     {
         $source = $this->read(self::BLADE);
 
-        $this->assertMatchesRegularExpression(
-            '/class\s*=\s*"mw-media-upload-zone\s+mw-media-library-dropzone"/',
+        // The global drag overlay surfaces the drop target while dragging; the
+        // sidebar box is the resting-state affordance. Both must be present.
+        $this->assertStringContainsString(
+            'class="mw-media-drop-overlay"',
             $source,
-            'AI-855 Defect 1: the upload zone MUST carry both .mw-media-upload-zone (legacy + CSS) and .mw-media-library-dropzone (per designer contract-test selector).'
+            'AI-855 Defect 1 (2026-12 redesign): the global drag overlay (.mw-media-drop-overlay) MUST be present — it surfaces a full-panel drop target while files are dragged over the library.'
+        );
+        $this->assertStringContainsString(
+            'class="mw-media-sidebar-upload"',
+            $source,
+            'AI-855 Defect 1 (2026-12 redesign): the resting-state upload box (.mw-media-sidebar-upload) MUST be present.'
         );
     }
 
@@ -85,22 +101,29 @@ class MediaLibrary8c8d0bAI855UploadModalPolishContractTest extends TestCase
     {
         $source = $this->read(self::BLADE);
 
-        // Native HTML5 drag handlers (dragover + dragleave + drop) on
-        // the dropzone wrapper. Pre-fix shape preserved.
+        // Native HTML5 drag handlers now live on the library ROOT so the whole
+        // surface is a drop target (dragenter/dragover/dragleave/drop), with a
+        // dragDepth counter so nested dragleave events don't flicker the
+        // overlay. The drop handler feeds files into handleFiles().
         $this->assertStringContainsString(
             'x-on:dragover.prevent="dragOver = true"',
             $source,
-            'AI-855 Defect 1: dropzone MUST keep its dragover handler.'
+            'AI-855 Defect 1: library root MUST keep its dragover handler.'
         );
         $this->assertStringContainsString(
-            'x-on:dragleave.prevent="dragOver = false"',
+            'x-on:dragenter.prevent="dragDepth++; dragOver = true"',
             $source,
-            'AI-855 Defect 1: dropzone MUST keep its dragleave handler.'
+            'AI-855 Defect 1 (2026-12 redesign): library root MUST carry a dragenter handler that opens the overlay and tracks depth.'
         );
         $this->assertStringContainsString(
-            'x-on:drop.prevent="',
+            'x-on:dragleave.prevent="dragDepth--;',
             $source,
-            'AI-855 Defect 1: dropzone MUST keep its drop handler.'
+            'AI-855 Defect 1 (2026-12 redesign): library root MUST carry a depth-tracking dragleave handler (closes the overlay only when the pointer truly leaves).'
+        );
+        $this->assertStringContainsString(
+            'x-on:drop.prevent="dragOver = false; dragDepth = 0; handleFiles($event.dataTransfer.files)"',
+            $source,
+            'AI-855 Defect 1 (2026-12 redesign): library root MUST keep a drop handler that feeds the dropped files into handleFiles().'
         );
     }
 

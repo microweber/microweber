@@ -76,10 +76,14 @@ class SwarmModePhase2ContractTest extends TestCase
     public function plan_endpoint_caches_the_full_plan_server_side(): void
     {
         $src = $this->read('Modules/Ai/Http/Controllers/SwarmController.php');
-        // Full plan (with worker prompts) is stored server-side under a plan id…
-        $this->assertStringContainsString("Cache::put('swarm:plan:'", $src);
+        // task-2026-11-29 — the full plan moved from the Laravel Cache to the
+        // DATABASE (SwarmPlan model): cache eviction mid-run was failing late
+        // lanes with "plan expired or not found". The server-side-only intent is
+        // unchanged — the full plan (with worker prompts) is stored under a plan
+        // id and never shipped to the client.
+        $this->assertStringContainsString("SwarmPlan::store(", $src);
         // …and the lane stream looks it up by that id (prompts never ship to the client).
-        $this->assertStringContainsString("Cache::get('swarm:plan:'", $src);
+        $this->assertStringContainsString("SwarmPlan::fetch(", $src);
         // The JSON response hands the client only public lane meta + coordinator frames.
         $this->assertStringContainsString("'plan_id'", $src);
         $this->assertStringContainsString("'coordinator'", $src);

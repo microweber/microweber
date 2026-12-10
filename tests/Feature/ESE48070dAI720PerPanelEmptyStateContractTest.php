@@ -223,11 +223,23 @@ class ESE48070dAI720PerPanelEmptyStateContractTest extends TestCase
     #[Test]
     public function aichat_text_tags_list_includes_headings_and_paragraphs(): void
     {
-        // The computed must include H1-H6 and P as text-supporting tags.
-        $this->assertStringContainsString("'H1'", $this->aiChat,
-            'elementSupportsAiStyles must include H1 in text-tags list');
-        $this->assertStringContainsString("'P'", $this->aiChat,
-            'elementSupportsAiStyles must include P in text-tags list');
+        // task-2026-11-29 — elementSupportsAiStyles was inverted from an
+        // allow-list of text tags to an EXCLUDE-list: the AI Style Editor edits
+        // box styles (background/border/radius/shadow/padding), not just text, so
+        // it now applies to sections, divs and buttons too — not only text tags.
+        // Headings and paragraphs stay supported because they are NOT excluded.
+        // The gate is allow-by-default (exclude.indexOf(tag) === -1)...
+        $this->assertStringContainsString('exclude.indexOf(', $this->aiChat,
+            'elementSupportsAiStyles must be allow-by-default (exclude.indexOf(tag) === -1)');
+        // ...excluding media / form-control / void elements the CSS-value editor
+        // can do nothing with...
+        $this->assertStringContainsString("'IMG'", $this->aiChat,
+            'elementSupportsAiStyles exclude-list must cover media elements (IMG)');
+        $this->assertStringContainsString("'INPUT'", $this->aiChat,
+            'elementSupportsAiStyles exclude-list must cover form-control elements (INPUT)');
+        // ...and NOT excluding headings or paragraphs, so they remain supported.
+        $this->assertStringNotContainsString("'H1'", $this->aiChat,
+            'headings must NOT be in the exclude-list (they remain AI-stylable)');
     }
 
     // ─── CSS: empty-state styles ──────────────────────────────────────────────

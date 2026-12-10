@@ -94,10 +94,14 @@ class Customer28d21dAI850CustomerSurfaceContractTest extends TestCase
     public function fallback_renders_ai795_chrome_view_for_non_admin_urls(): void
     {
         $source = $this->read(self::FRONTEND_ROUTES);
-        // The fallback must reference the AI-795 view path so excluded-
-        // prefix URLs land on a chrome-wrapped 404 instead of text/plain.
+        // task-2026-11-29 — the front-end fallback now RENDERS the AI-795 view to
+        // a string and runs the module parser over it (its master layout emits
+        // <module> header/footer tags that would otherwise leak as literal markup),
+        // then returns response($html, 404). So the call is the `view(...)` helper
+        // rather than `response()->view(...)`. The AI-795 chrome-404 view
+        // (`frontend.errors.404`) is still what non-admin URLs land on.
         $this->assertMatchesRegularExpression(
-            "/->view\(\s*'frontend\.errors\.404'/",
+            "/view\(\s*'frontend\.errors\.404'/",
             $source,
             'AI-850: Route::fallback() must render the AI-795 chrome-404 view (`frontend.errors.404`) for non-admin URLs.'
         );

@@ -134,22 +134,27 @@ class AdminF9ebf9AI1037to1040BatchContractTest extends TestCase
     }
 
     // ── Group C: AI-1039 — date filter labels ────────────────────────────────
+    // task-2026-12-04 — the From/To date inputs moved into a compact popover
+    // (.mw-media-date-popover, opened by a "Date" button) so the toolbar stays
+    // on one row. AI-1039's intent — each date input carries a VISIBLE label,
+    // not just an aria-label — is preserved: the labels are now the
+    // <span>From</span> / <span>To</span> inside each .mw-media-date-popover-field.
 
     public function test_date_filter_from_has_visible_label(): void
     {
         $this->assertMatchesRegularExpression(
-            '~mw-media-filter-date-wrap[\s\S]{0,300}From~',
+            '~mw-media-date-popover-field[\s\S]{0,300}From~',
             $this->mediaLibraryExec,
-            '"From" label must appear inside a .mw-media-filter-date-wrap label element'
+            '"From" label must appear inside a .mw-media-date-popover-field label element'
         );
     }
 
     public function test_date_filter_to_has_visible_label(): void
     {
         $this->assertMatchesRegularExpression(
-            '~mw-media-filter-date-wrap[\s\S]{0,300}To~',
+            '~mw-media-date-popover-field[\s\S]{0,300}To~',
             $this->mediaLibraryExec,
-            '"To" label must appear inside a .mw-media-filter-date-wrap label element'
+            '"To" label must appear inside a .mw-media-date-popover-field label element'
         );
     }
 

@@ -46,15 +46,17 @@ class ModulePickerLazyIframeContractTest extends TestCase
     #[Test]
     public function iframes_are_gated_by_in_view_flag(): void
     {
-        // Both the masonry and list templates must wrap each <iframe>
-        // in a v-if that reads the per-card reactive flag — without
-        // this, the iframe DOM node exists for every card and the
-        // browser starts the network request even with loading=lazy
-        // when the card is in flow + above the fold.
+        // task-2026-11-29 — the lazy gate was strengthened to a SEQUENTIAL
+        // loader: each <iframe> now mounts via v-if="iframeCanLoad(...)", which
+        // only returns true once the card has scrolled into view (the
+        // IntersectionObserver enqueues it) AND the one-at-a-time pump has
+        // granted it a load slot. In-view is still a precondition — it is now
+        // routed through the queue — so the "don't mount 17 iframes at once"
+        // guarantee is preserved and tightened (concurrency cap of 1).
         $this->assertMatchesRegularExpression(
-            '/<iframe[^>]*\\bv-if="iframeIsInView\\(/s',
+            '/<iframe[^>]*\\bv-if="iframeCanLoad\\(/s',
             $this->vueSrc,
-            'ListLayouts.vue: every <iframe> must be gated by v-if="iframeIsInView(...)"'
+            'ListLayouts.vue: every <iframe> must be gated by v-if="iframeCanLoad(...)" (in-view + a sequential load slot)'
         );
 
         // Pin both card layouts (masonry + list) carry the gate. The
@@ -62,7 +64,7 @@ class ModulePickerLazyIframeContractTest extends TestCase
         // for both so a single regex-count check is sufficient.
         $matches = [];
         preg_match_all(
-            '/<iframe[^>]*v-if="iframeIsInView/s',
+            '/<iframe[^>]*v-if="iframeCanLoad/s',
             $this->vueSrc,
             $matches
         );

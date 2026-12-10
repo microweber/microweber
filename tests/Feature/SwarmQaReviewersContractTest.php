@@ -60,13 +60,16 @@ class SwarmQaReviewersContractTest extends TestCase
     public function both_reviewers_are_defined_with_their_agent_ids(): void
     {
         $src = $this->read('Modules/Ai/Http/Controllers/SwarmController.php');
-        // The two reviewer identities the board shows as their own agents.
+        // The reviewer identities the board shows as their own agents.
+        // task-2026-11-29 — a third reviewer, Layout QA (qa-layout), was added.
         $this->assertStringContainsString("'qa-contrast'", $src);
         $this->assertStringContainsString("'qa-spacing'", $src);
+        $this->assertStringContainsString("'qa-layout'", $src);
         $this->assertStringContainsString('Contrast QA', $src);
         $this->assertStringContainsString('Spacing QA', $src);
-        // Focus is constrained to the two reviewers (no arbitrary worker spawn).
-        $this->assertStringContainsString("'focus' => 'required|string|in:contrast,spacing'", $src);
+        $this->assertStringContainsString('Layout QA', $src);
+        // Focus is constrained to the defined reviewers (no arbitrary worker spawn).
+        $this->assertStringContainsString("'focus' => 'required|string|in:contrast,spacing,layout'", $src);
     }
 
     #[Test]
@@ -97,8 +100,10 @@ class SwarmQaReviewersContractTest extends TestCase
     public function contrast_and_spacing_prompts_stay_in_their_own_lane(): void
     {
         $src = $this->read('Modules/Ai/Http/Controllers/SwarmController.php');
-        // The contrast reviewer changes ONLY colour.
-        $this->assertStringContainsString('Change ONLY colour — never spacing, layout or copy.', $src);
+        // The contrast reviewer changes ONLY colour. task-2026-11-29 — the prompt
+        // was refined to allow a button's own border/fill where that is what makes
+        // the label read, while still forbidding spacing/layout/copy changes.
+        $this->assertStringContainsString('Change ONLY colour (and a button\'s own border/fill where needed to make the label read) — never spacing, layout or copy.', $src);
         // The spacing reviewer changes ONLY spacing/alignment.
         $this->assertStringContainsString('Change ONLY spacing, alignment and internal padding — never colour, never copy, never delete.', $src);
         // Both read the real page before fixing, and never delete.
