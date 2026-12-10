@@ -8,7 +8,11 @@ concurrency:
 
 jobs:
   dusk_apache:
-    runs-on: ubuntu-latest
+    # Pinned to 24.04: `ubuntu-latest` moved to the ubuntu-26.04 image, for which
+    # the ppa:ondrej/php PPA (used below for Apache mod_php) has no release yet, so
+    # `apt install libapache2-mod-php8.4` fails before any test runs. 24.04 (noble)
+    # is the newest image ondrej/php publishes for. Revisit once the PPA supports 26.04.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: true
       max-parallel: 1
