@@ -48,8 +48,10 @@ class VideoModuleSettingsFilamentTest extends TestCase
         // Test form submission
         $testData = [
             'options.embed_url' => 'https://www.youtube.com/embed/test123',
-            'options.width' => 800,
-            'options.height' => 450,
+            // width/height accept CSS dimension strings ("100%", "500px", "auto"),
+            // so they are string-typed fields — submit strings, not ints.
+            'options.width' => '800',
+            'options.height' => '450',
             'options.autoplay' => true,
             'options.loop' => false,
             'options.muted' => true,

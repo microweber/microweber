@@ -227,9 +227,11 @@ class TranslationResource extends Resource
                         ->color('success')
                         ->modal()
                         ->modalHeading('Add Translation')
-                        ->form(function (TranslationKey $record) {
+                        ->form(function (?TranslationKey $record) {
                             $supportedLanguages = get_supported_languages(true);
-                            $existingLocales = $record->texts->pluck('translation_locale')->toArray();
+                            // Filament probes action closures without a record (e.g. during
+                            // table/action resolution); guard so a null $record can't fatal.
+                            $existingLocales = $record ? $record->texts->pluck('translation_locale')->toArray() : [];
                             $availableLanguages = [];
 
                             foreach ($supportedLanguages as $lang) {
@@ -249,7 +251,7 @@ class TranslationResource extends Resource
                                     ->label('Translation')
                                     ->required()
                                     ->rows(4)
-                                    ->default($record->translation_value_default ?? $record->translation_key),
+                                    ->default($record?->translation_value_default ?? $record?->translation_key),
                             ];
                         })
                         ->action(function (TranslationKey $record, array $data): void {
@@ -264,7 +266,10 @@ class TranslationResource extends Resource
                                 ->success()
                                 ->send();
                         })
-                        ->visible(function (TranslationKey $record) {
+                        ->visible(function (?TranslationKey $record) {
+                            if (!$record) {
+                                return false;
+                            }
                             $supportedLanguages = get_supported_languages(true);
                             $existingLocales = $record->texts->pluck('translation_locale')->toArray();
                             return count($supportedLanguages) > count($existingLocales);
