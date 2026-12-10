@@ -129,26 +129,25 @@ jobs:
             --default-content=default \
             --template=bootstrap \
             --no-interaction
-      # Phase-9 discrete-check: run the palette group first so a color
-      # regression shows up as a separate red step (not buried inside the
-      # 250+ test Browser suite). `--group=color-palettes` targets every
-      # LiveEditColorPalette*Test tagged with `#[Group('color-palettes')]`
-      # and nothing else.
+      # Run the full configured Dusk browser suite (phpunit.dusk.xml),
+      # palette tests included.
       #
-      # A failure here is captured by the `if: failure()` upload steps
-      # below — no palette-specific upload needed. Those uploads are
-      # load-bearing for blank-swatch-style regressions (the Dusk
-      # screenshot is the only signal that distinguishes "pack didn't
-      # apply" from "pack applied with the wrong colors"), so do NOT
-      # remove or narrow them when editing this workflow.
-      - name: Run Dusk Tests (Color palettes)
-        run: |
-          chmod -R 0755 vendor/laravel/dusk/bin/
-          php artisan dusk --group=color-palettes
+      # This was previously split into a `--group=color-palettes` step and an
+      # `--exclude-group=color-palettes` step (Phase-9: surface palette
+      # regressions as a discrete red step). But `php artisan dusk` in this
+      # Laravel 13 / Symfony 7 setup rejects `--group`/`--exclude-group` with
+      # "The --group option does not exist." — laravel/dusk's
+      # ignoreValidationErrors() is not honored for unknown options here, so the
+      # step failed before running a single test and SKIPPED the whole browser
+      # suite. (The `--` separator mis-parses the option into a test path, and
+      # PHPUnit's CLI takes only one positional path so a globbed file list won't
+      # substitute.) Run the suite as one step so the browser tests actually run;
+      # palette regressions still surface here and the `if: failure()` screenshot
+      # uploads below (load-bearing for blank-swatch regressions) still fire.
       - name: Run Dusk Tests
         run: |
           chmod -R 0755 vendor/laravel/dusk/bin/
-          php artisan dusk --exclude-group=color-palettes
+          php artisan dusk
       # Artifact names include the PHP version + workflow run-attempt
       # so re-runs don't collide with earlier uploads (v4 errors on
       # duplicate names). Screenshots are the primary signal for
