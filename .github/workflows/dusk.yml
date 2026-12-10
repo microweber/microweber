@@ -87,11 +87,6 @@ jobs:
         run: |
           sed -i 's/APP_ENV=local/APP_ENV=testing/g' .env
           sed -i 's/APP_ENV=production/APP_ENV=testing/g' .env
-      - name: Run Laravel Server
-        #run: php artisan serve-test --env=testing > /dev/null 2>&1 &
-        #run: APP_ENV=testing && php -d variables_order=EGPCS -S 127.0.0.1:8000 > /dev/null 2>&1 &
-       # run: APP_ENV=testing && php -d variables_order=EGPCS -S 127.0.0.1:8000 > /home/runner/work/microweber/microweber/storage/logs/serve.log 2>&1 &
-        run: APP_ENV=testing && php artisan serve-test-code-coverage --ansi --env=testing --no-interaction --quiet &
       # The vendor cache hit on previous runs leaves
       # vendor/laravel/dusk/bin empty (the Chromedriver binaries are
       # downloaded by composer post-install scripts but the cache only
@@ -129,6 +124,36 @@ jobs:
             --default-content=default \
             --template=bootstrap \
             --no-interaction
+      # Start the test server AFTER the sqlite DB + .env.dusk are in place (step
+      # above). It previously started much earlier — before the DB existed and
+      # before `cp .env.dusk .env` — so it served the wrong env with no database
+      # (or crashed on boot), and EVERY browser test failed with
+      # net::ERR_CONNECTION_REFUSED on http://127.0.0.1:8000. Redirect its output
+      # to a log so a boot crash is diagnosable (the storage-logs upload below
+      # captures storage/logs) instead of surfacing only as a refused connection.
+      - name: Run Laravel Server
+        run: |
+          mkdir -p storage/logs
+          php artisan serve-test-code-coverage --ansi --env=testing --no-interaction --quiet \
+            > storage/logs/dusk-serve.log 2>&1 &
+      # Gate the browser tests on the server actually accepting connections. A
+      # plain curl (no -f) returns 0 for ANY HTTP response, so this distinguishes
+      # "server up" (even a 500 page) from ERR_CONNECTION_REFUSED (connection
+      # refused → curl non-zero). If it never comes up, print the server log and
+      # fail here with a clear message instead of 250 opaque browser failures.
+      - name: Wait for the test server
+        run: |
+          for i in $(seq 1 45); do
+            if curl -s -o /dev/null http://127.0.0.1:8000/; then
+              echo "test server responding after $((i*2))s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::test server never came up on 127.0.0.1:8000"
+          echo "---- tail storage/logs/dusk-serve.log ----"
+          tail -n 100 storage/logs/dusk-serve.log || true
+          exit 1
       # Run the full configured Dusk browser suite (phpunit.dusk.xml),
       # palette tests included.
       #
