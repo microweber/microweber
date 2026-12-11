@@ -131,40 +131,22 @@ export class LiveEditFontManager extends BaseComponent {
     }
 
     manageFonts(params) {
-
-        console.log('params');
-        console.log(params);
-
         if (params && params.applySelectionToElement) {
             this.applyToSelectedElement = params.applySelectionToElement;
         }
 
-        var attrsForSettings = {};
-
-        attrsForSettings.live_edit = true;
-        attrsForSettings.module_settings = true;
-        attrsForSettings.id = 'mw_editor_fonts_manager_modal';
-        attrsForSettings.type = 'editor/fonts/font-manager-modal';
-        attrsForSettings.iframe = true;
-        attrsForSettings.from_url = mw.app.canvas.getWindow().location.href;
-
-        var src = route('live_edit.module_settings') + "?" + json2url(attrsForSettings);
-
-        var dialog = mw.top().dialogIframe({
-            url: src,
-            autoHeight: true,
-            width: 800,
-            skin: 'square_clean',
-        });
-        dialog.dialogHeader.style.display = 'none';
-        dialog.iframe.addEventListener('load', () => {
-            dialog.iframe.contentWindow.document.getElementById('js-modal-livewire-ui-close').addEventListener('click', () => {
-                dialog.remove();
-            });
-        });
-        mw.top().app.on('fontsManagerSelectedFont', (newFont) => {
-            dialog.remove();
-        });
+        // Open the Vue FontsManager (ui/App.vue → FontsManager.vue), which
+        // manages Google/custom fonts and applies the picked font back to the
+        // selection via params.applySelectionToElement.
+        //
+        // The previous implementation opened a Filament module-settings iframe
+        // (live_edit.module_settings?type=editor/fonts/font-manager-modal). That
+        // route's controller is deprecated and now only returns the
+        // "This file is deprecated … please migrate this module to filament" stub
+        // — an EMPTY modal, so with autoHeight the dialog had ~no size and clicks
+        // fell THROUGH it onto the canvas picture behind. Dispatch the event the
+        // mounted Vue FontsManager already listens for instead.
+        mw.top().app.dispatch('showFontsManager', params);
     }
 }
 
