@@ -97,6 +97,15 @@ class ShopMorePage extends Page
             ];
         }
 
+        if (class_exists(\Modules\Booking\Filament\Resources\BookingResource::class)) {
+            $cards[] = [
+                'title' => 'Bookings',
+                'description' => 'View and manage bookings and reservations for bookable products.',
+                'icon' => 'heroicon-o-calendar-days',
+                'url' => \Modules\Booking\Filament\Resources\BookingResource::getUrl('index'),
+            ];
+        }
+
         $groups = [
             ['title' => 'Shop', 'items' => $cards],
         ];

@@ -26,12 +26,22 @@ class BookingResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'Shop';
     protected static ?int $navigationSort = 7;
     protected static ?string $navigationLabel = 'Bookings';
-    // Nest Bookings under the Shop group's "More" hub (ShopMorePage) rather than
-    // listing it as a top-level Shop item — keeps the primary Shop nav to the
-    // high-frequency Products/Orders and tucks bookings into the More section.
-    protected static ?string $navigationParentItem = 'More';
     protected static ?string $modelLabel = 'booking';
     protected static ?string $pluralModelLabel = 'bookings';
+
+    /**
+     * Do NOT register Bookings in the sidebar. As a `navigationParentItem = 'More'`
+     * child it appeared as a loose sidebar entry only while the Shop "More" hub was
+     * active (inconsistent with the other advanced shop areas — Subscriptions,
+     * Payments, Vendors, … — which live purely as cards on the Shop "More" page).
+     * Bookings now appears there too, as a Shop-section card on ShopMorePage, and
+     * is reached from it — keeping the primary sidebar to the high-frequency
+     * Products/Orders. The resource's routes still work for that card's link.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
 
     public static function form(Schema $schema): Schema
     {
