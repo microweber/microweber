@@ -1,7 +1,7 @@
 /* v2 admin reskin — part 02: dashboard, cards/widgets, base table + primary buttons. */
-/* ── Dashboard page background: match overall v2 feel ───────────── */
+/* ── Dashboard page background: match overall v2 feel (shared token) ── */
 body.fi-panel-admin .fi-page {
-    background-color: #f6f8fb !important;
+    background-color: var(--mw-admin-page-bg, #ebeef3) !important;
 }
 
 /* ── Dashboard welcome heading sizing ────────────────────────────── */

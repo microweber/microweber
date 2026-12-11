@@ -2289,7 +2289,8 @@ body.fi-panel-admin .fi-ta:has(.mw-admin-empty-state-posts) .fi-ta-header-toolba
 .fi-resource-edit-record-page .fi-header,
 .mw-records-page .fi-header {
     @apply sticky top-[60px]  py-[6px] z-[19];
-    background-color: #f6f8fb !important;
+    /* Match the page bg so the sticky header blends seamlessly (shared token). */
+    background-color: var(--mw-admin-page-bg, #ebeef3) !important;
 }
 
 /* The `body.fi-panel-admin` qualifier is required: the generic dark header rule
@@ -5336,12 +5337,18 @@ body.fi-panel-admin .fi-topbar-collapse-sidebar-btn-ctn .fi-icon-btn:hover {
     opacity: 1;
 }
 
-/* ── Page background: match v2 light blue-gray ────────────────────── */
+/* ── Page background: match v2 soft gray ──────────────────────────────
+ *  Single source of truth: the --mw-admin-page-bg token (reused by the
+ *  dashboard, the sticky record-page header, etc.) so the shade tunes in ONE
+ *  place. The old #f6f8fb read as "too white / no soul" — the white cards
+ *  (which already carry a soft 0 1px 4px /0.16 shadow) blended into it. v2's
+ *  page is a clearly-readable soft gray so those cards float with depth. */
 body.fi-panel-admin {
-    background-color: #f6f8fb !important;
+    --mw-admin-page-bg: #ebeef3;
+    background-color: var(--mw-admin-page-bg) !important;
 }
 body.fi-panel-admin .fi-main {
-    background-color: #f6f8fb !important;
+    background-color: var(--mw-admin-page-bg) !important;
 }
 
 /* ── Sidebar: match v2 white sidebar with clean item styling ──────── */
@@ -5393,9 +5400,9 @@ body.fi-panel-admin .fi-sidebar-group-label {
     padding: 12px 12px 4px !important;
 }
 /* v2 admin reskin — part 02: dashboard, cards/widgets, base table + primary buttons. */
-/* ── Dashboard page background: match overall v2 feel ───────────── */
+/* ── Dashboard page background: match overall v2 feel (shared token) ── */
 body.fi-panel-admin .fi-page {
-    background-color: #f6f8fb !important;
+    background-color: var(--mw-admin-page-bg, #ebeef3) !important;
 }
 
 /* ── Dashboard welcome heading sizing ────────────────────────────── */

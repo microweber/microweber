@@ -35,12 +35,18 @@ body.fi-panel-admin .fi-topbar-collapse-sidebar-btn-ctn .fi-icon-btn:hover {
     opacity: 1;
 }
 
-/* ── Page background: match v2 light blue-gray ────────────────────── */
+/* ── Page background: match v2 soft gray ──────────────────────────────
+ *  Single source of truth: the --mw-admin-page-bg token (reused by the
+ *  dashboard, the sticky record-page header, etc.) so the shade tunes in ONE
+ *  place. The old #f6f8fb read as "too white / no soul" — the white cards
+ *  (which already carry a soft 0 1px 4px /0.16 shadow) blended into it. v2's
+ *  page is a clearly-readable soft gray so those cards float with depth. */
 body.fi-panel-admin {
-    background-color: #f6f8fb !important;
+    --mw-admin-page-bg: #ebeef3;
+    background-color: var(--mw-admin-page-bg) !important;
 }
 body.fi-panel-admin .fi-main {
-    background-color: #f6f8fb !important;
+    background-color: var(--mw-admin-page-bg) !important;
 }
 
 /* ── Sidebar: match v2 white sidebar with clean item styling ──────── */

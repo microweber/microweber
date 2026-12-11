@@ -172,7 +172,8 @@ body.fi-panel-admin .fi-ta:has(.mw-admin-empty-state-posts) .fi-ta-header-toolba
 .fi-resource-edit-record-page .fi-header,
 .mw-records-page .fi-header {
     @apply sticky top-[60px]  py-[6px] z-[19];
-    background-color: #f6f8fb !important;
+    /* Match the page bg so the sticky header blends seamlessly (shared token). */
+    background-color: var(--mw-admin-page-bg, #ebeef3) !important;
 }
 
 /* The `body.fi-panel-admin` qualifier is required: the generic dark header rule
