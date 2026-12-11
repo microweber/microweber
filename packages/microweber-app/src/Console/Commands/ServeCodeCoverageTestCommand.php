@@ -11,11 +11,28 @@ class ServeCodeCoverageTestCommand extends ServeCommand
 {
 
     /**
-     * The console command name.
+     * The console command signature.
+     *
+     * MUST be set (not just $name): the parent ServeCommand declares
+     * `protected $signature = 'serve ...'`, and an inherited $signature takes
+     * precedence over a subclass $name. After the Laravel 13 upgrade that made
+     * this command silently register as `serve` instead of
+     * `serve-test-code-coverage`, HIJACKING Laravel's default `serve` with the
+     * coverage variant below — whose serverCommand() points the PHP dev server
+     * at base_path('xdebug_server.php'), a router file removed from the repo in
+     * 9c68c9beac. The result: every `php artisan serve` request fatally failed
+     * to open that missing file and returned HTTP 500, cascading EVERY Dusk
+     * browser test to failure. Declaring our own $signature (mirroring the
+     * parent's options) restores the real name so Laravel's default `serve`
+     * (with its working bundled router) is what `php artisan serve` runs.
      *
      * @var string
      */
-    protected $name = 'serve-test-code-coverage';
+    protected $signature = 'serve-test-code-coverage
+                    {--host= : The host address to serve the application on}
+                    {--port= : The port to serve the application on}
+                    {--tries=10 : The max number of ports to attempt to serve from}
+                    {--no-reload : Do not reload the development server on .env file changes}';
 
     /**
      * The console command description.

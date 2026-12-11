@@ -153,14 +153,17 @@ jobs:
         run: |
           mkdir -p storage/logs
           chmod -R 0755 vendor/laravel/dusk/bin/
-          # Use `serve`, not `serve-test-code-coverage`: the latter errored with
-          # "Command serve-test-code-coverage is not defined." Its class
-          # (ServeCodeCoverageTestCommand) extends Laravel's ServeCommand, which
-          # declares `$signature = 'serve ...'`; a $signature takes precedence over
-          # the subclass's `$name`, so after the Laravel 13 upgrade the custom name
-          # stopped registering and the command collapsed to `serve` (which carries
-          # its "...for Dusk and PHPUnit" description and handle() env logic). So
-          # `php artisan serve` IS that Dusk/PHPUnit server now.
+          # `php artisan serve` is Laravel's framework-default ServeCommand (with
+          # its working bundled router). It must NOT be a custom subclass: both
+          # ServeTestCommand and ServeCodeCoverageTestCommand extend ServeCommand
+          # and, after the Laravel 13 upgrade, inherited its `$signature='serve'`
+          # (which outranks a subclass `$name`) — so each silently registered as
+          # `serve`, hijacking the default with a serverCommand() that points the
+          # PHP dev server at a missing router file (base_path('server.php') /
+          # 'xdebug_server.php'). Every request then fatally failed to open that
+          # file and returned HTTP 500, cascading EVERY browser test to failure.
+          # Fixed by giving each subclass its own $signature (serve-test /
+          # serve-test-code-coverage) so `serve` falls back to the framework default.
           php artisan serve --ansi --env=testing --no-interaction \
             > storage/logs/dusk-serve.log 2>&1 &
           SERVER_PID=$!
