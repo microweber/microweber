@@ -1444,7 +1444,12 @@ MWEditor.controllers = {
             );
         };
         this.render = function () {
+            // Mirror the fontSize control: a compact customValue dropdown (small
+            // editable value + preset list) wrapped with − / + steppers, instead
+            // of a tall plain dropdown. Reuses the fontSize stepper CSS classes so
+            // it looks identical to Font size.
             var dropdown = new MWEditor.core.dropdown({
+                customValue: true,
                 data: [
                     { label: "normal", value: "normal" },
                     { label: "1", value: "1" },
@@ -1461,12 +1466,114 @@ MWEditor.controllers = {
                 ],
                 placeholder: rootScope.lang("Line height"),
             });
+            dropdown.root.addClass(
+                "mw-editor-font-size-selector mw-editor-line-height-selector"
+            );
             dropdown.select.on("change", function (e, val) {
                 if (val) {
                     api.lineHeight(val.value);
                 }
             });
-            return dropdown.root;
+
+            // Keep the customValue input readable in dark/light skins (same as
+            // the fontSize control).
+            scope.on("smallEditorSkinChanged", (skin) => {
+                try {
+                    const field = dropdown.root
+                        .find("iframe")
+                        .get(0)
+                        .contentWindow.document.querySelector("input");
+                    if (field) {
+                        field.style.color = skin === "dark" ? "white" : "black";
+                    }
+                } catch (e) {}
+            });
+
+            function currentLineHeight() {
+                try {
+                    var sel = api.getSelection();
+                    var node =
+                        sel && sel.focusNode
+                            ? api.elementNode(sel.focusNode)
+                            : null;
+                    if (node) {
+                        var win =
+                            node.ownerDocument && node.ownerDocument.defaultView
+                                ? node.ownerDocument.defaultView
+                                : window;
+                        var cs = win.getComputedStyle(node);
+                        var lh = parseFloat(cs.lineHeight);
+                        var fs = parseFloat(cs.fontSize);
+                        if (lh && fs) {
+                            return Math.round((lh / fs) * 10) / 10;
+                        }
+                    }
+                } catch (e) {}
+                return 1.5;
+            }
+            function stepLineHeight(dir) {
+                var next =
+                    Math.round((currentLineHeight() + dir * 0.1) * 10) / 10;
+                next = Math.max(0.5, Math.min(3, next));
+                try {
+                    api.lineHeight(String(next));
+                } catch (e) {}
+            }
+
+            var minusBtn = MWEditor.core.button({
+                props: {
+                    className:
+                        "mw-editor-fontsize-step mw-editor-fontsize-step--minus mw-editor-lineheight-step",
+                    tooltip: rootScope.lang("Tighter line height"),
+                    innerHTML:
+                        '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M5 11h14v2H5z"/></svg>',
+                },
+            });
+            var plusBtn = MWEditor.core.button({
+                props: {
+                    className:
+                        "mw-editor-fontsize-step mw-editor-fontsize-step--plus mw-editor-lineheight-step",
+                    tooltip: rootScope.lang("Looser line height"),
+                    innerHTML:
+                        '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
+                },
+            });
+            minusBtn.on("click", function () {
+                stepLineHeight(-1);
+            });
+            plusBtn.on("click", function () {
+                stepLineHeight(1);
+            });
+            // preventDefault mousedown so stepping doesn't steal focus / collapse
+            // the selection and hide the floating toolbar (same as fontSize).
+            [minusBtn, plusBtn].forEach(function (b) {
+                try {
+                    var node = b.get ? b.get(0) : b.node || b.element;
+                    if (node && node.addEventListener) {
+                        node.addEventListener(
+                            "mousedown",
+                            function (ev) {
+                                ev.preventDefault();
+                            },
+                            true
+                        );
+                    }
+                } catch (e) {}
+            });
+
+            var stepperWrap = MWEditor.core.element({
+                props: {
+                    className:
+                        "mw-editor-controller-component mw-editor-fontsize-stepper mw-editor-lineheight-stepper",
+                },
+            });
+            stepperWrap.append(minusBtn);
+            stepperWrap.append(dropdown.root);
+            stepperWrap.append(plusBtn);
+            stepperWrap.displayValue = function (val) {
+                return dropdown.root.displayValue(val);
+            };
+            return stepperWrap;
         };
         this.element = this.render();
     },
