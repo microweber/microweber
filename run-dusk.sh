@@ -61,6 +61,9 @@ ALL_SUITES=(
     "Browser-11"
     "Browser-12"
     "Browser-13"
+    "Browser-14"
+    "Browser-15"
+    "Browser-16"
 )
 FAILED=0
 RESULTS=()

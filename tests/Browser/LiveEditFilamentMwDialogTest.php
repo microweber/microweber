@@ -76,19 +76,27 @@ class LiveEditFilamentMwDialogTest extends DuskTestCase
             $videoShape = $browser->script(
                 "
                 return (function () {
+                    // The live-edit module-settings surface is the mw-dialog bottom
+                    // drawer (.mw-livewire-modal-mw-dialog) — a Livewire modal DIV,
+                    // NOT a Filament <dialog> or slide-over. By design it is docked
+                    // to the bottom edge and spans the FULL viewport width while
+                    // taking only part of the height, so a width-based 'not full
+                    // viewport' check is invalid (it is legitimately full-width).
+                    // The real 'not a full-screen takeover' guard is height + the
+                    // slide-over check below. Measure the drawer content.
                     var holder = document.querySelector('.mw-dialog-holder, .mw-dialog .mw-dialog-holder');
                     var dlg = document.querySelector('.mw-dialog.mw-filament-mw-dialog-window, .mw-dialog.active');
-                    var inner = document.querySelector('[data-testid=\"filament-mw-dialog-inner\"], [data-testid=\"filament-mw-dialog-body\"]');
+                    var inner = document.querySelector('[data-testid=\"filament-mw-dialog-inner\"], [data-testid=\"filament-mw-dialog-body\"], .mw-livewire-modal-content-mw-dialog, .mw-livewire-modal-mw-dialog.active');
                     var slide = document.querySelector('.fi-modal-slide-over.fi-modal-open, .fi-modal-window.mw-module-settings-live-edit-modal');
-                    var measure = holder || inner;
+                    var measure = inner || holder || dlg;
                     var rect = measure ? measure.getBoundingClientRect() : null;
                     return {
                         hasDialog: !!(dlg || inner || holder),
                         hasClose: !!(document.querySelector('.mw-dialog-close, .mw-dialog .mw-dialog-header')),
                         hasHeader: !!(document.querySelector('.mw-dialog-header')),
                         isSlideOver: !!(slide && slide.getBoundingClientRect().width > 0),
-                        width: rect ? rect.width : 0,
-                        viewport: window.innerWidth
+                        height: rect ? rect.height : 0,
+                        viewportHeight: window.innerHeight
                     };
                 })();
             "
@@ -96,11 +104,14 @@ class LiveEditFilamentMwDialogTest extends DuskTestCase
             $shape = $videoShape[0] ?? [];
             $this->assertTrue((bool) ($shape['hasDialog'] ?? false), 'Video settings must open inside mw.dialog');
             $this->assertFalse((bool) ($shape['isSlideOver'] ?? true), 'Video settings must not be a full-screen slide-over');
-            if (($shape['width'] ?? 0) > 0 && ($shape['viewport'] ?? 0) > 0) {
+            if (($shape['height'] ?? 0) > 0 && ($shape['viewportHeight'] ?? 0) > 0) {
+                // The bottom-drawer mw.dialog must not consume the whole screen
+                // (that would be a full-screen takeover); it is a partial-height
+                // sheet. Width is full by design, so we guard on height instead.
                 $this->assertLessThan(
-                    (int) $shape['viewport'] - 20,
-                    (int) $shape['width'],
-                    'mw.dialog must not take over the whole viewport width'
+                    (int) $shape['viewportHeight'] - 20,
+                    (int) $shape['height'],
+                    'mw.dialog must not take over the whole viewport height (full-screen takeover)'
                 );
             }
 

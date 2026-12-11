@@ -245,30 +245,40 @@
             <file>./tests/Browser/LiveEditColorPalettePastelDreamTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePickerKeyboardNavTest.php</file>
         </testsuite>
-        <!-- Browser-12 + Browser-13: the back half of the old Browser-09, split
-             AGAIN. Browser-09 bundled ~37 slow LiveEditColorPalette* tests (each
-             loads the full live-edit canvas) plus LiveEditColorPaletteLayoutMatrixTest
-             (~11m). The first split gave Browser-09 (front 15 files, passed ~17m)
-             and Browser-12 (back 22 files) — but Browser-12 STILL timed out at the
-             40m cap (2400s, exit 124): at ~1.8m/palette-test, 22 files > 40m. So
-             Browser-12's 22 files are split 11/11 into Browser-12 + Browser-13 so
-             each is ~20m, and the chunk round-robin runs them in different jobs.
-             Leave every other Browser-NN byte-identical so LiveAdminFullWebsiteCreationWorkflowTest
-             stays in Browser-08 (reordering it regressed it before). -->
+        <!-- Browser-12..16: isolate the data-provider PIGS. The back half of the
+             old Browser-09 kept timing out at the 40m cap no matter how the FILES
+             were split, because the three LiveEditColorPalettePublicRender*Test
+             files each run a #[DataProvider] over ALL 42 palette packs at ~32s per
+             public render ≈ 22 MINUTES PER FILE (measured: ConsoleClean took 22.5m
+             alone). File-count balancing can't fix a single 22m file, so each pig
+             gets its own suite; the chunk round-robin spreads them across jobs.
+               Browser-12: PublicRenderConsoleCleanTest   (~22m, 42-pack provider)
+               Browser-13: PublicRenderRealTargetsTest    (~22m, 42-pack provider)
+               Browser-14: PublicRenderTest               (~22m, 42-pack provider)
+               Browser-15: SkinMatrix + SkinMatrixNoLeak  (single-method in-page loops)
+               Browser-16: the ~17 light palette + module-skin tests (~10m total)
+             Every other Browser-NN stays byte-identical so
+             LiveAdminFullWebsiteCreationWorkflowTest stays in Browser-08. -->
         <testsuite name="Browser-12">
+            <file>./tests/Browser/LiveEditColorPalettePublicRenderConsoleCleanTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-13">
+            <file>./tests/Browser/LiveEditColorPalettePublicRenderRealTargetsTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-14">
+            <file>./tests/Browser/LiveEditColorPalettePublicRenderTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-15">
+            <file>./tests/Browser/LiveEditColorPaletteSkinMatrixNoLeakTest.php</file>
+            <file>./tests/Browser/LiveEditColorPaletteSkinMatrixTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-16">
             <file>./tests/Browser/LiveEditColorPalettePickerSwatchCountTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePickerSwatchLabelsTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePickerThumbnailColorsTest.php</file>
-            <file>./tests/Browser/LiveEditColorPalettePublicRenderConsoleCleanTest.php</file>
-            <file>./tests/Browser/LiveEditColorPalettePublicRenderRealTargetsTest.php</file>
-            <file>./tests/Browser/LiveEditColorPalettePublicRenderTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteRobocopTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSakuraBloomTest.php</file>
-            <file>./tests/Browser/LiveEditColorPaletteSkinMatrixNoLeakTest.php</file>
-            <file>./tests/Browser/LiveEditColorPaletteSkinMatrixTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSunsetBoulevardTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-13">
             <file>./tests/Browser/LiveEditColorPaletteSwitchNoBleedTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSwitchSaveReloadTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteTemplateSwitchRoundTripTest.php</file>
