@@ -520,7 +520,18 @@
 
                         const events = ["mousedown", "touchstart"];
                         events.forEach((ev) => {
-                            opt.get(0).addEventListener(ev, function () {
+                            opt.get(0).addEventListener(ev, function (e) {
+                                // Preserve the editor's text selection. The
+                                // display button (above) already preventDefaults
+                                // mousedown/touchstart; the OPTION must too, or
+                                // clicking it moves focus and collapses the
+                                // selection — so selection-based formatting
+                                // (fontName/font-family, line-height, …) ends up
+                                // applied to an empty range and appears to "do
+                                // nothing".
+                                if (e && e.preventDefault) {
+                                    e.preventDefault();
+                                }
                                 lscope.select.trigger("change", dt);
                                 const active = opt.get(0).closest(".active");
                                 if (active) {

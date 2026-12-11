@@ -1600,6 +1600,11 @@ MWEditor.controllers = {
         this.element = this.render();
     },
     fontSelector: function (scope, api, rootScope) {
+        // Remember the element being edited when the toolbar last synced with
+        // the selection. The font is applied to this element (there is usually
+        // no text selection — the floating toolbar targets the active element),
+        // so clicking a font option that moves focus still has a target.
+        var lastTarget = null;
         this.checkSelection = function (opt) {
             var css = opt.css;
             var font = css.font();
@@ -1612,6 +1617,12 @@ MWEditor.controllers = {
             }
             fam = fam.replace(/['"]+/g, "");
             opt.controller.element.displayValue(fam);
+            try {
+                var fn = opt.api.getSelection().focusNode;
+                if (fn) {
+                    lastTarget = opt.api.elementNode(fn);
+                }
+            } catch (e) {}
             rootScope.disabled(
                 opt.controller.element,
                 opt.isPlainText ||
@@ -1704,7 +1715,37 @@ MWEditor.controllers = {
                                 });
                         }
                     } else {
-                        api.fontFamily(val.value);
+                        // Apply the font to the ACTIVE element (there is no text
+                        // selection — the toolbar edits the focused element).
+                        // Prefer the live focus node (the selection is preserved
+                        // because the dropdown option preventDefaults mousedown),
+                        // and fall back to the element remembered by
+                        // checkSelection if focus was lost.
+                        var target = null;
+                        try {
+                            var s = api.getSelection();
+                            if (s && s.focusNode) {
+                                target = api.elementNode(s.focusNode);
+                            }
+                        } catch (e) {}
+                        if (!target) {
+                            target = lastTarget;
+                        }
+
+                        if (target && mw.top().app && mw.top().app.cssEditor) {
+                            var blockEl =
+                                mw.tools.firstBlockLevel(target) || target;
+                            api.action(blockEl, function () {
+                                mw.top().app.cssEditor.temp(
+                                    blockEl,
+                                    "font-family",
+                                    val.value
+                                );
+                            });
+                        } else {
+                            // Last resort: the original selection-based path.
+                            api.fontFamily(val.value);
+                        }
                     }
                 }
             });
