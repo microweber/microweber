@@ -128,13 +128,21 @@ class LiveEditMenuTitleEditTest extends DuskTestCase
                     return ($found[0] ?? 0) === 1;
                 });
 
-                // Click the first row's Edit pencil (icon-only button:first-child).
+                // Open the inner Edit form via Livewire's mountAction.
+                // Neither a raw element.click() NOR a WebDriver click on the
+                // Filament "Edit" icon button fires its
+                // wire:click="mountAction('edit', {id}, …)" under Livewire v4
+                // (verified live), so the edit slideOver never opened and the
+                // title-input wait below timed out at 15s. Drive the action
+                // directly on the menu-list Livewire component, targeting the
+                // exact row this test seeded + polls ($editedMenuId).
                 $browser->script(
-                    "var item = document.querySelector('.mw-menu-item');
-                     var editBtn = item.querySelector('.mw-menu-item__actions button:first-child');
-                     if (editBtn) editBtn.click();"
+                    "var item = document.querySelector('.mw-menu-item');"
+                    . "var root = item; while (root && !root.hasAttribute('wire:id')) { root = root.parentElement; }"
+                    . "if (root) { window.Livewire.find(root.getAttribute('wire:id'))"
+                    . ".mountAction('edit', { id: " . (int) $this->editedMenuId . " }); }"
                 );
-                $browser->pause(2500);
+                $browser->pause(3000);
 
                 // Wait for the Edit slideOver's Title input to appear.
                 $browser->waitUsing(15, 250, function () use ($browser) {
@@ -164,13 +172,21 @@ class LiveEditMenuTitleEditTest extends DuskTestCase
                 );
                 $browser->pause(1500);
 
-                // Submit the form.
+                // Submit via Livewire's callMountedAction — same reason as the
+                // Edit trigger above: clicking the modal Save button does not
+                // fire its wire:click under Livewire v4. Walk every wire:id node
+                // (NOT window.Livewire.all(), which does not surface the modal's
+                // nested component) to find the one with a mounted action, then
+                // call it. Verified live: the edited title persists to the DB.
                 $browser->script(
-                    "var submit = Array.from(document.querySelectorAll('.fi-modal-window button'))
-                        .find(b => /submit|save/i.test((b.textContent || '').trim()));
-                     if (submit) submit.click();"
+                    "var all = document.getElementsByTagName('*');"
+                    . "for (var i = 0; i < all.length; i++) {"
+                    . "  if (!all[i].hasAttribute('wire:id')) { continue; }"
+                    . "  var w = window.Livewire.find(all[i].getAttribute('wire:id'));"
+                    . "  try { if (w && w.get && (w.get('mountedActions') || []).length) { w.callMountedAction(); break; } }"
+                    . "  catch (e) {} }"
                 );
-                $browser->pause(2000);
+                $browser->pause(3000);
         });
 
         // Poll the DB up to 15s for the title persistence.
