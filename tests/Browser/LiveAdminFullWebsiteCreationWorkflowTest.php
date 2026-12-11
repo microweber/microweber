@@ -1304,6 +1304,19 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
         //
         // Baseline snapshot + finally{} restore so the dev
         // install's site title survives across the test.
+        // Record whether each row EXISTED at baseline. On a fresh install
+        // (e.g. CI) these option keys are absent, so a restore via
+        // save_option($key, '') would CREATE an empty row and leak it past
+        // tearDown (the CleansWorkflowFixtures count-drift guard then fails).
+        // Mirror the custom_css stage: delete-if-it-did-not-exist on cleanup.
+        $titleExisted = DB::table('options')
+            ->where('option_key', 'website_title')
+            ->where('option_group', 'website')
+            ->exists();
+        $descExisted = DB::table('options')
+            ->where('option_key', 'website_description')
+            ->where('option_group', 'website')
+            ->exists();
         $titleBaseline = (string) DB::table('options')
             ->where('option_key', 'website_title')
             ->where('option_group', 'website')
@@ -1359,10 +1372,26 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
                 );
             });
         } finally {
-            // Restore the operator's baseline values so later
-            // workflow stages (and the dev install) see no drift.
-            save_option('website_title', $titleBaseline, 'website');
-            save_option('website_description', $descBaseline, 'website');
+            // Restore the operator's baseline values so later workflow stages
+            // (and the dev install) see no drift. If a key did not exist at
+            // baseline, delete the row we created rather than leaving an empty
+            // one behind (which would trip the fixture count-drift guard).
+            if ($titleExisted) {
+                save_option('website_title', $titleBaseline, 'website');
+            } else {
+                DB::table('options')
+                    ->where('option_key', 'website_title')
+                    ->where('option_group', 'website')
+                    ->delete();
+            }
+            if ($descExisted) {
+                save_option('website_description', $descBaseline, 'website');
+            } else {
+                DB::table('options')
+                    ->where('option_key', 'website_description')
+                    ->where('option_group', 'website')
+                    ->delete();
+            }
             $this->bustOptionCaches();
         }
     }
@@ -1485,6 +1514,13 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
         //   renders cleanly with the new currency + tax pinned —
         //   the narrower save-persistence contract this stage
         //   is responsible for.
+        // See Stage "site title" above: record existence so a fresh install
+        // (CI) where `currency` is absent gets the created row DELETED on
+        // cleanup, not restored to an empty value (which would leak a row).
+        $currencyExisted = DB::table('options')
+            ->where('option_key', 'currency')
+            ->where('option_group', 'payments')
+            ->exists();
         $currencyBaseline = (string) DB::table('options')
             ->where('option_key', 'currency')
             ->where('option_group', 'payments')
@@ -1551,7 +1587,14 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
             // dev install sees no drift. The tax row is cleaned
             // by WorkflowFixturePurger::purgeTaxRates via the
             // fixture-marker `name` match.
-            save_option('currency', $currencyBaseline, 'payments');
+            if ($currencyExisted) {
+                save_option('currency', $currencyBaseline, 'payments');
+            } else {
+                DB::table('options')
+                    ->where('option_key', 'currency')
+                    ->where('option_group', 'payments')
+                    ->delete();
+            }
             $this->bustOptionCaches();
         }
     }
@@ -1750,6 +1793,13 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
         // rendered page picks it up (TemplateCustomCss echoes
         // options.custom_css verbatim).
         $pack = $this->loadNeonNightPack();
+        // Record existence so a fresh install (CI) without a custom_css row
+        // gets the created row DELETED on cleanup rather than restored to an
+        // empty value (which would leak a row past the fixture-count guard).
+        $customCssExisted = DB::table('options')
+            ->where('option_key', 'custom_css')
+            ->where('option_group', 'template')
+            ->exists();
         $cssBaseline = (string) DB::table('options')
             ->where('option_key', 'custom_css')
             ->where('option_group', 'template')
@@ -1825,7 +1875,14 @@ class LiveAdminFullWebsiteCreationWorkflowTest extends DuskTestCase
                 );
             });
         } finally {
-            save_option('custom_css', $cssBaseline, 'template');
+            if ($customCssExisted) {
+                save_option('custom_css', $cssBaseline, 'template');
+            } else {
+                DB::table('options')
+                    ->where('option_key', 'custom_css')
+                    ->where('option_group', 'template')
+                    ->delete();
+            }
             $this->bustOptionCaches();
         }
     }
