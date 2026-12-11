@@ -157,7 +157,15 @@ jobs:
         run: |
           mkdir -p storage/logs
           chmod -R 0755 vendor/laravel/dusk/bin/
-          php artisan serve-test-code-coverage --ansi --env=testing --no-interaction \
+          # Use `serve`, not `serve-test-code-coverage`: the latter errored with
+          # "Command serve-test-code-coverage is not defined." Its class
+          # (ServeCodeCoverageTestCommand) extends Laravel's ServeCommand, which
+          # declares `$signature = 'serve ...'`; a $signature takes precedence over
+          # the subclass's `$name`, so after the Laravel 13 upgrade the custom name
+          # stopped registering and the command collapsed to `serve` (which carries
+          # its "...for Dusk and PHPUnit" description and handle() env logic). So
+          # `php artisan serve` IS that Dusk/PHPUnit server now.
+          php artisan serve --ansi --env=testing --no-interaction \
             > storage/logs/dusk-serve.log 2>&1 &
           SERVER_PID=$!
           up=0
