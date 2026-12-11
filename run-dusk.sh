@@ -153,9 +153,12 @@ for suite in "${SUITES[@]}"; do
     # 6-hour job limit — it also withholds the screenshot/console artifacts we
     # need to diagnose, since those upload only after the step ends. On timeout,
     # SIGTERM the run, then SIGKILL 30s later if it ignores TERM; exit 124 marks
-    # it. A healthy ≤40-method suite finishes in a few minutes, so DUSK_SUITE_
-    # TIMEOUT (default 1500s/25m) is a generous ceiling, overridable per env.
-    SUITE_TIMEOUT="${DUSK_SUITE_TIMEOUT:-1500}"
+    # it. DUSK_SUITE_TIMEOUT (default 2400s/40m) must clear the SLOWEST legit
+    # suite, not just the median: Browser-09 is ~25-35m (it bundles ~25
+    # LiveEditColorPalette* tests at 20-30s each PLUS LayoutMatrixTest at ~11m),
+    # and 25m killed it mid-run (TIMED OUT). 40m lets it finish while still
+    # killing a true infinite-wait hang far below the 6h ceiling. Overridable.
+    SUITE_TIMEOUT="${DUSK_SUITE_TIMEOUT:-2400}"
     if timeout --signal=TERM --kill-after=30 "$SUITE_TIMEOUT" php artisan dusk; then
         RESULTS+=("PASS: $suite")
     else

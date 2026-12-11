@@ -9,10 +9,11 @@ jobs:
   dusk:
     runs-on: ubuntu-latest
     # Backstop only: run-dusk.sh already caps each suite at DUSK_SUITE_TIMEOUT
-    # (25m) so one hung test can't stall a chunk. This guards the pathological
+    # (40m) so one hung test can't stall a chunk. This guards the pathological
     # case (a hang outside a suite, e.g. the server-start loop) from burning to
-    # GitHub's default 6-hour job limit. With 8 chunks a job runs 2-3 suites, so
-    # 3 × 25m + build ≈ 90m worst case; 150m leaves generous headroom.
+    # GitHub's default 6-hour job limit. With 8 chunks a job runs 2-3 suites;
+    # only Browser-09 approaches 40m, the rest are well under, so a worst-case
+    # chunk ≈ 40 + 15 + 5 ≈ 60m. 150m leaves generous headroom.
     timeout-minutes: 150
     env:
       COMPOSER_ALLOW_SUPERUSER: 1
