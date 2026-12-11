@@ -46,8 +46,8 @@
             <directory suffix="Test.php">./packages/microweber-template-fonts/tests/Dusk</directory>
         </testsuite>
 
-        <!-- tests/Browser (242 files / ~409 methods) is split into balanced
-             Browser-NN buckets (<=40 methods each) so run-dusk.sh runs each in
+        <!-- tests/Browser (242 files / ~409 methods) is split into balanced (regenerated with gen-dusk-suites.php 20 — smaller buckets split the slow
+             Browser-NN buckets (<=20 methods each) so run-dusk.sh runs each in
              its own process: Chrome degrades in a single 400-test process even
              with recycleEvery=10. Regenerate with scripts/gen-dusk-suites.php. -->
         <testsuite name="Browser-01">
@@ -62,6 +62,8 @@
             <file>./tests/Browser/AdminContentCreateTest.php</file>
             <file>./tests/Browser/AdminContentDeleteTest.php</file>
             <file>./tests/Browser/AdminContentEditTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-02">
             <file>./tests/Browser/AdminContentWorkflowTest.php</file>
             <file>./tests/Browser/AdminCouponWorkflowTest.php</file>
             <file>./tests/Browser/AdminCustomerWorkflowTest.php</file>
@@ -69,9 +71,9 @@
             <file>./tests/Browser/AdminDisposableEmailSettingsDuskTest.php</file>
             <file>./tests/Browser/AdminFormEntriesWorkflowTest.php</file>
             <file>./tests/Browser/AdminGlobalSearchTest.php</file>
-            <file>./tests/Browser/AdminInvoiceWorkflowTest.php</file>
         </testsuite>
-        <testsuite name="Browser-02">
+        <testsuite name="Browser-03">
+            <file>./tests/Browser/AdminInvoiceWorkflowTest.php</file>
             <file>./tests/Browser/AdminLiveEditDropdownAndButtonsTest.php</file>
             <file>./tests/Browser/AdminLiveEditElementStyleEditorTest.php</file>
             <file>./tests/Browser/AdminLiveEditModuleSettingsTest.php</file>
@@ -81,16 +83,20 @@
             <file>./tests/Browser/AdminMailTemplateWorkflowTest.php</file>
             <file>./tests/Browser/AdminMarketplaceWorkflowTest.php</file>
             <file>./tests/Browser/AdminMcpClientWorkflowTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-04">
             <file>./tests/Browser/AdminMediaLibraryTest.php</file>
             <file>./tests/Browser/AdminMissingCoverageTest.php</file>
             <file>./tests/Browser/AdminModuleCommerceUseCasesTest.php</file>
             <file>./tests/Browser/AdminModuleContentUseCasesTest.php</file>
         </testsuite>
-        <testsuite name="Browser-03">
+        <testsuite name="Browser-05">
             <file>./tests/Browser/AdminModuleLiveEditUseCasesTest.php</file>
             <file>./tests/Browser/AdminModuleMediaUseCasesTest.php</file>
             <file>./tests/Browser/AdminModuleNavigationUseCasesTest.php</file>
             <file>./tests/Browser/AdminModulePagesTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-06">
             <file>./tests/Browser/AdminModuleSettingsPagesDuskTest.php</file>
             <file>./tests/Browser/AdminModuleSettingsStylingDuskTest.php</file>
             <file>./tests/Browser/AdminModuleSettingsWorkflowTest.php</file>
@@ -98,20 +104,21 @@
             <file>./tests/Browser/AdminModuleSpecializedUseCasesTest.php</file>
             <file>./tests/Browser/AdminMultilanguageWorkflowTest.php</file>
         </testsuite>
-        <testsuite name="Browser-04">
+        <testsuite name="Browser-07">
             <file>./tests/Browser/AdminNavChangesTest.php</file>
             <file>./tests/Browser/AdminNavigationTest.php</file>
             <file>./tests/Browser/AdminNewsletterWorkflowTest.php</file>
             <file>./tests/Browser/AdminOrderWorkflowTest.php</file>
             <file>./tests/Browser/AdminPagesTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-08">
             <file>./tests/Browser/AdminPassportApiApplicationsDuskTest.php</file>
             <file>./tests/Browser/AdminPaymentWorkflowTest.php</file>
             <file>./tests/Browser/AdminProductWorkflowTest.php</file>
             <file>./tests/Browser/AdminProfileWorkflowTest.php</file>
-            <file>./tests/Browser/ProfileEditSecurityWorkflowTest.php</file>
             <file>./tests/Browser/AdminSettingsTest.php</file>
         </testsuite>
-        <testsuite name="Browser-05">
+        <testsuite name="Browser-09">
             <file>./tests/Browser/AdminSettingsWorkflowTest.php</file>
             <file>./tests/Browser/AdminShippingTaxWorkflowTest.php</file>
             <file>./tests/Browser/AdminShopTest.php</file>
@@ -120,17 +127,25 @@
             <file>./tests/Browser/AdminThemeTest.php</file>
             <file>./tests/Browser/AdminUpdaterWorkflowTest.php</file>
             <file>./tests/Browser/AdminUserCrudTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-10">
             <file>./tests/Browser/AdminUserManagementTest.php</file>
             <file>./tests/Browser/BaseTemplateMobileLayoutsTest.php</file>
             <file>./tests/Browser/Big2LayoutSkinPreviewSmokeTest.php</file>
             <file>./tests/Browser/Big2UserFlowFullPageTest.php</file>
             <file>./tests/Browser/BigLayoutSkinPreviewSmokeTest.php</file>
             <file>./tests/Browser/BigTemplateParserEdgeCasesTest.php</file>
+            <file>./tests/Browser/BookingCalendarSaleTest.php</file>
+            <file>./tests/Browser/DigitalProductEbookSaleTest.php</file>
             <file>./tests/Browser/DocsWordPressImportScreenshotsTest.php</file>
         </testsuite>
-        <testsuite name="Browser-06">
+        <testsuite name="Browser-11">
             <file>./tests/Browser/GalleryModuleAdminAndPublicRenderTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-12">
             <file>./tests/Browser/LiveAdminFullWebsiteCreationWorkflowTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-13">
             <file>./tests/Browser/LiveAdminMobileSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleAccordionSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleAddressSmokeTest.php</file>
@@ -144,13 +159,13 @@
             <file>./tests/Browser/LiveAdminModuleBtnSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCaptchaSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCartAddSmokeTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-07">
             <file>./tests/Browser/LiveAdminModuleCartSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCategorySmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCheckoutSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCloudflareSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleCommentsSmokeTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-14">
             <file>./tests/Browser/LiveAdminModuleCompanySmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleComponentsSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleContactFormSmokeTest.php</file>
@@ -171,6 +186,8 @@
             <file>./tests/Browser/LiveAdminModuleFileManagerSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleGoogleAnalyticsSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleGoogleMapsSmokeTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-15">
             <file>./tests/Browser/LiveAdminModuleHighlightCodeSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleHostingApiSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleImageRolloverSmokeTest.php</file>
@@ -186,13 +203,13 @@
             <file>./tests/Browser/LiveAdminModulePageSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModulePaginationSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModulePdfSmokeTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-08">
             <file>./tests/Browser/LiveAdminModulePicturesSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModulePostSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleProductsSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleRatingSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleRestoreSmokeTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-16">
             <file>./tests/Browser/LiveAdminModuleRssFeedSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleSeoSmokeTest.php</file>
             <file>./tests/Browser/LiveAdminModuleSharerSmokeTest.php</file>
@@ -213,6 +230,8 @@
             <file>./tests/Browser/LiveAdminWordPressMigrationPreviewCommitTest.php</file>
             <file>./tests/Browser/LiveAdminWordPressMigrationProbeTest.php</file>
             <file>./tests/Browser/LiveAdminWordPressMigrationRestTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-17">
             <file>./tests/Browser/LiveAdminWordPressMigrationRssTest.php</file>
             <file>./tests/Browser/LiveAdminWordPressMigrationSitemapTest.php</file>
             <file>./tests/Browser/LiveAdminWordPressMigrationUxTest.php</file>
@@ -227,13 +246,13 @@
             <file>./tests/Browser/LiveEditCodeEditorTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteActiveSwatchTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteAppleShineTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-09">
             <file>./tests/Browser/LiveEditColorPaletteArcticFrostTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteBlueberryPieTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteCitrusSplashTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteCoralPopTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteCrossTemplateTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-18">
             <file>./tests/Browser/LiveEditColorPaletteCyberMintTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteForestHazeTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteGoldenHourTest.php</file>
@@ -251,6 +270,8 @@
             <file>./tests/Browser/LiveEditColorPalettePublicRenderRealTargetsTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePublicRenderTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteRobocopTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-19">
             <file>./tests/Browser/LiveEditColorPaletteSakuraBloomTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSkinMatrixNoLeakTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSkinMatrixTest.php</file>
@@ -266,13 +287,13 @@
             <file>./tests/Browser/LiveEditFeaturesSkin1Test.php</file>
             <file>./tests/Browser/LiveEditFeaturesSkin2Test.php</file>
             <file>./tests/Browser/LiveEditFilamentMwDialogTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-10">
             <file>./tests/Browser/LiveEditFootersSkin1Test.php</file>
             <file>./tests/Browser/LiveEditFullLandingPageTest.php</file>
             <file>./tests/Browser/LiveEditInsertLayoutTest.php</file>
             <file>./tests/Browser/LiveEditInsertModuleTest.php</file>
             <file>./tests/Browser/LiveEditInsertTopVsBottomTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-20">
             <file>./tests/Browser/LiveEditJumbotronBackgroundColorInlineStyleTest.php</file>
             <file>./tests/Browser/LiveEditJumbotronSkin1Test.php</file>
             <file>./tests/Browser/LiveEditJumbotronSkin2Test.php</file>
@@ -292,6 +313,8 @@
             <file>./tests/Browser/LiveEditPricingCardDragPosition3ToPosition1Test.php</file>
             <file>./tests/Browser/LiveEditPricingInlineDoubleClickTest.php</file>
             <file>./tests/Browser/LiveEditPricingPopularPlanOptionPersistsTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-21">
             <file>./tests/Browser/LiveEditPricingSkin1Test.php</file>
             <file>./tests/Browser/LiveEditPricingSkin2Test.php</file>
             <file>./tests/Browser/LiveEditPricingSkin3Test.php</file>
@@ -305,12 +328,13 @@
             <file>./tests/Browser/LiveEditTitlesSkin1Test.php</file>
             <file>./tests/Browser/LiveEditTopModalAndSelectiveReloadTest.php</file>
             <file>./tests/Browser/LivewireModalNestedDuskTest.php</file>
-        </testsuite>
-        <testsuite name="Browser-11">
             <file>./tests/Browser/MenuModuleListItemsRenderTest.php</file>
             <file>./tests/Browser/PackageManagerClientMarketplaceTest.php</file>
             <file>./tests/Browser/PostModuleAdminAndPublicRenderTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-22">
             <file>./tests/Browser/ProductModuleAdminAndPublicRenderTest.php</file>
+            <file>./tests/Browser/ProfileEditSecurityWorkflowTest.php</file>
             <file>./tests/Browser/PublicFrontendMobileSmokeTest.php</file>
             <file>./tests/Browser/SettingsPagesSmokeTest.php</file>
             <file>./tests/Browser/SmokeTest.php</file>
