@@ -54,7 +54,11 @@
     --gray-950: rgb(var(--gray-950-rgb)) !important;
 
     /* Microweber surface / text / border (MW v2 exact, dusk-pinned) */
-    --mw-bg-page: #f6f8fb;
+    /* Page canvas: a readable soft gray (was #f6f8fb, which sat too close to
+       white — the white cards blended in). This is the single page-bg token;
+       the admin body/main/dashboard and every sub-surface that insets against
+       the page (media library panels, menu editor, …) reference it. */
+    --mw-bg-page: #ebeef3;
     --mw-bg-surface: #ffffff;
     --mw-bg-surface-translucent: rgba(255, 255, 255, 0.85);
     --mw-bg-sidebar: #ffffff;

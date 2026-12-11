@@ -72,7 +72,7 @@ class AdminThemeTest extends DuskTestCase
                     };
                 ");
                 $r = $vars[0];
-                $this->assertEquals('#f6f8fb', $r['bgPage'], '--mw-bg-page = #f6f8fb');
+                $this->assertEquals('#ebeef3', $r['bgPage'], '--mw-bg-page = #ebeef3 (v2 soft gray page canvas)');
                 $this->assertEquals('#ffffff', $r['bgSurface'], '--mw-bg-surface = #ffffff');
                 $this->assertEquals('#182433', $r['textPrimary'], '--mw-text-primary = #182433');
                 $this->assertEquals('8px', $r['radiusLg'], '--mw-radius-lg = 8px (subtle radius matching the old MW admin)');
@@ -142,8 +142,8 @@ class AdminThemeTest extends DuskTestCase
                     return body ? getComputedStyle(body).backgroundColor : null;
                 ");
                 $this->assertNotNull($bodyBg[0], '.fi-body should exist');
-                $this->assertMatchesRegularExpression('/rgb\(246,\s*248,\s*251\)/', $bodyBg[0],
-                    'Body background should be MW v2 blue-gray #f6f8fb');
+                $this->assertMatchesRegularExpression('/rgb\(235,\s*238,\s*243\)/', $bodyBg[0],
+                    'Body background should be MW v2 soft gray #ebeef3');
                 $passed++;
             } catch (\Exception $e) {
                 $failed['body_warm_gray_bg'] = $e->getMessage();
