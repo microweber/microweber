@@ -114,6 +114,21 @@ fi
 
 chmod -R 0755 vendor/laravel/dusk/bin/ 2>/dev/null || true
 
+# Suite selection has to happen by TRIMMING phpunit.dusk.xml, not via a flag or
+# a path argument: in this Laravel 13 / Symfony 7 setup `php artisan dusk` honors
+# NEITHER unknown options (--testsuite/--group → "option does not exist") NOR a
+# positional path (→ "There is no command '<path>' under 'dusk'" — it parses the
+# path as a sub-command). Only a bare `php artisan dusk` works, and it reads
+# phpunit.dusk.xml. So for each suite we write a one-suite phpunit.dusk.xml (via
+# scripts/dusk-suite-config.php), run a bare `php artisan dusk`, and restore the
+# original. Back up once and restore on ANY exit so a crash can't leave the repo
+# with a trimmed config checked out.
+DUSK_CFG="phpunit.dusk.xml"
+DUSK_CFG_BAK="$(mktemp)"
+cp "$DUSK_CFG" "$DUSK_CFG_BAK"
+restore_dusk_cfg() { cp -f "$DUSK_CFG_BAK" "$DUSK_CFG" 2>/dev/null || true; rm -f "$DUSK_CFG_BAK" 2>/dev/null || true; }
+trap restore_dusk_cfg EXIT
+
 echo "Running Dusk suites (APP_ENV=$APP_ENV, DUSK_CHROME_PORT=$DUSK_CHROME_PORT): ${SUITES[*]}"
 echo "============================================"
 
@@ -122,27 +137,28 @@ for suite in "${SUITES[@]}"; do
     echo "--- Running Dusk suite: $suite ---"
     cleanup_chrome
 
-    # `php artisan dusk --testsuite=…` does NOT work here: laravel/dusk's
-    # ignoreValidationErrors() is not honored for unknown options under
-    # Laravel 13 / Symfony 7, so --testsuite (like --group) errors with
-    # "The --testsuite option does not exist." PHPUnit accepts positional
-    # file/dir paths though, and `php artisan dusk <path> …` forwards them, so
-    # resolve the suite to its paths (from phpunit.dusk.xml) and pass them
-    # positionally.
-    mapfile -t SUITE_PATHS < <(php scripts/dusk-suite-paths.php "$suite")
-    if [ ${#SUITE_PATHS[@]} -eq 0 ]; then
-        RESULTS+=("SKIP: $suite (no paths resolved)")
-        echo "--- Dusk suite $suite: no paths, skipped ---"
+    # Write a phpunit.dusk.xml that contains ONLY this suite, then run it with a
+    # bare `php artisan dusk` (see the block comment above for why no flag/path).
+    # Read from the backup, not $DUSK_CFG: the `> "$DUSK_CFG"` redirect truncates
+    # that file before PHP runs, so reading it live would see an empty config.
+    if ! php scripts/dusk-suite-config.php "$suite" "$DUSK_CFG_BAK" > "$DUSK_CFG" 2>/tmp/dusk-cfg.err; then
+        cp -f "$DUSK_CFG_BAK" "$DUSK_CFG"
+        RESULTS+=("SKIP: $suite ($(cat /tmp/dusk-cfg.err 2>/dev/null))")
+        echo "--- Dusk suite $suite: config generation failed, skipped ---"
         continue
     fi
 
-    if php artisan dusk "${SUITE_PATHS[@]}"; then
+    if php artisan dusk; then
         RESULTS+=("PASS: $suite")
     else
         EXIT_CODE=$?
         RESULTS+=("FAIL: $suite (exit code: $EXIT_CODE)")
         FAILED=1
     fi
+
+    # Restore the full config between suites so a resolve failure mid-run can't
+    # cascade, and the final state is always the committed config.
+    cp -f "$DUSK_CFG_BAK" "$DUSK_CFG"
 
     echo "--- Dusk suite $suite complete ---"
 done

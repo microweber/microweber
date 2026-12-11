@@ -141,12 +141,14 @@ jobs:
       # run-dusk.sh runs each phpunit.dusk.xml suite in its OWN `php artisan dusk`
       # process (clean Chrome per suite — mixing DuskTestCase bases in one process
       # corrupts Chrome and cascades failures). `--chunk I N` balances the suites
-      # round-robin across this matrix's N parallel jobs. It resolves each suite to
-      # its files/dirs and passes them POSITIONALLY, because
-      # `php artisan dusk --testsuite=…`/`--group=…` error with "option does not
-      # exist" (laravel/dusk's ignoreValidationErrors() isn't honored for unknown
-      # options under Laravel 13 / Symfony 7). The `if: failure()` screenshot
-      # uploads below (load-bearing for blank-swatch regressions) still fire.
+      # round-robin across this matrix's N parallel jobs. To select a single suite
+      # it writes a one-suite phpunit.dusk.xml (scripts/dusk-suite-config.php) and
+      # runs a BARE `php artisan dusk`, because that command honors neither a flag
+      # (`--testsuite=…`/`--group=…` → "option does not exist") NOR a positional
+      # path (→ "There is no command '<path>' under 'dusk'") in this Laravel 13 /
+      # Symfony 7 setup (laravel/dusk's ignoreValidationErrors() isn't honored).
+      # The `if: failure()` screenshot uploads below (load-bearing for blank-swatch
+      # regressions) still fire.
       - name: Run Dusk Tests (chunk ${{ matrix.chunk }}/4)
         run: |
           mkdir -p storage/logs
