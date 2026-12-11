@@ -76,6 +76,24 @@ class BaseTemplateMobileLayoutsTest extends DuskTestCase
                 ->visit('/' . $url)
                 ->pause(2500);
 
+            // Freeze any autoplay carousel before measuring. Several skins (e.g.
+            // testimonials/skin-1 → testimonials module skin-2) run a Swiper with
+            // `loop:true, autoplay:true`, so at any given instant a slide may be
+            // MID-TRANSITION, sitting at an odd x-offset (e.g. -27px) that is not
+            // off-canvas enough to be ignored — which falsely reads as lopsided
+            // side padding. Stop autoplay and snap each carousel back to its first
+            // slide with zero duration so the measurement is deterministic.
+            $browser->script(
+                "document.querySelectorAll('.swiper').forEach(function (s) {"
+                . "  if (s.swiper) { try {"
+                . "    if (s.swiper.autoplay) { s.swiper.autoplay.stop(); }"
+                . "    if (s.swiper.slideToLoop) { s.swiper.slideToLoop(0, 0); }"
+                . "    else { s.swiper.slideTo(0, 0); }"
+                . "  } catch (e) {} }"
+                . "});"
+            );
+            $browser->pause(600);
+
             /** @var array<int, array{skin:string,left:int,right:int}> $measurements */
             $measurements = $browser->driver->executeScript($this->measurementScript());
 
