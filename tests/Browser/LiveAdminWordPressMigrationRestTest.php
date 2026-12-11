@@ -123,13 +123,16 @@ class LiveAdminWordPressMigrationRestTest extends DuskTestCase
             $browser->waitFor('input[wire\\:model="data.source_url"]', 15)
                 ->clear('input[wire\\:model="data.source_url"]')
                 ->type('input[wire\\:model="data.source_url"]', $fixtureUrl)
-                // Same unconditional schema field as source_url (just
-                // ->password()->revealable(), which doesn't change the
-                // wire:model binding). 5s was too tight on a loaded CI runner
-                // where the Livewire form paints slowly; match source_url's 15s.
-                ->waitFor('input[wire\\:model="data.wp_application_password"]', 15)
-                ->clear('input[wire\\:model="data.wp_application_password"]')
-                ->type('input[wire\\:model="data.wp_application_password"]', $appPassword);
+                // NOTE: a ->password()->revealable() field binds with
+                // `wire:model.fill`, NOT `wire:model` — Filament v5 picks the
+                // `.fill` modifier for revealable inputs (TextInput.php:409:
+                // applyStateBindingModifiers($isPasswordRevealable ? 'wire:model.fill'
+                // : 'wire:model')). The old `wire:model=` selector never matched the
+                // rendered input, so waitFor timed out even though the field is
+                // present. Match the actual attribute.
+                ->waitFor('input[wire\\:model\\.fill="data.wp_application_password"]', 15)
+                ->clear('input[wire\\:model\\.fill="data.wp_application_password"]')
+                ->type('input[wire\\:model\\.fill="data.wp_application_password"]', $appPassword);
 
             $this->clickCheck($browser);
             $browser->pause(8000);
