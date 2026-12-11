@@ -56,26 +56,15 @@ jobs:
           cache-dependency-path: ./package-lock.json
       - run: npm ci
       - run: npm run build
-      - name: List all artisan commands
-        run: php artisan list
-      - name: Run PHPUnit suites (per-process, OOM-safe)
-        # `php artisan test` ran all ~11.8k tests in ONE php process, which hit
-        # the ~6MB/test leak and OOMed (~2GB RSS) — the thumbnailer then failed
-        # trying to set a memory_limit below current usage, and the exhausted
-        # process also polluted unrelated tests. run-tests.sh runs each suite in
-        # its own process (bounded budget), matching the main PHP Tests workflow.
-        #
-        # continue-on-error: this PHPUnit run is a convenience pre-flight; the
-        # authoritative PHPUnit gate is the dedicated "PHP Tests (PHPUnit)"
-        # workflow (green). In THIS runner a pre-existing, environment-specific
-        # boot artifact makes ContentFieldPackageIntegrationTest fatal with
-        # "Call to undefined method Closure::__set_state()" (a Closure in the
-        # versioned bootstrap cache) — it does not reproduce locally or in the
-        # PHP Tests workflow, yet it failed the Unit suite with exit 2 and
-        # skipped EVERY browser (Dusk) test. Don't let the pre-flight block the
-        # browser tests this workflow exists to run; its result stays visible.
-        continue-on-error: true
-        run: bash run-tests.sh
+      # NOTE: the full PHPUnit suite (bash run-tests.sh) used to run here as a
+      # pre-flight before the browser tests. It was ~94 min — the overwhelming
+      # majority of this workflow's runtime — and entirely REDUNDANT with the
+      # dedicated "PHP Tests (PHPUnit)" workflow (ci.yml), which is the
+      # authoritative PHPUnit gate. It was even continue-on-error, so it gated
+      # nothing. Removed so this workflow only does what it exists for — the
+      # browser (Dusk) tests — cutting ~94 min/run. (Bonus: it also sidesteps the
+      # pre-existing ContentFieldPackageIntegrationTest Closure::__set_state()
+      # boot artifact that only manifests in this runner.)
       - name: Remove screenshot layout test
         run: |
           rm -f userfiles/templates/big/src/tests/Browser/BigScreenshotLayoutsTest.php
