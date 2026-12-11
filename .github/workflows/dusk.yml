@@ -131,47 +131,52 @@ jobs:
       # net::ERR_CONNECTION_REFUSED on http://127.0.0.1:8000. Redirect its output
       # to a log so a boot crash is diagnosable (the storage-logs upload below
       # captures storage/logs) instead of surfacing only as a refused connection.
-      - name: Run Laravel Server
+      #
+      # Start the server, wait for it, and run the suite in ONE step. A server
+      # backgrounded in its own step is unreliable on GitHub Actions — the runner
+      # can tear down the step's process tree when the step ends, so by the test
+      # step the server is gone (symptom: the previous split produced an EMPTY
+      # dusk-serve.log and net::ERR_CONNECTION_REFUSED on every test). Keeping it
+      # in the same shell as the tests guarantees it stays up for their duration.
+      # `--quiet` is dropped so startup/boot-error output lands in the log.
+      #
+      # Readiness: a plain curl (no -f) returns 0 for ANY HTTP response, so it
+      # distinguishes "server up" (even a 500 page) from ERR_CONNECTION_REFUSED
+      # (connection refused → curl non-zero). If it never comes up, print the
+      # server log and fail clearly here instead of 250 opaque browser failures.
+      #
+      # The `--group`/`--exclude-group` split (Phase-9: palette group as a discrete
+      # red step) was removed: `php artisan dusk --group=...` fails here with
+      # "The --group option does not exist." (laravel/dusk's ignoreValidationErrors()
+      # isn't honored for unknown options in this Laravel 13 / Symfony 7 setup; `--`
+      # mis-parses it into a test path and PHPUnit's CLI takes only one positional
+      # path). Run the full configured suite in one `php artisan dusk`; palette
+      # regressions still surface and the `if: failure()` screenshot uploads below
+      # (load-bearing for blank-swatch regressions) still fire.
+      - name: Run Dusk Tests
         run: |
           mkdir -p storage/logs
-          php artisan serve-test-code-coverage --ansi --env=testing --no-interaction --quiet \
+          chmod -R 0755 vendor/laravel/dusk/bin/
+          php artisan serve-test-code-coverage --ansi --env=testing --no-interaction \
             > storage/logs/dusk-serve.log 2>&1 &
-      # Gate the browser tests on the server actually accepting connections. A
-      # plain curl (no -f) returns 0 for ANY HTTP response, so this distinguishes
-      # "server up" (even a 500 page) from ERR_CONNECTION_REFUSED (connection
-      # refused → curl non-zero). If it never comes up, print the server log and
-      # fail here with a clear message instead of 250 opaque browser failures.
-      - name: Wait for the test server
-        run: |
+          SERVER_PID=$!
+          up=0
           for i in $(seq 1 45); do
             if curl -s -o /dev/null http://127.0.0.1:8000/; then
-              echo "test server responding after $((i*2))s"
-              exit 0
+              echo "test server responding after $((i*2))s"; up=1; break
+            fi
+            # Bail early if the server process already died.
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "::error::test server process exited during startup"; break
             fi
             sleep 2
           done
-          echo "::error::test server never came up on 127.0.0.1:8000"
-          echo "---- tail storage/logs/dusk-serve.log ----"
-          tail -n 100 storage/logs/dusk-serve.log || true
-          exit 1
-      # Run the full configured Dusk browser suite (phpunit.dusk.xml),
-      # palette tests included.
-      #
-      # This was previously split into a `--group=color-palettes` step and an
-      # `--exclude-group=color-palettes` step (Phase-9: surface palette
-      # regressions as a discrete red step). But `php artisan dusk` in this
-      # Laravel 13 / Symfony 7 setup rejects `--group`/`--exclude-group` with
-      # "The --group option does not exist." — laravel/dusk's
-      # ignoreValidationErrors() is not honored for unknown options here, so the
-      # step failed before running a single test and SKIPPED the whole browser
-      # suite. (The `--` separator mis-parses the option into a test path, and
-      # PHPUnit's CLI takes only one positional path so a globbed file list won't
-      # substitute.) Run the suite as one step so the browser tests actually run;
-      # palette regressions still surface here and the `if: failure()` screenshot
-      # uploads below (load-bearing for blank-swatch regressions) still fire.
-      - name: Run Dusk Tests
-        run: |
-          chmod -R 0755 vendor/laravel/dusk/bin/
+          if [ "$up" != 1 ]; then
+            echo "::error::test server never came up on 127.0.0.1:8000"
+            echo "---- tail storage/logs/dusk-serve.log ----"
+            tail -n 100 storage/logs/dusk-serve.log || true
+            exit 1
+          fi
           php artisan dusk
       # Artifact names include the PHP version + workflow run-attempt
       # so re-runs don't collide with earlier uploads (v4 errors on
