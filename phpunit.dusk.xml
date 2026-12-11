@@ -245,13 +245,16 @@
             <file>./tests/Browser/LiveEditColorPalettePastelDreamTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePickerKeyboardNavTest.php</file>
         </testsuite>
-        <!-- Browser-12: the back half of the old Browser-09. Browser-09 bundled
-             ~37 slow LiveEditColorPalette* tests (each loads the full live-edit
-             canvas) plus LiveEditColorPaletteLayoutMatrixTest (~11m), which
-             together exceeded the 40m per-suite cap (timed out at 2400s). Split
-             here (ONLY this bucket, leaving every other Browser-NN untouched) so
-             each half is ~18m and the chunk round-robin runs them in different
-             jobs. -->
+        <!-- Browser-12 + Browser-13: the back half of the old Browser-09, split
+             AGAIN. Browser-09 bundled ~37 slow LiveEditColorPalette* tests (each
+             loads the full live-edit canvas) plus LiveEditColorPaletteLayoutMatrixTest
+             (~11m). The first split gave Browser-09 (front 15 files, passed ~17m)
+             and Browser-12 (back 22 files) — but Browser-12 STILL timed out at the
+             40m cap (2400s, exit 124): at ~1.8m/palette-test, 22 files > 40m. So
+             Browser-12's 22 files are split 11/11 into Browser-12 + Browser-13 so
+             each is ~20m, and the chunk round-robin runs them in different jobs.
+             Leave every other Browser-NN byte-identical so LiveAdminFullWebsiteCreationWorkflowTest
+             stays in Browser-08 (reordering it regressed it before). -->
         <testsuite name="Browser-12">
             <file>./tests/Browser/LiveEditColorPalettePickerSwatchCountTest.php</file>
             <file>./tests/Browser/LiveEditColorPalettePickerSwatchLabelsTest.php</file>
@@ -264,6 +267,8 @@
             <file>./tests/Browser/LiveEditColorPaletteSkinMatrixNoLeakTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSkinMatrixTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSunsetBoulevardTest.php</file>
+        </testsuite>
+        <testsuite name="Browser-13">
             <file>./tests/Browser/LiveEditColorPaletteSwitchNoBleedTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteSwitchSaveReloadTest.php</file>
             <file>./tests/Browser/LiveEditColorPaletteTemplateSwitchRoundTripTest.php</file>
