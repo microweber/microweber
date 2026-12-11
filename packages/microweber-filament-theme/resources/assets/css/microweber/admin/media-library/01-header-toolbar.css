@@ -10,6 +10,16 @@
   flex-direction: column;
   gap: 0;
   min-height: 0;
+  /* task-2026-12-11 — paint the media-library ROOT (and let it fill its host).
+     The toolbar and the root itself were transparent, so in a dark host — the
+     Live Edit "Select image" iframe/modal — the dark chrome showed THROUGH the
+     toolbar band and the area around the panels as black bars, while the panels
+     (which carry their own --mw-bg-surface) stayed light. Painting the root with
+     the page token covers the host behind it. On the standalone /admin/media
+     page this matches the Filament page background (.fi-main uses the same
+     token), so it is a no-op there. */
+  background: var(--mw-bg-page);
+  min-height: 100%;
 }
 
 /* --- Toolbar --- */
