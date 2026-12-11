@@ -127,6 +127,33 @@ jobs:
             --default-content=default \
             --template=bootstrap \
             --no-interaction
+      # Flush the content cache + ensure a homepage so the storefront `/` renders.
+      # Content queries (ContentRepository::getByParams → homepage()) go through a
+      # TAGGED cache (->tags(['repositories', ...])->remember(...), see
+      # AbstractRepository::cacheCallback). The install can leave a stale empty
+      # homepage() entry in the taggable FILE store — which `php artisan
+      # cache:clear` does NOT flush — so the Dusk server resolves homepage()=empty
+      # and `/` shows the "Page is not found" fallback (no <title>/meta), failing
+      # LiveAdminModuleSeoSmokeTest. Flush the taggable file cache explicitly, then
+      # (re)ensure a published homepage and print diagnostics so a future
+      # regression here is self-evident in the log.
+      - name: Flush content cache and ensure a homepage
+        run: |
+          php artisan cache:clear-taggable-file || true
+          php artisan cache:clear || true
+          php artisan tinker --execute='
+            if (! \Modules\Content\Models\Content::where("is_home", 1)->where("is_active", 1)->exists()) {
+                save_content(["title" => "Home", "url" => "home", "content_type" => "page", "subtype" => "static", "is_active" => 1, "is_home" => 1]);
+                echo "homepage created" . PHP_EOL;
+            } else {
+                echo "homepage already present" . PHP_EOL;
+            }
+          '
+          php artisan cache:clear-taggable-file || true
+          php artisan tinker --execute='
+            $hp = app()->content_manager->homepage();
+            echo "homepage() resolves: " . (empty($hp) ? "EMPTY (storefront / will 404)" : ("id=" . $hp["id"] . " url=" . $hp["url"])) . PHP_EOL;
+          '
       # Start the test server AFTER the sqlite DB + .env.dusk are in place (step
       # above). It previously started much earlier — before the DB existed and
       # before `cp .env.dusk .env` — so it served the wrong env with no database
