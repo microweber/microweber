@@ -179,8 +179,14 @@ body.fi-panel-admin .fi-sc-section-ctn {
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.625rem 1.25rem;
-    background-color: #0d6efd;
-    color: #fff !important;
+    /* Match the old-admin soft-blue "+ Add X" CTA (see the authoritative rule in
+       filament/support/button/theme.css): light-blue fill + navy ink. The former
+       solid-blue (#0d6efd) fill + WHITE text clashed with that theme rule — the
+       theme won the background (soft blue, via !important) while this rule's
+       `color:#fff !important` won the text, leaving white text on a light-blue
+       pill = invisible. Keep both in sync: soft-blue fill, navy ink. */
+    background-color: #e1edf8;
+    color: #182433 !important;
     border-radius: 0.5rem;
     font-weight: 500;
     font-size: 0.9375rem;
@@ -192,18 +198,18 @@ body.fi-panel-admin .fi-sc-section-ctn {
 }
 .mw-table-empty-cta:hover,
 .mw-table-empty-cta:focus-visible {
-    background-color: #0b5ed7;
-    color: #fff !important;
+    background-color: #cfe0f5;
+    color: #182433 !important;
     text-decoration: none;
     transform: translateY(-1px);
 }
 .mw-table-empty-cta:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid #0d6efd;
     outline-offset: 2px;
 }
 .mw-table-empty-cta:active {
     transform: translateY(0);
-    background-color: #0a58ca;
+    background-color: #cfe0f5;
 }
 .mw-table-empty-cta-wrap {
     margin-top: 0.5rem;
