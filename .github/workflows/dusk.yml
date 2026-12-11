@@ -127,27 +127,6 @@ jobs:
             --default-content=default \
             --template=bootstrap \
             --no-interaction
-      # Ensure a published homepage exists. `--default-content=default` imports
-      # the readymade under Templates/default, which is NOT committed to the repo
-      # (0 tracked files), so on CI's fresh checkout the install creates NO
-      # homepage and the storefront `/` renders the bare "Page is not found"
-      # fallback (no <title>/meta). Tests that probe `/` or
-      # app()->content_manager->homepage() — LiveAdminModuleSeoSmokeTest,
-      # LiveEditAddPostFromHomepageTest, … — then fail against an empty site.
-      # save_content() is the canonical create path (sets url/content_body +
-      # busts caches); create a minimal active homepage if none exists so `/`
-      # routes through the Bootstrap template like a real install.
-      - name: Ensure a published homepage exists
-        run: |
-          php artisan tinker --execute='
-            if (! \Modules\Content\Models\Content::where("is_home", 1)->where("is_active", 1)->exists()) {
-                $id = save_content(["title" => "Home", "url" => "home", "content_type" => "page", "subtype" => "static", "is_active" => 1, "is_home" => 1]);
-                echo "homepage created: " . $id . PHP_EOL;
-            } else {
-                echo "homepage already present" . PHP_EOL;
-            }
-          '
-          php artisan cache:clear || true
       # Start the test server AFTER the sqlite DB + .env.dusk are in place (step
       # above). It previously started much earlier — before the DB existed and
       # before `cp .env.dusk .env` — so it served the wrong env with no database
