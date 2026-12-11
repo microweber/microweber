@@ -148,11 +148,24 @@ for suite in "${SUITES[@]}"; do
         continue
     fi
 
-    if php artisan dusk; then
+    # Cap each suite's wall-clock with `timeout` so ONE hung test (a Dusk
+    # waitFor that never resolves) can't stall the whole chunk until GitHub's
+    # 6-hour job limit — it also withholds the screenshot/console artifacts we
+    # need to diagnose, since those upload only after the step ends. On timeout,
+    # SIGTERM the run, then SIGKILL 30s later if it ignores TERM; exit 124 marks
+    # it. A healthy ≤40-method suite finishes in a few minutes, so DUSK_SUITE_
+    # TIMEOUT (default 1500s/25m) is a generous ceiling, overridable per env.
+    SUITE_TIMEOUT="${DUSK_SUITE_TIMEOUT:-1500}"
+    if timeout --signal=TERM --kill-after=30 "$SUITE_TIMEOUT" php artisan dusk; then
         RESULTS+=("PASS: $suite")
     else
         EXIT_CODE=$?
-        RESULTS+=("FAIL: $suite (exit code: $EXIT_CODE)")
+        if [ "$EXIT_CODE" -eq 124 ] || [ "$EXIT_CODE" -eq 137 ]; then
+            RESULTS+=("FAIL: $suite (TIMED OUT after ${SUITE_TIMEOUT}s, exit $EXIT_CODE)")
+            echo "::error::Dusk suite '$suite' timed out after ${SUITE_TIMEOUT}s and was killed"
+        else
+            RESULTS+=("FAIL: $suite (exit code: $EXIT_CODE)")
+        fi
         FAILED=1
     fi
 
