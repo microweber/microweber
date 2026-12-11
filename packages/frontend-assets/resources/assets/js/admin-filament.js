@@ -116,15 +116,26 @@ export class AdminFilament extends BaseComponent {
         }
 
         // Intercept Escape key — only when a modal is open and has dirty data.
-        document.addEventListener('keydown', function (e) {
+        // Listen on WINDOW in the capture phase (not document): Filament v5's
+        // modal registers its own Escape-close at window-capture, which fires
+        // BEFORE a document-capture listener — so the previous document-level
+        // guard ran too late (confirm() was called and returned false, yet the
+        // modal still closed, losing the user's typed data). Because this guard
+        // is installed once at page load, before any modal mounts, it registers
+        // ahead of Filament's per-modal window listener and fires first; a
+        // stopImmediatePropagation() then prevents BOTH Filament's close and any
+        // other same-target listener. (closeModalByEscaping(false) on the action
+        // is a secondary defense that v5 does not reliably honor for these
+        // live-edit action modals — this guard is the dependable one.)
+        window.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
             var modal = document.querySelector('.fi-modal-window:not([hidden])');
             if (!modal || !modalHasDirtyData(modal)) return;
             if (!confirm('You have unsaved changes. Close this form and lose your work?')) {
-                e.stopPropagation();
+                e.stopImmediatePropagation();
                 e.preventDefault();
             }
-        }, true);  // capture phase so we fire before Alpine/Livewire close handlers
+        }, true);  // window + capture so we fire BEFORE Filament's window-capture close
 
         // Intercept modal close-X and Cancel button clicks.
         document.addEventListener('click', function (e) {
