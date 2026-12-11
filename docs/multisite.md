@@ -38,7 +38,7 @@ does **not** exist, the app falls back to the default environment
 
 Environment detection alone only swaps the **database** (via `.env.<domain>`).
 Cache, sessions and media/userfiles used to be shared across every domain. The
-[`microweber-packages/multisite`](../packages/microweber-multisite) package
+`packages/microweber-multisite` package
 closes that gap. It depends on the env-writer package and is a standalone
 Laravel package (usable in a clean Laravel app as a PoC).
 
