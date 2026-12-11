@@ -60,6 +60,17 @@ class Big2LayoutSkinPreviewSmokeTest extends DuskTestCase
     #[Test]
     public function every_big2_layout_skin_renders_without_a_server_error(): void
     {
+        // Templates/Big2 is gitignored (.gitignore) — a premium "2" template
+        // kept out of the repo — so it is ABSENT on CI's fresh checkout and the
+        // skin corpus is empty there. This smoke is meaningless without a corpus
+        // to walk, so skip (not fail) when the template isn't installed.
+        if (!is_dir(base_path('Templates/Big2/resources/views/modules/layouts/templates'))) {
+            $this->markTestSkipped(
+                'Big2 template is not installed (Templates/Big2 is gitignored '
+                . 'and absent on CI); no layout-skin corpus to walk.'
+            );
+        }
+
         $skinFiles = $this->findBig2LayoutSkins();
         $this->assertNotEmpty(
             $skinFiles,

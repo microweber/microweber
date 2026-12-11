@@ -362,6 +362,19 @@ class Big2UserFlowFullPageTest extends DuskTestCase
 
     private function ensureBig2Active(): void
     {
+        // Templates/Big2 is gitignored (.gitignore) — one of the premium "2"
+        // templates kept out of the repo — so it is ABSENT on CI's fresh
+        // checkout. This full-flow test needs Big2's template files to render
+        // the live-edit canvas (without them current_template=Big2 falls back
+        // and the seeded .bigflow-edit-* regions never mount → NO_ELEMENT).
+        // Skip rather than fail when the corpus isn't installed.
+        if (!is_dir(base_path('Templates/Big2'))) {
+            $this->markTestSkipped(
+                'Big2 template is not installed (Templates/Big2 is gitignored '
+                . 'and absent on CI); the full live-edit flow needs its files.'
+            );
+        }
+
         $row = DB::table('options')
             ->where('option_key', 'current_template')
             ->where('option_group', 'template')
