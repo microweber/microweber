@@ -110,25 +110,45 @@ class LiveEditLayoutPickerIframeBodyTest extends DuskTestCase
             throw new \RuntimeException('openPicker: picker dialog never opened');
         }
 
-        for ($i = 0; $i < 30; $i++) {
+        // The picker virtualizes/lazy-mounts cards: iframes mount (and set
+        // their preview src) only as cards scroll into view. Returning as soon
+        // as the FIRST iframe appeared meant selectSampleIframes() often saw
+        // fewer than SAMPLE_SIZE non-skin-1 iframes (the fail-picker screenshot
+        // shows the lower cards still spinning), so assertCount(SAMPLE_SIZE)
+        // flaked with "got 4". Scroll the last card into view each tick to
+        // trigger the next lazy batch and wait until at least SAMPLE_SIZE
+        // non-skin-1 iframes (with a src) are mounted. ~40 * 500ms ≈ 20s budget.
+        for ($i = 0; $i < 40; $i++) {
             $counts = $browser->script("
-                return {
-                    iframes: document.querySelectorAll(
-                        '.mw-le-layouts-dialog iframe.layout-preview-iframe'
-                    ).length,
-                    cards: document.querySelectorAll(
-                        '.mw-le-layouts-dialog .modules-list-block-item, '
-                        + '.mw-le-layouts-dialog .modules-list-block-item-masonry'
-                    ).length
-                };
+                var iframes = Array.from(document.querySelectorAll(
+                    '.mw-le-layouts-dialog iframe.layout-preview-iframe'
+                ));
+                var nonSkin1 = 0;
+                for (var i = 0; i < iframes.length; i++) {
+                    var src = iframes[i].getAttribute('src') || '';
+                    var m = src.match(/[?&]template=([^&]+)/);
+                    var tpl = m ? decodeURIComponent(m[1]) : '';
+                    if (src.length > 0 && tpl && tpl !== 'skin-1') nonSkin1++;
+                }
+                var cards = document.querySelectorAll(
+                    '.mw-le-layouts-dialog .modules-list-block-item, '
+                    + '.mw-le-layouts-dialog .modules-list-block-item-masonry'
+                );
+                // Nudge the last mounted card into view to trigger the next
+                // lazy-mount batch.
+                if (cards.length) {
+                    try { cards[cards.length - 1].scrollIntoView({ block: 'end' }); } catch (e) {}
+                }
+                return { total: iframes.length, nonSkin1: nonSkin1, cards: cards.length };
             ");
-            $iframes = (int)(($counts[0] ?? [])['iframes'] ?? 0);
-            $cards   = (int)(($counts[0] ?? [])['cards']   ?? 0);
-            if ($iframes > 0) {
+            $total    = (int)(($counts[0] ?? [])['total']    ?? 0);
+            $nonSkin1 = (int)(($counts[0] ?? [])['nonSkin1'] ?? 0);
+            $cards    = (int)(($counts[0] ?? [])['cards']    ?? 0);
+            if ($nonSkin1 >= self::SAMPLE_SIZE) {
                 $browser->pause(800);
                 return;
             }
-            if ($cards > 0 && $i >= 4) {
+            if ($total === 0 && $cards > 0 && $i >= 4) {
                 // All layout cards use static screenshot images — the empty
                 // skin-1 fallback regression only manifests when iframes are
                 // present; skip for this template.
@@ -140,8 +160,11 @@ class LiveEditLayoutPickerIframeBodyTest extends DuskTestCase
             }
             $browser->pause(500);
         }
-        $browser->screenshot('fail-picker-iframe-body-no-iframes');
-        throw new \RuntimeException('openPicker: no iframes rendered within 15s');
+        $browser->screenshot('fail-picker-iframe-body-not-enough-iframes');
+        throw new \RuntimeException(
+            'openPicker: fewer than ' . self::SAMPLE_SIZE
+            . ' non-skin-1 iframes mounted within ~20s'
+        );
     }
 
     /**

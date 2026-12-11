@@ -138,25 +138,39 @@ class LiveEditLayoutPickerPreviewUrlTest extends DuskTestCase
         // (screenshot images are served without template query params).
         // In that case we wait a bit then check whether any cards
         // appeared; if cards rendered but have no iframes, skip.
-        for ($i = 0; $i < 30; $i++) {
+        // The picker virtualizes/lazy-mounts cards: iframes mount only as cards
+        // scroll into view. Returning as soon as the FIRST iframe appeared meant
+        // collectIframeReport() often saw fewer than MIN_IFRAMES_EXPECTED (the
+        // fail screenshot shows lower cards still spinning), so the
+        // assertGreaterThanOrEqual(MIN_IFRAMES_EXPECTED) flaked with "observed:
+        // 4". Scroll the last card into view each tick to trigger the next lazy
+        // batch and wait until at least MIN_IFRAMES_EXPECTED iframes are mounted.
+        // ~40 * 500ms ≈ 20s budget.
+        for ($i = 0; $i < 40; $i++) {
             $counts = $browser->script("
+                var cards = document.querySelectorAll(
+                    '.mw-le-layouts-dialog .modules-list-block-item, '
+                    + '.mw-le-layouts-dialog .modules-list-block-item-masonry'
+                );
+                // Nudge the last mounted card into view to trigger the next
+                // lazy-mount batch.
+                if (cards.length) {
+                    try { cards[cards.length - 1].scrollIntoView({ block: 'end' }); } catch (e) {}
+                }
                 return {
                     iframes: document.querySelectorAll(
                         '.mw-le-layouts-dialog iframe.layout-preview-iframe'
                     ).length,
-                    cards: document.querySelectorAll(
-                        '.mw-le-layouts-dialog .modules-list-block-item, '
-                        + '.mw-le-layouts-dialog .modules-list-block-item-masonry'
-                    ).length
+                    cards: cards.length
                 };
             ");
             $iframes = (int)(($counts[0] ?? [])['iframes'] ?? 0);
             $cards   = (int)(($counts[0] ?? [])['cards']   ?? 0);
-            if ($iframes > 0) {
+            if ($iframes >= self::MIN_IFRAMES_EXPECTED) {
                 $browser->pause(800);
                 return;
             }
-            if ($cards > 0 && $i >= 4) {
+            if ($iframes === 0 && $cards > 0 && $i >= 4) {
                 // Cards are rendered but all use static screenshots — skip
                 // the iframe regression guard for this template.
                 $this->markTestSkipped(
@@ -167,9 +181,10 @@ class LiveEditLayoutPickerPreviewUrlTest extends DuskTestCase
             }
             $browser->pause(500);
         }
-        $browser->screenshot('fail-layout-picker-no-iframes');
+        $browser->screenshot('fail-layout-picker-not-enough-iframes');
         throw new \RuntimeException(
-            'openPicker: no preview iframes rendered within 15s — picker is either empty or all items ship with static screenshots'
+            'openPicker: fewer than ' . self::MIN_IFRAMES_EXPECTED
+            . ' preview iframes mounted within ~20s — picker is either empty or all items ship with static screenshots'
         );
     }
 
