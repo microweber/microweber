@@ -11,19 +11,23 @@ jobs:
     # Backstop only: run-dusk.sh already caps each suite at DUSK_SUITE_TIMEOUT
     # (25m) so one hung test can't stall a chunk. This guards the pathological
     # case (a hang outside a suite, e.g. the server-start loop) from burning to
-    # GitHub's default 6-hour job limit. 5 suites × 25m + build ≈ 135m worst case.
+    # GitHub's default 6-hour job limit. With 8 chunks a job runs 2-3 suites, so
+    # 3 × 25m + build ≈ 90m worst case; 150m leaves generous headroom.
     timeout-minutes: 150
     env:
       COMPOSER_ALLOW_SUPERUSER: 1
     # Run the Dusk suites in parallel chunks (run-dusk.sh --chunk I N balances
-    # phpunit.dusk.xml's suites round-robin across N jobs). fail-fast:false so a
-    # failure in one chunk doesn't cancel the others.
+    # phpunit.dusk.xml's suites round-robin across N jobs). 8 chunks keeps each
+    # job small (2-3 suites) so the heavy Browser-NN suites spread out and no
+    # single chunk runs long — the 4-chunk layout put several heavy suites on one
+    # job that ran 1h30m. fail-fast:false so one chunk's failure doesn't cancel
+    # the others.
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
         php-versions: [ '8.4' ]
-        chunk: [ 1, 2, 3, 4 ]
+        chunk: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -154,7 +158,7 @@ jobs:
       # Symfony 7 setup (laravel/dusk's ignoreValidationErrors() isn't honored).
       # The `if: failure()` screenshot uploads below (load-bearing for blank-swatch
       # regressions) still fire.
-      - name: Run Dusk Tests (chunk ${{ matrix.chunk }}/4)
+      - name: Run Dusk Tests (chunk ${{ matrix.chunk }}/8)
         run: |
           mkdir -p storage/logs
           chmod -R 0755 vendor/laravel/dusk/bin/
@@ -189,7 +193,7 @@ jobs:
             tail -n 100 storage/logs/dusk-serve.log || true
             exit 1
           fi
-          bash run-dusk.sh --chunk ${{ matrix.chunk }} 4
+          bash run-dusk.sh --chunk ${{ matrix.chunk }} 8
       # Artifact names include the PHP version + workflow run-attempt
       # so re-runs don't collide with earlier uploads (v4 errors on
       # duplicate names). Screenshots are the primary signal for
