@@ -213,14 +213,16 @@ abstract class DuskTestCase extends BaseTestCase
         $arguments[] = '--ash-no-nudges';
 
 
-        $options = (new ChromeOptions)->addArguments(collect($arguments)
-            ->unless($this->hasHeadlessDisabled(), function ($items) use ($arguments) {
-                if (getenv('GITHUB_RUN_NUMBER')) {
-                    $arguments[] = '--headless';
-                }
-                return $items->merge($arguments);
+        // Add --headless on CI (unless explicitly disabled). The previous
+        // `collect($arguments)->unless(...)->merge($arguments)` form merged the
+        // whole argument list into itself, so EVERY Chrome flag was passed TWICE
+        // (two --user-data-dir, two --crash-dumps-dir, …) — visible as duplicated
+        // args in the /session capabilities. Build the list once instead.
+        if (!$this->hasHeadlessDisabled() && getenv('GITHUB_RUN_NUMBER')) {
+            $arguments[] = '--headless';
+        }
 
-            })->all());
+        $options = (new ChromeOptions)->addArguments($arguments);
 
         $options->setExperimentalOption('prefs', [
             'download.default_directory' => storage_path('temp'),
@@ -423,7 +425,18 @@ abstract class DuskTestCase extends BaseTestCase
             $this->resetSharedBrowserState();
         }
 
-        return parent::createBrowsersFor($callback);
+        try {
+            return parent::createBrowsersFor($callback);
+        } catch (\Throwable $e) {
+            // Session creation itself failed (e.g. "session not created: Chrome
+            // instance exited") — no live browser was stored, so the dead-session
+            // check above can't catch it on later tests and one bad Chrome launch
+            // would cascade into every remaining test failing. Kill stale chrome,
+            // wipe + rotate the profile, restart chromedriver, and retry once so
+            // the run recovers instead of going all-red after a single bad launch.
+            $this->resetSharedBrowserState();
+            return parent::createBrowsersFor($callback);
+        }
     }
 
     /**

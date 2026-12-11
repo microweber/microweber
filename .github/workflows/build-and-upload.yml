@@ -70,7 +70,13 @@ jobs:
           sed -i 's/APP_ENV=local/APP_ENV=testing/g' .env
           sed -i 's/APP_ENV=production/APP_ENV=testing/g' .env
       - name: Test before build
-        run: composer test
+        # Use run-tests.sh (each suite in its own process), NOT `composer test`
+        # (= `php artisan test`, the whole ~12k-test suite in ONE process). The
+        # single process hits the ~6MB/test memory leak and OOMs at scale, which
+        # also pollutes unrelated tests — ~272 spurious failures while the exact
+        # same code is green under run-tests.sh (the PHP Tests workflow). This
+        # matches the isolation the main PHP test workflow already uses.
+        run: bash run-tests.sh
       
       - name: Upload Laravel error logs on failure
         if: failure()
