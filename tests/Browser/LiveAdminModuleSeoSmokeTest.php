@@ -2,6 +2,7 @@
 
 namespace Tests\Browser;
 
+use Illuminate\Support\Facades\DB;
 use Laravel\Dusk\Browser;
 use Modules\Seo\Services\SeoMetadataService;
 use PHPUnit\Framework\Attributes\Test;
@@ -65,6 +66,9 @@ class LiveAdminModuleSeoSmokeTest extends DuskTestCase
 
     private const STOREFRONT_PATH = '/';
 
+    /** Id of the published page this smoke seeds + probes; cleaned up in tearDown. */
+    private ?int $seededPageId = null;
+
     private const REQUIRED_METADATA_KEYS = [
         'title',
         'description',
@@ -94,18 +98,54 @@ class LiveAdminModuleSeoSmokeTest extends DuskTestCase
         // Use the already-running dev server.
     }
 
+    protected function tearDown(): void
+    {
+        // Remove the storefront page this smoke seeded so it doesn't leak.
+        if ($this->seededPageId !== null) {
+            DB::table('content')->where('id', $this->seededPageId)->delete();
+            $this->seededPageId = null;
+        }
+
+        parent::tearDown();
+    }
+
     #[Test]
     public function seo_storefront_renders_meta_and_service_round_trips_default_envelope(): void
     {
-        $this->browse(function (Browser $browser): void {
+        // Seed a published storefront page and probe IT rather than `/`.
+        // The storefront root `/` resolves via content_manager->homepage(),
+        // which on a fresh install (no default-content homepage, e.g. CI)
+        // returns empty — the FrontendController then emits the bare
+        // "Page is not found" echo (NO master layout, so NO generator meta),
+        // and the head-pipeline probe below has nothing to find. Any real
+        // published page renders the template master layout with the
+        // unconditional `generator` tag, which is exactly the SEO-head
+        // surface this smoke is asserting. (A seeded page renders reliably
+        // on CI — the same path LiveAdminFullWebsiteCreationWorkflowTest's
+        // stage_8 public-render assertions exercise.)
+        $slug = 'seo-smoke-' . substr(md5(microtime(true) . mt_rand()), 0, 10);
+        $this->seededPageId = (int) DB::table('content')->insertGetId([
+            'title' => 'SEO smoke storefront',
+            'content_type' => 'page',
+            'subtype' => 'static',
+            'url' => $slug,
+            'is_active' => 1,
+            'is_home' => 0,
+            'content' => '<h1>SEO smoke storefront</h1>',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $storefrontPath = '/' . $slug;
+
+        $this->browse(function (Browser $browser) use ($storefrontPath): void {
             $this->loginAsAdmin($browser);
 
-            // Signals #1 + #3 — full page-OK probe of the public
-            // storefront `/` (the canonical surface where every
-            // SEO meta tag the module emits is operator-visible).
+            // Signals #1 + #3 — full page-OK probe of a public storefront
+            // page (the canonical surface where every SEO meta tag the
+            // module emits is operator-visible).
             $this->assertPageSmokeOk(
                 $browser,
-                self::STOREFRONT_PATH,
+                $storefrontPath,
                 'storefront SEO meta surface',
             );
 
