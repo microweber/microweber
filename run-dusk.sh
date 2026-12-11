@@ -71,7 +71,25 @@ if [ "${1:-}" = "--list" ]; then
     exit 0
 fi
 
-if [ $# -gt 0 ]; then
+# --chunk INDEX TOTAL — run the INDEX-th of TOTAL balanced chunks of ALL_SUITES
+# (round-robin, so chunks stay balanced and adding suites auto-distributes).
+# Used by the Dusk workflow matrix to run the suites in parallel jobs.
+if [ "${1:-}" = "--chunk" ]; then
+    IDX="${2:?--chunk needs INDEX}"
+    TOTAL="${3:?--chunk needs TOTAL}"
+    SUITES=()
+    i=0
+    for suite in "${ALL_SUITES[@]}"; do
+        if [ $(( i % TOTAL + 1 )) -eq "$IDX" ]; then
+            SUITES+=("$suite")
+        fi
+        i=$(( i + 1 ))
+    done
+    if [ ${#SUITES[@]} -eq 0 ]; then
+        echo "chunk $IDX/$TOTAL has no suites — nothing to do"
+        exit 0
+    fi
+elif [ $# -gt 0 ]; then
     SUITES=("$@")
 else
     SUITES=("${ALL_SUITES[@]}")
@@ -104,7 +122,21 @@ for suite in "${SUITES[@]}"; do
     echo "--- Running Dusk suite: $suite ---"
     cleanup_chrome
 
-    if php artisan dusk --testsuite="$suite"; then
+    # `php artisan dusk --testsuite=…` does NOT work here: laravel/dusk's
+    # ignoreValidationErrors() is not honored for unknown options under
+    # Laravel 13 / Symfony 7, so --testsuite (like --group) errors with
+    # "The --testsuite option does not exist." PHPUnit accepts positional
+    # file/dir paths though, and `php artisan dusk <path> …` forwards them, so
+    # resolve the suite to its paths (from phpunit.dusk.xml) and pass them
+    # positionally.
+    mapfile -t SUITE_PATHS < <(php scripts/dusk-suite-paths.php "$suite")
+    if [ ${#SUITE_PATHS[@]} -eq 0 ]; then
+        RESULTS+=("SKIP: $suite (no paths resolved)")
+        echo "--- Dusk suite $suite: no paths, skipped ---"
+        continue
+    fi
+
+    if php artisan dusk "${SUITE_PATHS[@]}"; then
         RESULTS+=("PASS: $suite")
     else
         EXIT_CODE=$?

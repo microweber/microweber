@@ -10,11 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     env:
       COMPOSER_ALLOW_SUPERUSER: 1
+    # Run the Dusk suites in parallel chunks (run-dusk.sh --chunk I N balances
+    # phpunit.dusk.xml's suites round-robin across N jobs). fail-fast:false so a
+    # failure in one chunk doesn't cancel the others.
     strategy:
-      fail-fast: true
-      max-parallel: 1
+      fail-fast: false
+      max-parallel: 4
       matrix:
         php-versions: [ '8.4' ]
+        chunk: [ 1, 2, 3, 4 ]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,15 +138,16 @@ jobs:
       # (connection refused → curl non-zero). If it never comes up, print the
       # server log and fail clearly here instead of 250 opaque browser failures.
       #
-      # The `--group`/`--exclude-group` split (Phase-9: palette group as a discrete
-      # red step) was removed: `php artisan dusk --group=...` fails here with
-      # "The --group option does not exist." (laravel/dusk's ignoreValidationErrors()
-      # isn't honored for unknown options in this Laravel 13 / Symfony 7 setup; `--`
-      # mis-parses it into a test path and PHPUnit's CLI takes only one positional
-      # path). Run the full configured suite in one `php artisan dusk`; palette
-      # regressions still surface and the `if: failure()` screenshot uploads below
-      # (load-bearing for blank-swatch regressions) still fire.
-      - name: Run Dusk Tests
+      # run-dusk.sh runs each phpunit.dusk.xml suite in its OWN `php artisan dusk`
+      # process (clean Chrome per suite — mixing DuskTestCase bases in one process
+      # corrupts Chrome and cascades failures). `--chunk I N` balances the suites
+      # round-robin across this matrix's N parallel jobs. It resolves each suite to
+      # its files/dirs and passes them POSITIONALLY, because
+      # `php artisan dusk --testsuite=…`/`--group=…` error with "option does not
+      # exist" (laravel/dusk's ignoreValidationErrors() isn't honored for unknown
+      # options under Laravel 13 / Symfony 7). The `if: failure()` screenshot
+      # uploads below (load-bearing for blank-swatch regressions) still fire.
+      - name: Run Dusk Tests (chunk ${{ matrix.chunk }}/4)
         run: |
           mkdir -p storage/logs
           chmod -R 0755 vendor/laravel/dusk/bin/
@@ -174,7 +179,7 @@ jobs:
             tail -n 100 storage/logs/dusk-serve.log || true
             exit 1
           fi
-          php artisan dusk
+          bash run-dusk.sh --chunk ${{ matrix.chunk }} 4
       # Artifact names include the PHP version + workflow run-attempt
       # so re-runs don't collide with earlier uploads (v4 errors on
       # duplicate names). Screenshots are the primary signal for
@@ -192,7 +197,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots-php${{ matrix.php-versions }}-attempt${{ github.run_attempt }}
+          name: screenshots-php${{ matrix.php-versions }}-chunk${{ matrix.chunk }}-attempt${{ github.run_attempt }}
           path: tests/Browser/screenshots
           if-no-files-found: warn
           retention-days: 14
@@ -200,7 +205,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: console-php${{ matrix.php-versions }}-attempt${{ github.run_attempt }}
+          name: console-php${{ matrix.php-versions }}-chunk${{ matrix.chunk }}-attempt${{ github.run_attempt }}
           path: tests/Browser/console
           if-no-files-found: warn
           retention-days: 14
@@ -208,7 +213,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: storage-logs-php${{ matrix.php-versions }}-attempt${{ github.run_attempt }}
+          name: storage-logs-php${{ matrix.php-versions }}-chunk${{ matrix.chunk }}-attempt${{ github.run_attempt }}
           path: storage/logs
           if-no-files-found: warn
           retention-days: 14
@@ -216,7 +221,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: config-php${{ matrix.php-versions }}-attempt${{ github.run_attempt }}
+          name: config-php${{ matrix.php-versions }}-chunk${{ matrix.chunk }}-attempt${{ github.run_attempt }}
           path: config
           if-no-files-found: warn
           retention-days: 14
