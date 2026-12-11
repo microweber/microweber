@@ -123,7 +123,11 @@ class LiveAdminWordPressMigrationRestTest extends DuskTestCase
             $browser->waitFor('input[wire\\:model="data.source_url"]', 15)
                 ->clear('input[wire\\:model="data.source_url"]')
                 ->type('input[wire\\:model="data.source_url"]', $fixtureUrl)
-                ->waitFor('input[wire\\:model="data.wp_application_password"]', 5)
+                // Same unconditional schema field as source_url (just
+                // ->password()->revealable(), which doesn't change the
+                // wire:model binding). 5s was too tight on a loaded CI runner
+                // where the Livewire form paints slowly; match source_url's 15s.
+                ->waitFor('input[wire\\:model="data.wp_application_password"]', 15)
                 ->clear('input[wire\\:model="data.wp_application_password"]')
                 ->type('input[wire\\:model="data.wp_application_password"]', $appPassword);
 
