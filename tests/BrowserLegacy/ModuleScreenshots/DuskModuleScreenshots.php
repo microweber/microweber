@@ -71,7 +71,25 @@ public function it_creates_full_screenshot(): void
         $this->browse(function (Browser $browser) use ($assetsDir) {
             $browser->visit('/');
             $browser->resize(1360, 800);
-            $browser->pause(4000);
+            // Hero sections are large <img>/CSS-background photos that often
+            // aren't painted yet at a flat 4s pause (blank-hero screenshots).
+            // Scroll to force lazy-load, wait for every <img> to finish, then
+            // settle, so the thumbnail captures the real hero.
+            try {
+                $browser->script('window.scrollTo(0, document.body.scrollHeight);');
+                $browser->pause(1500);
+                $browser->script('window.scrollTo(0, 0);');
+                $browser->pause(800);
+            } catch (\Throwable $e) {
+            }
+            try {
+                $browser->waitUntil(
+                    'Array.prototype.slice.call(document.images).every(function(i){return i.complete && i.naturalWidth > 0;})',
+                    20
+                );
+            } catch (\Throwable $e) {
+            }
+            $browser->pause(5000);
             $screenshotFile = $assetsDir . DS . 'screenshot.jpg';
             $browser->driver->takeScreenshot($screenshotFile);
             try {
@@ -86,6 +104,16 @@ public function it_creates_full_screenshot(): void
         $this->browse(function (Browser $browser) use ($assetsDir) {
             $browser->visit('/');
             $browser->resize(1360, 900);
+            try {
+                $browser->script('window.scrollTo(0, document.body.scrollHeight);');
+                $browser->pause(1500);
+                $browser->script('window.scrollTo(0, 0);');
+                $browser->waitUntil(
+                    'Array.prototype.slice.call(document.images).every(function(i){return i.complete && i.naturalWidth > 0;})',
+                    20
+                );
+            } catch (\Throwable $e) {
+            }
             $browser->pause(3000);
             try {
                 $body = $browser->driver->findElement(WebDriverBy::tagName('body'));
