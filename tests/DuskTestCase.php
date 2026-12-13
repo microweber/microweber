@@ -219,7 +219,10 @@ abstract class DuskTestCase extends BaseTestCase
         // (two --user-data-dir, two --crash-dumps-dir, …) — visible as duplicated
         // args in the /session capabilities. Build the list once instead.
         if (!$this->hasHeadlessDisabled() && getenv('GITHUB_RUN_NUMBER')) {
-            $arguments[] = '--headless';
+            // Chrome 112+ removed the old headless mode; the bare `--headless`
+            // flag hangs on launch on recent Chrome (158), so use the new
+            // headless implementation explicitly.
+            $arguments[] = '--headless=new';
         }
 
         $options = (new ChromeOptions)->addArguments($arguments);
