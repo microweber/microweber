@@ -268,6 +268,19 @@ class ScanForBladeTemplates
         if (is_file($screen2)) {
             $toReturnTemp['screenshot_public_url'] = $screenshotPublic;
             $toReturnTemp['screenshot_file'] = CmsHelpers::normalizePath($screen2, false);
+        } elseif ($activeSiteTemplateLowerName !== false && $activeSiteTemplateLowerName !== ''
+            && $activeSiteTemplateLowerName !== 'big') {
+            // The thin Base-child templates share Base's layouts, so a child
+            // that hasn't generated its OWN layout screenshot falls back to
+            // Big's published one (Big ships the canonical full set). Without
+            // this the Insert Layout modal shows blank cards for every child.
+            $bigImgPath = 'templates/big/img/screenshots/modules/'
+                . $screenshotType . '/templates/' . $imgName;
+            $bigScreen = function_exists('public_path') ? public_path($bigImgPath) : $bigImgPath;
+            if (is_file($bigScreen)) {
+                $toReturnTemp['screenshot_public_url'] = function_exists('asset') ? asset($bigImgPath) : $bigImgPath;
+                $toReturnTemp['screenshot_file'] = CmsHelpers::normalizePath($bigScreen, false);
+            }
         }
 
         if (is_file($skinSettingsJson)) {
