@@ -1,0 +1,148 @@
+name: Generate template screenshots
+
+# Manually-triggered per-template screenshot generation (approach "B"):
+# renders every layout of one <Template>-v3 repo via the Dusk screenshot
+# test and commits the resulting layout + main screenshots back to that
+# repo. The Insert Layout modal already falls back to Big's set for
+# templates that haven't run this (approach "A"); running this produces the
+# template's OWN, accurately-styled screenshots which then override the
+# fallback.
+
+on:
+  workflow_dispatch:
+    inputs:
+      template:
+        description: 'Template name (e.g. Fitpower) — its microweber-templates/<name>-v3 repo'
+        required: true
+        default: 'Fitpower'
+      org:
+        description: 'GitHub org that holds the -v3 template repos'
+        required: false
+        default: 'microweber-templates'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.template }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php-versions: ['8.4']
+    steps:
+      - name: Checkout microweber
+        uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-php
+        with:
+          php_version: ${{ matrix.php-versions }}
+
+      - name: Install Composer dependencies
+        run: composer install --dev
+
+      - name: Node + build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: ./package-lock.json
+      - run: npm install
+      - run: npm run build
+
+      # Pull the template's self-contained -v3 repo into Templates/<Name> and
+      # keep its own git checkout in a side dir so we can commit the generated
+      # screenshots back to it. TEMPLATES_PUSH_TOKEN must have write access to
+      # the <org>/<Name>-v3 repo.
+      - name: Fetch ${{ github.event.inputs.template }}-v3
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.inputs.org }}/${{ github.event.inputs.template }}-v3
+          token: ${{ secrets.TEMPLATES_PUSH_TOKEN }}
+          path: .template-v3
+
+      - name: Place template under Templates/ + add the screenshot test
+        run: |
+          T='${{ github.event.inputs.template }}'
+          rm -rf "Templates/$T"
+          # copy the template package (without its .git) into the tree
+          rsync -a --exclude='.git' ".template-v3/" "Templates/$T/"
+          mkdir -p "Templates/$T/Tests/Browser"
+          cat > "Templates/$T/Tests/Browser/ScreenshotLayoutsTest.php" <<PHP
+          <?php
+          namespace Templates\\${T}\\Tests\\Browser;
+          use Tests\\BrowserLegacy\\ModuleScreenshots\\DuskModuleScreenshots;
+          class ScreenshotLayoutsTest extends DuskModuleScreenshots
+          {
+              public \$template_name = '${T}';
+          }
+          PHP
+
+      - name: Apache on :8000 (DocumentRoot = public)
+        run: |
+          sudo add-apt-repository -y ppa:ondrej/php
+          for i in 1 2 3; do sudo apt-get update -y && sudo apt-get install -y libapache2-mod-php${{ matrix.php-versions }} && break || sleep 10; done
+      - uses: thunder/apache-shiva-php-action@v1
+        with:
+          php-version: '8.4'
+          site-directory: /home/runner/work/microweber/microweber/public
+          http-port: 8000
+
+      - name: Matching chromedriver
+        run: php artisan dusk:chrome-driver --detect
+
+      - name: Install the Dusk sqlite DB with this template active
+        run: |
+          cp .env.dusk .env
+          mkdir -p storage
+          touch storage/database.sqlite
+          CACHE_STORE=array php artisan microweber:install \
+            --db-driver=sqlite --db-name=storage/database.sqlite --db-prefix= \
+            --email=admin@admin.com --username=admin --password=admin \
+            --default-content=default --template='${{ github.event.inputs.template }}' --no-interaction
+          php artisan template:publish '${{ github.event.inputs.template }}' || true
+
+      - name: Trim phpunit.dusk.xml to the screenshot test
+        run: |
+          T='${{ github.event.inputs.template }}'
+          cat > phpunit.dusk.xml <<XML
+          <?xml version="1.0" encoding="UTF-8"?>
+          <phpunit backupGlobals="false" beStrictAboutTestsThatDoNotTestAnything="false" colors="true" processIsolation="false" stopOnError="false" stopOnFailure="false" cacheDirectory=".phpunit.cache" backupStaticProperties="false">
+            <testsuites><testsuite name="Screenshots"><file>./Templates/${T}/Tests/Browser/ScreenshotLayoutsTest.php</file></testsuite></testsuites>
+          </phpunit>
+          XML
+
+      - name: Generate screenshots (headless; DuskTestCase uses --headless=new)
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          chmod -R 0755 vendor/laravel/dusk/bin/ || true
+          php artisan dusk
+
+      - name: Commit screenshots back to ${{ github.event.inputs.template }}-v3
+        run: |
+          T='${{ github.event.inputs.template }}'
+          rsync -a "Templates/$T/resources/assets/img/screenshots/" ".template-v3/resources/assets/img/screenshots/" 2>/dev/null || true
+          # main screenshot(s) for install screen + marketplace
+          for f in screenshot.jpg screenshot_large.jpg; do
+            [ -f "Templates/$T/resources/assets/$f" ] && cp "Templates/$T/resources/assets/$f" ".template-v3/resources/assets/$f" || true
+          done
+          cd .template-v3
+          git config user.name 'microweber-bot'
+          git config user.email 'info@microweber.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(screenshots): regenerate layout + main screenshots for ${T}"
+            git push
+          else
+            echo "No screenshot changes."
+          fi
+
+      - name: Upload screenshots artifact (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ github.event.inputs.template }}-attempt${{ github.run_attempt }}
+          path: Templates/${{ github.event.inputs.template }}/resources/assets/img/screenshots
+          if-no-files-found: warn
+          retention-days: 14
