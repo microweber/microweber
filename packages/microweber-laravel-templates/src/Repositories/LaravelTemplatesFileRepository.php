@@ -14,6 +14,7 @@ use MicroweberPackages\LaravelModules\Repositories\LaravelModulesFileRepository;
 use MicroweberPackages\LaravelModules\Traits\ModulesRepositoryTrait;
 use MicroweberPackages\LaravelTemplates\Contracts\LaravelTemplatesCacheRepositoryContract;
 use MicroweberPackages\LaravelTemplates\Helpers\StaticTemplateCreator;
+use MicroweberPackages\LaravelTemplates\LaravelTemplate;
 use Nwidart\Modules\Collection;
 
 
@@ -101,7 +102,45 @@ class LaravelTemplatesFileRepository extends LaravelModulesFileRepository
 
     protected function createModule(Container $app, string $name, string $path): \Nwidart\Modules\Laravel\Module
     {
-        return StaticTemplateCreator::createModule($app, $name, $path);
+        $module = StaticTemplateCreator::createModule($app, $name, $path);
+        if ($module instanceof \Nwidart\Modules\Laravel\Module) {
+            return $module;
+        }
+
+        // StaticTemplateCreator returns null when the template folder is
+        // missing or has no module.json — e.g. the active site template was
+        // removed/uninstalled from disk while a site still points at it. A
+        // missing template must NOT take the whole site down, so fall back to
+        // a default template that is always shipped (Bootstrap, then Base)
+        // instead of returning null (which fatals on this non-null return
+        // type). The site then renders with the fallback template; the
+        // operator can re-install or re-select the real one.
+        $templatesDir = rtrim(
+            function_exists('templates_path') ? templates_path() : base_path('Templates'.DIRECTORY_SEPARATOR),
+            '/\\'
+        );
+        foreach (['Bootstrap', 'Base'] as $fallbackName) {
+            if ($fallbackName === $name) {
+                continue;
+            }
+            $fallbackPath = $templatesDir.DIRECTORY_SEPARATOR.$fallbackName;
+            if (! is_file($fallbackPath.DIRECTORY_SEPARATOR.'module.json')) {
+                continue;
+            }
+            $fallback = StaticTemplateCreator::createModule($app, $fallbackName, $fallbackPath);
+            if ($fallback instanceof \Nwidart\Modules\Laravel\Module) {
+                \Illuminate\Support\Facades\Log::warning(
+                    "Template '{$name}' is missing at '{$path}'; falling back to '{$fallbackName}' so the site stays up."
+                );
+
+                return $fallback;
+            }
+        }
+
+        // Last resort (no default template on disk either): bind a template to
+        // the requested path so the non-null contract holds and rendering
+        // degrades to framework defaults rather than throwing a TypeError.
+        return new LaravelTemplate($app, $name, $path);
     }
 
     public function all(): array
