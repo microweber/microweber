@@ -25,7 +25,7 @@ categories: Videos
 >
     <x-row class="justify-content-center align-items-center text-center safe-mode edit" field="layout-video-skin-8-{{ $params['id'] }}" rel="module">
                     <div class="col-lg-5 mx-auto">
-                        <module class="safe-mode" type="video" template="default" url="{{ asset('templates/big/videos/example.mp4') }}" height="500"/>
+                        <module class="safe-mode" type="video" template="default" url="{{ template_asset('videos/example.mp4') }}" height="500"/>
                     </div>
                     <div class="col-lg-5 text-left pt-4 mx-auto safe-mode">
                         <div class="position-relative regular-mode">

@@ -58,7 +58,7 @@ categories: Header
 
                             <div class="ms-md-0 ms-md-5 col-10 col-sm-10 col-md-8 col-xl-5 py-4 cloneable position-relative">
                                 <div class="photography-orange-rectangle photography-rectangle-top"></div>
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/photography/photography-Rectangle-5285.png') }}" class="w-100" style="position: relative; z-index: 1;" alt=""/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/photography/photography-Rectangle-5285.png') }}" class="w-100" style="position: relative; z-index: 1;" alt=""/>
                                 <div class="photography-orange-rectangle photography-rectangle-bottom"></div>
                             </div>
                         </x-row>

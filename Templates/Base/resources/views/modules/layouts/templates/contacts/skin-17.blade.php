@@ -18,7 +18,7 @@ categories: Contact Us
     default-padding-bottom="mw-p-b-90"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/sections/trees.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/sections/trees.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
     <div class="mw-layout-container no-element container edit safe-mode safe-mode" field="layout-contacts-skin-17-{{ $params['id'] ?? '' }}" rel="module">
                 <h2 data-mwplaceholder="{{ _e('Enter title here') }}" class="fx-deactivate mb-3 regular-mode">Request a Reservation</h2>
 

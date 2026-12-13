@@ -90,7 +90,7 @@ type: layout
 
             <x-row>
                 <div class="col-lg-4 cloneable element event-item  relative d-flex flex-column justify-content-end allow-drop allow-select"  >
-                    <img class="element no-resize price-list-17-image" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt="" loading="lazy">
+                    <img class="element no-resize price-list-17-image" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt="" loading="lazy">
                     <h3>Custom Parties</h3>
                     <h2 class="price align-self-start">$99</h2>
                     <p class="description">
@@ -99,7 +99,7 @@ type: layout
                 </div>
 
                 <div class="col-lg-4 cloneable element relative event-item d-flex flex-column justify-content-end allow-drop allow-select">
-                    <img class="element no-resize price-list-17-image" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt="" loading="lazy">
+                    <img class="element no-resize price-list-17-image" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt="" loading="lazy">
                     <h3>Private Parties</h3>
                     <h2 class="price align-self-start">$289</h2>
                     <p class="description">
@@ -108,7 +108,7 @@ type: layout
                 </div>
 
                 <div class="col-lg-4 cloneable relative element event-item d-flex flex-column justify-content-end allow-drop allow-select">
-                    <img class="element no-resize price-list-17-image" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" alt="" loading="lazy">
+                    <img class="element no-resize price-list-17-image" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" alt="" loading="lazy">
                     <h3>Birthday Parties</h3>
                     <h2 class="price align-self-start">$499</h2>
                     <p class="description">

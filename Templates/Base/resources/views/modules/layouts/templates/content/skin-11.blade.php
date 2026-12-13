@@ -18,7 +18,7 @@ categories: Content
     default-padding-bottom="pb-10"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="container mw-layout-overlay-container mw-layout-container safe-mode no-element {{ $layout_classes ?? '' }} edit " field="layout-content-skin-11-{{ $params['id'] }}" rel="module">
 
                 <h3 data-mwplaceholder="{{ _e('Enter title here') }}">

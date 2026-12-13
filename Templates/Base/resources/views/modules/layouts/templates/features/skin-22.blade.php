@@ -15,7 +15,7 @@
 >
     <x-row class="mh-650">
                 <div class="img-as-background col-12 col-sm-10 col-lg-6 mh-400">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt="">
                 </div>
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto text-center text-sm-start d-flex align-items-center cloneable element">

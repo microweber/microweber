@@ -48,7 +48,7 @@ type: layout
     section-class="section mw-layout-dark-background price-list-14"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
 
         <module type="spacer" height="150px" id="spacer-layout--{{ $params['id'] }}-top" />
         <div class="mw-layout-container mw-layouts-full-width-container safe-mode mh-700 row align-items-center justify-content-center mw-layout-overlay-container allow-drop edit safe-mode" field="layout-skin-14-{{ $params['id'] }}" rel="module">

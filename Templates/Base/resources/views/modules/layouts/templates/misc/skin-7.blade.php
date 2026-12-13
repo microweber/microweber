@@ -24,16 +24,16 @@ categories: Misc
                     </div>
                     <div class="col-sm-8 row align-self-center text-center">
                         <div class="col-6 col-lg-3 mb-5 cloneable element safe-mode">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/Facebook2.png') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/Facebook2.png') }}" alt="">
                         </div>
                         <div class="col-6 col-lg-3 mb-5 cloneable element safe-mode">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/Google2.png') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/Google2.png') }}" alt="">
                         </div>
                         <div class="col-6 col-lg-3 mb-5 cloneable element safe-mode">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/Logitech.png') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/Logitech.png') }}" alt="">
                         </div>
                         <div class="col-6 col-lg-3 mb-5 cloneable element safe-mode pe-0">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/Philips.png') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/Philips.png') }}" alt="">
                         </div>
                     </div>
                 </div>

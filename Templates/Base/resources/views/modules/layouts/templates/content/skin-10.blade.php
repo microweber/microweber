@@ -19,7 +19,7 @@ categories: Content
     <x-row class="mb-3 py-4">
                 <div class="mx-auto col-sm-10 col-md-6 col-lg-4 mb-5 cloneable element background-layout-element allow-drop allow-select  ">
 
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
 
                     <div class="  pt-4 pb-6 mt-md-auto mt-5 regular-mode layout-content">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">The summer forest</h4>
@@ -30,7 +30,7 @@ categories: Content
 
                 <div class="mx-auto col-sm-10 col-md-6 col-lg-4 mb-5 cloneable element background-layout-element  allow-drop allow-select">
                     <div class="">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
                     </div>
                     <div class="  pt-4 pb-6 mt-md-auto mt-5 regular-mode layout-content">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">Mountain castle</h4>
@@ -40,7 +40,7 @@ categories: Content
 
                 <div class="mx-auto col-sm-10 col-md-6 col-lg-4 mb-5 cloneable element background-layout-element  allow-drop allow-select">
                     <div class="">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt=""/>
                     </div>
                     <div class="  pt-4 pb-6 mt-md-auto mt-5 regular-mode layout-content">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">The old tree</h4>

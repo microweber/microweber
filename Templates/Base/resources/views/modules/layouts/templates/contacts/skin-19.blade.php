@@ -81,7 +81,7 @@ categories: Contact Us
     <x-row>
                 <div class="col-lg-6 col-md-8 col-12">
                     <div class="mw-contacts-19-section-title-wrap d-flex justify-content-center background-color-element element align-items-center mb-5 avatar-image-wrapper">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/aerial-view-man-using-computer-laptop-wooden-table.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/aerial-view-man-using-computer-laptop-wooden-table.jpg') }}" alt=""/>
                         <h2 class="text-white ms-4 mb-0">Say Hi</h2>
                     </div>
                 </div>

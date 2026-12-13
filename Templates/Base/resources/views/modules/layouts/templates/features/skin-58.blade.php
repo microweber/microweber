@@ -103,7 +103,7 @@
                         <div class="col-xxl-4 col-lg-6 col-12 cloneable element">
                             <div class="feature-58-item">
                                 <div class="img-wrapper">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                                 </div>
 
                                 <div class="text">
@@ -136,7 +136,7 @@
                         <div class="col-xxl-4 col-lg-6 col-12 cloneable element">
                             <div class="feature-58-item">
                                 <div class="img-wrapper">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                                 </div>
 
                                 <div class="text">
@@ -169,7 +169,7 @@
                         <div class="col-xxl-4 col-lg-6 col-12 cloneable element">
                             <div class="feature-58-item">
                                 <div class="img-wrapper">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                                 </div>
 
                                 <div class="text">

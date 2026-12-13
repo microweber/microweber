@@ -242,7 +242,7 @@
                 </div>
                 <div class="mw-new-7-container---m">
                     <div class="mw-new-7-hero-composite">
-                        <img loading="lazy" class="mw-new-7-rounded-image" src="{{ asset('templates/big/img/layouts/gallery-1-13.jpg') }}" alt=""/>
+                        <img loading="lazy" class="mw-new-7-rounded-image" src="{{ template_asset('img/layouts/gallery-1-13.jpg') }}" alt=""/>
                         <div class="mw-new-7widget mw-new-7-notification mw-new-7-overlap-hero-image mw-new-7widget-body mw-new-7-align-center background-color-element element">
                             <div class="mw-new-7-icon-wrapper background-color-element element">
                                 <i class="mdi mdi-check" style="color: #fff; font-size: 30px;"></i>

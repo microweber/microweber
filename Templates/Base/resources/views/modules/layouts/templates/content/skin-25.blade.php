@@ -35,7 +35,7 @@ categories: Content
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto order-1 order-lg-2 safe-mode">
                     <div class="  pb-5    allow-select allow-drop" style="min-height:50px">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

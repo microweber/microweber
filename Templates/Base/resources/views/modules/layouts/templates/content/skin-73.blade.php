@@ -63,7 +63,7 @@ categories: Content
 
                 <div class="col-12 col-lg-6 mx-auto cloneable element">
                     <div class="text-center text-lg-center pb-5   position-relative allow-drop allow-select">
-                       <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" class="content-73-image" alt=""/>
+                       <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" class="content-73-image" alt=""/>
                     </div>
                 </div>
             </x-row>

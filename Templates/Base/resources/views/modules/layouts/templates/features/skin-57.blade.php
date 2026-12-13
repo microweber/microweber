@@ -50,19 +50,19 @@
         <div class="container mw-layout-container no-element container edit" field="layout-feature-skin-57-{{ $params['id'] }}" rel="module">
             <x-row class="align-items-center">
                 <div class="col-lg-3 cloneable element col-md-6 col-12 ms-auto mw-features-57-clients-item-wrapper">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/cachet.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/cachet.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-3 cloneable element col-md-6 col-12 mw-features-57-clients-item-wrapper">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/guitar-center.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/guitar-center.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-3 cloneable element col-md-6 col-12 mw-features-57-clients-item-wrapper">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/tokico.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/tokico.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-3 cloneable element col-md-6 col-12 mw-features-57-clients-item-wrapper">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/shopify.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/shopify.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
             </x-row>
         </div>

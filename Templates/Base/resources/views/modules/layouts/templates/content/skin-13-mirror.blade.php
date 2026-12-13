@@ -54,15 +54,15 @@ categories: Content
                 <div class="d-flex align-items-center justify-content-center flex-column flex-sm-row">
                     <div class="m-4 d-flex d-sm-block allow-select">
                         <div class="content-13-images w-250 h-250 cloneable element ms-auto mb-6 me-3 me-sm-0">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
                         </div>
                         <div class="content-13-images w-150 h-150 cloneable element ms-auto">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
                         </div>
                     </div>
                     <div class="m-4 allow-select">
                         <div class="content-13-images w-350 h-350 cloneable element">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt="" style="width: 100%;height: 100%;object-fit: cover;">
                         </div>
                     </div>
                 </div>

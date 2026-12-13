@@ -49,6 +49,32 @@ function template_name()
     return app()->template_manager->folder_name();
 }
 
+if (!function_exists('template_asset')) {
+    /**
+     * URL for a layout/demo asset, preferring the CURRENT template's own
+     * published copy so a template can be fully standalone, and falling back
+     * to the Big template (which ships the canonical layout asset set) when
+     * the current template has not published it. Lets the shared Base layout
+     * skins reference `$path` (e.g. 'img/layouts/gallery-1-5.jpg') without
+     * hardcoding `templates/big/...`.
+     *
+     * @param  string  $path  Asset path relative to the template root.
+     */
+    function template_asset($path)
+    {
+        $path = ltrim((string) $path, '/');
+        $slug = strtolower((string) template_name());
+
+        if ($slug !== '' && $slug !== 'big'
+            && function_exists('public_path')
+            && is_file(public_path('templates/' . $slug . '/' . $path))) {
+            return asset('templates/' . $slug . '/' . $path);
+        }
+
+        return asset('templates/big/' . $path);
+    }
+}
+
 if (!function_exists('template_config')) {
     function template_config($templateName = false)
     {

@@ -18,7 +18,7 @@ categories: Videos
 >
     <x-row class="justify-content-center align-items-center text-center safe-mode">
                     <div class="col-lg-5 mx-auto position-relative">
-                        <module class="safe-mode" type="video" template="default" url="{{ asset('templates/big/videos/example.mp4') }}" height="500"/>
+                        <module class="safe-mode" type="video" template="default" url="{{ template_asset('videos/example.mp4') }}" height="500"/>
                     </div>
                     <div class="col-lg-5 text-left pt-4 mx-auto position-relative">
                         <div class="position-relative regular-mode" style="z-index: 2;">
@@ -39,7 +39,7 @@ categories: Videos
                         </div>
                     </div>
                     <div class="col-lg-5 mx-auto position-relative">
-                        <module class="safe-mode" type="video" template="default" url="{{ asset('templates/big/videos/example.mp4') }}" height="500"/>
+                        <module class="safe-mode" type="video" template="default" url="{{ template_asset('videos/example.mp4') }}" height="500"/>
                     </div>
                 </x-row>
 </x-layout-section>

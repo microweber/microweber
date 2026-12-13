@@ -30,7 +30,7 @@ type: layout
     default-padding-bottom="pb-10"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="container mw-layout-container safe-mode mw-layout-overlay-container {{ $layout_classes ?? '' }} pt-10 pb-10 edit" field="layout-content-skin-88-{{ $params['id'] }}" rel="module">
             <x-row>
                 <div class="content-88-box p-md-5 p-3 col-md-6 col-12 cloneable background-color-element element" style="background-color: rgb(var(--mw-primary-color) / .6);">

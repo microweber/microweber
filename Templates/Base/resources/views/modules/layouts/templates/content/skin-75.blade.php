@@ -93,7 +93,7 @@ categories: Content
 
 
                 <div class="col-12 col-lg-6 mx-auto cloneable element background-color-element safe-mode allow-select allow-drop">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt=""/>
                 </div>
 
             </x-row>

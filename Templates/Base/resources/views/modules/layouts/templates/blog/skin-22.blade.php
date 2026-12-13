@@ -36,7 +36,7 @@ categories: Blog
     <x-row>
                 <div class="col-lg-8 col-md-8 col-12 ms-auto">
                     <div class="section-title-wrap d-flex justify-content-center align-items-center mb-4 mw-blog-22-avatar-image-wrapper background-color-element element">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/white-desk-work-study-aesthetics.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/white-desk-work-study-aesthetics.jpg') }}" alt="" />
                         <h2 data-mwplaceholder="@php _e('Enter title here'); @endphp" class="text-white ms-4 mb-0">Projects</h2>
                     </div>
                 </div>

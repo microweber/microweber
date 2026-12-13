@@ -1,5 +1,5 @@
 @php
-    $mwBgAttrs = 'data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="' . asset('templates/big/img/layouts/gallery-1-5.jpg') . '"';
+    $mwBgAttrs = 'data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="' . template_asset('img/layouts/gallery-1-5.jpg') . '"';
 @endphp
 {{--
 type: layout

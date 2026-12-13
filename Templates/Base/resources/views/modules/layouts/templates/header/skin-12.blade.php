@@ -29,7 +29,7 @@ categories: Header
                         <small>Your data will not be shared with third parties</small>
                         <br/> <br/><br/><br/>
 
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" style="max-width: 70%;" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" style="max-width: 70%;" alt=""/>
                     </div>
                 </div>
             </x-row>

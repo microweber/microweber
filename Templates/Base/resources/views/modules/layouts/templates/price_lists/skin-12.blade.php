@@ -100,7 +100,7 @@ categories: Price Lists
                         <x-row>
                             <div class="col-lg-3">
                                 <div class="price-list-12-image element">
-                                    <img class="element" loading="lazy" alt="" src="{{ asset('templates/big/img/layouts/features-1-2-1.jpg') }}">
+                                    <img class="element" loading="lazy" alt="" src="{{ template_asset('img/layouts/features-1-2-1.jpg') }}">
                                 </div>
                             </div>
                             <div class="col-lg-9 row align-items-center mt-lg-0 mt-3">
@@ -132,7 +132,7 @@ categories: Price Lists
                         <x-row>
                             <div class="col-lg-3">
                                 <div class="price-list-12-image element">
-                                    <img class="element" loading="lazy" alt="" src="{{ asset('templates/big/img/layouts/features-1-2-4.jpg') }}">
+                                    <img class="element" loading="lazy" alt="" src="{{ template_asset('img/layouts/features-1-2-4.jpg') }}">
                                 </div>
                             </div>
                             <div class="col-lg-9 row align-items-center mt-lg-0 mt-3">
@@ -164,7 +164,7 @@ categories: Price Lists
                         <x-row>
                             <div class="col-lg-3">
                                 <div class="price-list-12-image element">
-                                    <img class="element" loading="lazy" alt="" src="{{ asset('templates/big/img/layouts/features-1-2-3.jpg') }}">
+                                    <img class="element" loading="lazy" alt="" src="{{ template_asset('img/layouts/features-1-2-3.jpg') }}">
                                 </div>
                             </div>
                             <div class="col-lg-9 row align-items-center mt-lg-0 mt-3">

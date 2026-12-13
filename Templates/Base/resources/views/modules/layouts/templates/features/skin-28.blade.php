@@ -18,7 +18,7 @@
                     <h2 data-mwplaceholder="{{ _e('Enter title here') }}">The Features Title</h2>
                     <p data-mwplaceholder="{{ _e('Enter text here') }}">While it was just a TV show, that little speech at the beginning of the original <br> Star Trek show really did do a good job of capturing our feelings about space.</p>
                     <br/>
-                    <module type="video" template="default" url="{{ asset('templates/big/videos/example.mp4') }}" height="700">
+                    <module type="video" template="default" url="{{ template_asset('videos/example.mp4') }}" height="700">
                 </div>
             </x-row>
 </x-layout-section>

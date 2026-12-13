@@ -100,7 +100,7 @@
                     </div>
                 </div>
                 <div class="col-lg-4 text-end mt-lg-0 mt-3">
-                    <img loading="lazy" class="values-image" src="{{ asset('templates/big/img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
+                    <img loading="lazy" class="values-image" src="{{ template_asset('img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
                 </div>
             </x-row>
 </x-layout-section>

@@ -238,12 +238,12 @@
                 </div>
                 <div class="mw-new-5-career-photo-cluster">
                     <div class="mw-new-5-photo-cluster-column">
-                        <img loading="lazy" class="mw-new-5-rounded-image" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
-                        <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                        <img loading="lazy" class="mw-new-5-rounded-image" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                        <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                     </div>
 
-                    <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image mw-new-5-adjacent-to-column" src="{{ asset('templates/big/img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
-                    <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image mw-new-5-inside-cluster" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                    <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image mw-new-5-adjacent-to-column" src="{{ template_asset('img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
+                    <img loading="lazy" class="mw-new-5-rounded-image mw-new-5-small-square-image mw-new-5-inside-cluster" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
                 </div>
                 <div class="mw-new-5-review-sites-box background-color-element element">
                     <div data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-new-5-heading-four">95% Employee Satisfaction</div>

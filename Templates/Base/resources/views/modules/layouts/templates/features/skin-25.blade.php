@@ -16,7 +16,7 @@
     <x-row class="mb-3 text-center text-sm-center d-flex justify-content-center justify-content-lg-between">
                 <div class="col-sm-10 mx-auto col-md-6 mb-6 cloneable element background-color-element safe-mode">
                     <div class="img-as-background h-450">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt=""/>
                     </div>
                     <div class="mt-3 col-md-10 mx-auto regular-mode">
                         <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Astronomy Or Astrology</h3>
@@ -28,7 +28,7 @@
 
                 <div class="col-sm-10 mx-auto col-md-6 mb-6 cloneable element background-color-element safe-mode">
                     <div class="img-as-background h-450">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt=""/>
                     </div>
                     <div class="mt-3 col-md-10 mx-auto regular-mode">
                         <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Radio Astronomy</h3>

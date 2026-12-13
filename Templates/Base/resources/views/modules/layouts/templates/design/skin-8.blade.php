@@ -115,9 +115,9 @@
 >
     <div class="col-lx-8 col-12 mx-auto">
                 <div class="overlapping-avatars inside-title mb-5">
-                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ asset('templates/big/img/layouts/teamcard/1.jpg') }}" alt=""/>
-                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ asset('templates/big/img/layouts/teamcard/2.jpg') }}" alt=""/>
-                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ asset('templates/big/img/layouts/teamcard/3.jpg') }}" alt=""/>
+                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ template_asset('img/layouts/teamcard/1.jpg') }}" alt=""/>
+                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ template_asset('img/layouts/teamcard/2.jpg') }}" alt=""/>
+                    <img loading="lazy" class="overlapping-avatar cloneable p-0 element" src="{{ template_asset('img/layouts/teamcard/3.jpg') }}" alt=""/>
                 </div>
 
                 <h2 data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-new-8-title mb-5 col-xxl-6 col-12 mx-auto">Top-notch legal support when your business needs it.</h2>

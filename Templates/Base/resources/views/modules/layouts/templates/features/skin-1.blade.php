@@ -82,7 +82,7 @@
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto feature-1-img-block">
                     <div class="h-100 img-as-background">
-                        <img loading="lazy" class="w-100 h-100" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                        <img loading="lazy" class="w-100 h-100" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

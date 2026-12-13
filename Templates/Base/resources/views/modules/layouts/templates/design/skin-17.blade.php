@@ -100,7 +100,7 @@ categories: Design
                 </div>
 
                 <div class="col-md-6 col-sm-10 mx-auto mw-new-17-photo-wrapper">
-                    <img class="mw-new-17-photo" loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt=""/>
+                    <img class="mw-new-17-photo" loading="lazy" src="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" alt=""/>
                 </div>
             </x-row>
 </x-layout-section>

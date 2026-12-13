@@ -17,7 +17,7 @@ categories: Call to Action
                 <div class="col-12">
                     <x-row class="d-flex justify-content-between">
                         <div class="col-12 col-lg-7 position-relative mh-600">
-                            <div class="background-image-holder h-100" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}'); background-size: contain;">
+                            <div class="background-image-holder h-100" style="background-image: url('{{ template_asset('img/layouts/gallery-1-2.jpg') }}'); background-size: contain;">
                                 <div class="text-center text-lg-start cloneable element regular-mode mw-layout-dark-background">
                                     <div class="col-8 mx-auto d-flex h-100 justify-content-center flex-column py-5">
                                          <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Space Shuttle as one of the greatest space exploration accomplishments</h4>

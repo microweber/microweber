@@ -213,13 +213,13 @@ categories: Design
                     <div class="mw-new-11-photo-animation-flex">
                         <div class="mw-new-11-text-wrapper mw-new-11-_1">
                             <div class="mw-new-11-photo-line-animation vertical">
-                                <img loading="lazy" class="mw-new-11-overlapping-avatar" src="{{ asset('templates/big/img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
+                                <img loading="lazy" class="mw-new-11-overlapping-avatar" src="{{ template_asset('img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
                                 <div class="mw-new-11-heading-overlay mw-new-11-_2"></div>
                             </div>
                         </div>
                         <div class="mw-new-11-text-wrapper mw-new-11-_2">
                             <div class="mw-new-11-photo-line-animation horizontal">
-                                <img loading="lazy" class="mw-new-11-overlapping-avatar" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                                <img loading="lazy" class="mw-new-11-overlapping-avatar" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                                 <div class="mw-new-11-heading-overlay mw-new-11-_2"></div>
                             </div>
                         </div>

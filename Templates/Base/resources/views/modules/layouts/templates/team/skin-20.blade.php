@@ -61,7 +61,7 @@ categories: Team
 >
     <x-row>
                 <div class="col-lg-3 col-12 p-0">
-                    <img class="about-image" loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt="" />
+                    <img class="about-image" loading="lazy" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt="" />
                 </div>
 
                 <div class="col-lg-3 col-12 background-color-element element" style="background-color: #2b2b2b;">

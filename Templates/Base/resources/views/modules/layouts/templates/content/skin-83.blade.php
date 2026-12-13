@@ -47,14 +47,14 @@ categories: Content
 >
     <x-row>
         <x-col size-lg="6" class="safe-mode allow-select">
-            <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/couple-working-from-home-together-sofa.jpg') }}" class="mw-content-83-about-image img-fluid" alt=""/>
+            <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/couple-working-from-home-together-sofa.jpg') }}" class="mw-content-83-about-image img-fluid" alt=""/>
         </x-col>
 
         <x-col size-lg="6" class="mt-5 mt-lg-0 allow-select">
             <div class="mw-content-83-about-thumb safe-mode">
                 <div class="mw-content-83-section-title-wrap background-color-element element d-flex justify-content-end align-items-center mb-4 mw-content-83-avatar-image-wrapper">
                     <h2 data-mwplaceholder="@lang('Enter title here')" class="text-white me-4 mb-0">My Story</h2>
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/happy-bearded-young-man.jpg') }}" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/happy-bearded-young-man.jpg') }}" alt=""/>
                 </div>
 
                 <h3 data-mwplaceholder="@lang('Enter title here')" class="pt-2 mb-3 font-weight-bold">a little bit about Joshua</h3>

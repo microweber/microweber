@@ -20,7 +20,7 @@ categories: Content
                 <div class="mx-auto col-sm-10 col-md-6 mb-5 cloneable element safe-mode background-color-element allow-select">
                     <div class="d-flex flex-column  allow-drop">
 
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt=""/>
 
                         <div class="  pt-7 pb-6 px-5 mt-md-auto mt-5 regular-mode">
                             <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">The Awesome Mountain</h3>
@@ -34,7 +34,7 @@ categories: Content
                 <div class="mx-auto col-sm-10 col-md-6 mb-5 cloneable element safe-mode background-color-element allow-select">
                     <div class="d-flex flex-column    allow-drop">
 
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt=""/>
 
                         <div class="  pt-7 pb-6 px-5 mt-md-auto mt-5 regular-mode">
                             <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">The Awesome Mountain</h3>

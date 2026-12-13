@@ -16,7 +16,7 @@ categories: Header
     default-padding-bottom="pb-5"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
         <div class="mw-layout-container py-4 container-fluid mw-header-section-mh-100vh d-flex align-items-center justify-content-center no-element edit mw-pointer-skip" field="layout-header-skin-5-{{ $params['id'] ?? '' }}" rel="module">
             <x-row class="allow-select">
                 <div class="col-12 safe-mode mx-auto">
@@ -25,10 +25,10 @@ categories: Header
 
                     <x-row class="d-flex justify-content-center mt-5">
                         <a href="#" class="px-0 w-150">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/content-39-1.jpg') }}" class="cloneable element" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/content-39-1.jpg') }}" class="cloneable element" alt=""/>
                         </a>
                         <a href="#" class="px-0 w-150">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/content-39-2.jpg') }}" class="cloneable element" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/content-39-2.jpg') }}" class="cloneable element" alt=""/>
                         </a>
                     </x-row>
                 </div>

@@ -27,7 +27,7 @@ categories: Content
                 </div>
 
                 <div class="col-xl-6 col-lg-7 mx-auto allow-select allow-drop">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-16.jpg') }}" alt="" class="img-cover mw-100" style="min-height: 600px;">
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-16.jpg') }}" alt="" class="img-cover mw-100" style="min-height: 600px;">
                 </div>
             </x-row>
         </div>

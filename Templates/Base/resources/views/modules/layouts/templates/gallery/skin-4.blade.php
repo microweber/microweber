@@ -17,7 +17,7 @@ categories: Gallery
             <x-row class="text-center">
                 <div class="mx-auto col-sm-10 col-md-4 cloneable mb-md-5 mb-0 py-md-2 py-md-0 element">
                     <div class="img-as-background square">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
                     </div>
                     <div class="py-md-4 py-2 mt-md-auto safe-element">
                         <h5 class="mb-2">Image Title</h5>
@@ -27,7 +27,7 @@ categories: Gallery
 
                 <div class="mx-auto col-sm-10 col-md-4 cloneable mb-md-5 mb-0 py-md-2 py-md-0 element">
                     <div class="img-as-background square">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt=""/>
                     </div>
                     <div class="py-md-4 py-2 mt-md-auto safe-element">
                         <h5 class="mb-2">Image Title</h5>
@@ -37,7 +37,7 @@ categories: Gallery
 
                 <div class="mx-auto col-sm-10 col-md-4 cloneable mb-md-5 mb-0 py-md-2 py-md-0 element">
                     <div class="img-as-background square">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
                     </div>
                     <div class="py-md-4 py-2 mt-md-auto safe-element">
                         <h5 class="mb-2">Image Title</h5>

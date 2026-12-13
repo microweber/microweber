@@ -36,7 +36,7 @@ type: layout
     container-class="mw-layout-container safe-mode no-element edit"
 >
     <x-row>
-                <div class="col-lg-6 col-xl-5 background-image-holder mh-700" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-15.jpg') }}');"></div>
+                <div class="col-lg-6 col-xl-5 background-image-holder mh-700" style="background-image: url('{{ template_asset('img/layouts/gallery-1-15.jpg') }}');"></div>
 
                 <div class="col-lg-6 col-xl-7 position-relative">
                     <div class="content-82-white-box shadow-sm background-color-element element">

@@ -61,7 +61,7 @@ type: layout
     <x-row>
                 <div class="col-lg-6 align-self-center">
                     <div class="left-image">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" alt=""/>
                     </div>
                 </div>
                 <div class="col-lg-6">

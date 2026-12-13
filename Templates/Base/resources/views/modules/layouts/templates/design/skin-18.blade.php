@@ -116,11 +116,11 @@ categories: Design
                 <div class="mt-5">
 
                     <div class="mw-new-18-logo-strip-main">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/logo_amazon.png') }}" alt="Amazon logo"/>
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/logo_facebook.png') }}" alt="Facebook logo"/>
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/logo_google.png') }}" alt="Google logo"/>
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/logo_linkedin.png') }}" alt="LinkedIn logo"/>
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/logo_philips.png') }}" alt="Philips logo"/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/logo_amazon.png') }}" alt="Amazon logo"/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/logo_facebook.png') }}" alt="Facebook logo"/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/logo_google.png') }}" alt="Google logo"/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/logo_linkedin.png') }}" alt="LinkedIn logo"/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/logo_philips.png') }}" alt="Philips logo"/>
                     </div>
                 </div>
             </x-row>

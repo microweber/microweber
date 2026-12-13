@@ -17,13 +17,13 @@ categories: Gallery
     <x-row class="text-center">
                 <div class="col-sm-10 col-md-6 cloneable element p-0">
                     <div class="img-as-background square">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                     </div>
                 </div>
 
                 <div class="col-sm-10 col-md-6 cloneable element p-0">
                     <div class="img-as-background square">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

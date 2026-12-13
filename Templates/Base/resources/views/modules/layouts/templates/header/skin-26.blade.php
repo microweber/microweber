@@ -13,7 +13,7 @@ categories: Header
     :has-spacers="false"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-13.jpg') }}"/>
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-13.jpg') }}"/>
         <div class="container-fluid mw-layout-container py-4 mw-header-section-mh-100vh  edit" field="layout-header-skin-26-{{ $params['id'] ?? '' }}" rel="module">
             <x-row>
                 <div class="col-12 safe-mode d-flex justify-content-center mx-auto mb-10">

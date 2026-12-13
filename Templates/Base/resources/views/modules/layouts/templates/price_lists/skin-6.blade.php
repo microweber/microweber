@@ -17,7 +17,7 @@ categories: Price Lists
     default-padding-bottom="p-b-70"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-image="{{ asset('templates/big/img/layouts/salads.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-image="{{ template_asset('img/layouts/salads.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="mw-layout-container no-element mh-450 container edit safe-mode" field="layout-price-lists-skin-6-{{ $params['id'] }}" rel="module">
             <x-row class="py-4">
                 <div class="allow-select regular-mode">

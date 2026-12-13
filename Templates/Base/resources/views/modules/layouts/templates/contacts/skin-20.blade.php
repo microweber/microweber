@@ -33,7 +33,7 @@ categories: Contact Us
     section-class="section mw-layout-parallax mw-layout-dark-background"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/sections/trees.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/sections/trees.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
 
         <module type="spacer" height="100px" id="spacer-layout--{{ $params['id'] ?? '' }}-top" />
 

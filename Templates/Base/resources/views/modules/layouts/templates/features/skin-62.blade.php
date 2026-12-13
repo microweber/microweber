@@ -57,7 +57,7 @@
 
             <x-row class="safe-mode">
                 <div class="col-lg-4">
-                    <img loading="lazy" class="w-100 h-100" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                    <img loading="lazy" class="w-100 h-100" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
                 </div>
                 <div class="col-lg-8 pt-4 pt-lg-0 content safe-mode">
                     <h3 data-mwplaceholder="{{ _e('Enter title here') }}">UI/UX Designer &amp; Web Developer.</h3>

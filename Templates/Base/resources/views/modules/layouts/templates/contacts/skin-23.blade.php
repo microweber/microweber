@@ -34,7 +34,7 @@ categories: Contact Us
                 </div>
 
                 <x-row class="g-0">
-                    <div class="col-lg-5 reservation-img background-image-holder" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}');" data-aos="zoom-out" data-aos-delay="200"></div>
+                    <div class="col-lg-5 reservation-img background-image-holder" style="background-image: url('{{ template_asset('img/layouts/gallery-1-6.jpg') }}');" data-aos="zoom-out" data-aos-delay="200"></div>
 
                     <div class="col-lg-7 reservation-form-bg background-color-element element p-md-5 p-2">
                         <module type="contact_form" template="skin-1"/>
