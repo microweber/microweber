@@ -2,6 +2,8 @@
 
 namespace Tests\BrowserLegacy\ModuleScreenshots;
 
+use Facebook\WebDriver\WebDriverBy;
+use Facebook\WebDriver\WebDriverDimension;
 use Illuminate\Support\Facades\Log;
 use Laravel\Dusk\Browser;
 use SapientPro\ImageComparator\ImageComparator;
@@ -54,69 +56,50 @@ public function it_creates_full_screenshot(): void
 //        clearcache();
 //        // END BACKUP
 
-        $pageLinks = [];
-        $getPages = \Modules\Page\Models\Page::get();
-        foreach ($getPages as $page) {
-            $pageLinks[] = $page->url;
+        // The main template screenshots used on the install-screen template
+        // picker and the marketplace. They live in resources/assets so
+        // `template:publish` deploys them to public/templates/<slug>/ (the
+        // same place the old per-template <Name>2 repos shipped
+        // resources/assets/screenshot.jpg). takeScreenshot() writes PNG bytes;
+        // we keep the .jpg filenames the picker/marketplace expect.
+        $assetsDir = base_path('Templates' . DS . $this->template_name . DS . 'resources' . DS . 'assets');
+        if (!is_dir($assetsDir)) {
+            @mkdir($assetsDir, 0775, true);
         }
 
-//        foreach ($pageLinks as $pageLink) {
-//            $this->browse(function (Browser $browser) use ($tempaltePathMain, $pageLinks, $pageLink) {
-//
-//                $browser->visit($pageLink);
-//
-//                $body = $browser->driver->findElement(WebDriverBy::tagName('body'));
-//                if (!empty($body)) {
-//
-//                    $browser->script("document.body.classList.add('js-dusk-browser-test')");
-//
-//                    $currentSize = $body->getSize();
-//                    //set window to full height
-//                    $size = new WebDriverDimension(1300, $currentSize->getHeight());
-//                    $browser->driver->manage()->window()->setSize($size);
-//                }
-//
-//                $browser->pause(5000);
-//
-//                $browser->driver->takeScreenshot($tempaltePathMain . '/screenshots/' . $pageLink . '.png');
-//
-//            });
-//        }
-//
-//        $this->browse(function (Browser $browser) use($tempaltePathMain) {
-//            $browser->visit('/');
-//            $browser->resize(1360, 800);
-//            $browser->pause(5000);
-//
-//            $screenshotFile = $tempaltePathMain . '/screenshot.png';
-//            $browser->driver->takeScreenshot($screenshotFile);
-//
-//            $tn = new \Modules\Media\Support\Thumbnailer($screenshotFile);
-//            $tn->createThumb(array('width' => 820, 'height'=>460), $screenshotFile);
-//
-//        });
+        // Standard preview (homepage viewport) + a cropped marketplace thumb.
+        $this->browse(function (Browser $browser) use ($assetsDir) {
+            $browser->visit('/');
+            $browser->resize(1360, 800);
+            $browser->pause(4000);
+            $screenshotFile = $assetsDir . DS . 'screenshot.jpg';
+            $browser->driver->takeScreenshot($screenshotFile);
+            try {
+                $tn = new \Modules\Media\Support\Thumbnailer($screenshotFile);
+                $tn->createThumb(['width' => 820, 'height' => 460], $screenshotFile);
+            } catch (\Throwable $e) {
+                Log::warning('Thumbnailer failed for ' . $this->template_name . ': ' . $e->getMessage());
+            }
+        });
 
-//        $this->browse(function (Browser $browser) use($tempaltePathMain) {
-//
-//            $browser->visit('/');
-//
-//            $body = $browser->driver->findElement(WebDriverBy::tagName('body'));
-//            if (!empty($body)) {
-//
-//                $browser->script("document.body.classList.add('js-dusk-browser-test')");
-//
-//                $currentSize = $body->getSize();
-//                //set window to full height
-//                $size = new WebDriverDimension(1300, $currentSize->getHeight());
-//                $browser->driver->manage()->window()->setSize($size);
-//            }
-//
-//            $browser->pause(5000);
-//
-//            $browser->driver->takeScreenshot($tempaltePathMain . '/screenshot_large.png');
-//        });
-
-
+        // Full-height large preview (whole homepage).
+        $this->browse(function (Browser $browser) use ($assetsDir) {
+            $browser->visit('/');
+            $browser->resize(1360, 900);
+            $browser->pause(3000);
+            try {
+                $body = $browser->driver->findElement(WebDriverBy::tagName('body'));
+                if ($body) {
+                    $h = (int) $body->getSize()->getHeight();
+                    $h = max(900, min($h, 4000));
+                    $browser->driver->manage()->window()->setSize(new WebDriverDimension(1360, $h));
+                    $browser->pause(1500);
+                }
+            } catch (\Throwable $e) {
+                // keep the viewport-height screenshot if sizing fails
+            }
+            $browser->driver->takeScreenshot($assetsDir . DS . 'screenshot_large.jpg');
+        });
 }
 
 #[Test]
