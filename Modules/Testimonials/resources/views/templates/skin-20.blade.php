@@ -46,7 +46,7 @@ $limit = 40;
                                         'class' => 'position-relative img-fluid',
                                     ]) !!}
                                 </div>
-                                <img loading="lazy" src="{{ asset('templates/big2/img/layouts/action/action-blog-quote.png') }}" class="position-absolute action-blog-quote img-fluid" alt="{{ __('Quote decoration') }}"/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/action/action-blog-quote.png') }}" class="position-absolute action-blog-quote img-fluid" alt="{{ __('Quote decoration') }}"/>
                             @endif
                         </div>
 
