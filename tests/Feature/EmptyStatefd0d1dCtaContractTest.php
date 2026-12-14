@@ -84,10 +84,20 @@ class EmptyStatefd0d1dCtaContractTest extends TestCase
     #[Test]
     public function cta_css_rule_lives_in_general_styles(): void
     {
+        // The CTA was recoloured to match the old admin's soft-blue "+ Add X"
+        // button (fill #e1edf8 + navy ink #182433); the former solid #0d6efd + white
+        // clashed with the theme's own button rule. Keep this in sync with the rule
+        // in general-styles.css.
         $this->assertMatchesRegularExpression(
-            '/\.mw-table-empty-cta\s*\{[^}]*background-color:\s*#0d6efd/',
+            '/\.mw-table-empty-cta\s*\{[^}]*background-color:\s*#e1edf8/',
             $this->css,
-            '.mw-table-empty-cta must declare the primary blue background.'
+            '.mw-table-empty-cta must declare the soft-blue fill.'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.mw-table-empty-cta\s*\{[^}]*color:\s*#182433/',
+            $this->css,
+            '.mw-table-empty-cta must declare the navy ink text.'
         );
 
         $this->assertMatchesRegularExpression(

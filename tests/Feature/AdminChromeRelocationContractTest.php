@@ -9,7 +9,8 @@ use Tests\TestCase;
 
 /**
  * Contract for the 2026-11-10 admin-chrome relocations:
- *   1. Bookings nests under the Shop group's "More" hub (navigationParentItem).
+ *   1. Bookings lives in the Shop group's "More" section as a card (it no longer
+ *      registers in the sidebar; see commit e8b555f1db).
  *   2. Subsites nests under the "Settings" item (navigationParentItem).
  *   3. The Live Edit CTA moves from the topbar (GLOBAL_SEARCH_AFTER) to the TOP
  *      of the sidebar (SIDEBAR_NAV_START), above Dashboard.
@@ -38,16 +39,26 @@ class AdminChromeRelocationContractTest extends TestCase
     // ── 1 + 2: nav nesting ────────────────────────────────────────────────────
 
     #[Test]
-    public function bookings_nests_under_the_more_hub(): void
+    public function bookings_lives_in_the_shop_more_section(): void
     {
+        // Bookings was moved OFF the sidebar (commit e8b555f1db): it is no longer a
+        // navigationParentItem child, it does not register navigation at all, and it
+        // is surfaced as a card on the Shop "More" page alongside the other advanced
+        // shop areas. It still belongs to the Shop group.
         $src = $this->read('Modules/Booking/Filament/Resources/BookingResource.php');
-        $this->assertMatchesRegularExpression(
-            '/\$navigationParentItem\s*=\s*\'More\'/',
-            $src,
-            'BookingResource must nest under the "More" item.'
-        );
-        // Still in the Shop group (parent + child must share a group).
         $this->assertStringContainsString("\$navigationGroup = 'Shop'", $src);
+        $this->assertMatchesRegularExpression(
+            '/function\s+shouldRegisterNavigation\(\)\s*:\s*bool\s*\{\s*return\s+false\s*;/s',
+            $src,
+            'BookingResource must not register in the sidebar (it lives on the Shop "More" page).'
+        );
+        // Surfaced as a card on the Shop "More" page.
+        $more = $this->read('Modules/Settings/Filament/Pages/ShopMorePage.php');
+        $this->assertStringContainsString(
+            'Modules\\Booking\\Filament\\Resources\\BookingResource',
+            $more,
+            'ShopMorePage must link to BookingResource as a Shop-section card.'
+        );
     }
 
     #[Test]
