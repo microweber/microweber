@@ -42,6 +42,10 @@ jobs:
           - { repo: 'Tattoo-v3', name: 'Tattoo' }
           - { repo: 'WebDesigner-v3', name: 'WebDesigner' }
           - { repo: 'Yoga-v3', name: 'Yoga' }
+          - { repo: 'Biolinks-v3', name: 'Biolinks' }
+          - { repo: 'HumanResources-v3', name: 'HumanResources' }
+          - { repo: 'Pricing-v3', name: 'Pricing' }
+          - { repo: 'School-v3', name: 'School' }
           - { repo: 'Yummy-v3', name: 'Yummy' }
         php-versions: ['8.4']
     steps:

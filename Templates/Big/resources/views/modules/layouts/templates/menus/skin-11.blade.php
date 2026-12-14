@@ -366,7 +366,7 @@
 
 <section class="header-background mw-layout-dark-background mw-menu-skin-com d-flex align-items-center pb-0" id="mw-header-background">
 
-    <module type="background" data-background-color="#0000008c" data-background-image="{{ asset('templates/big/img/layouts/linktree.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#0000008c" data-background-image="{{ template_asset('img/layouts/linktree.jpg') }}" id="background-layout--{{ $params['id'] }}" />
 
     <div class="linktree-container mw-layout-container no-element edit w-100" field="layout-manu-linktree-{{ $params['id'] }}" rel="module">
 
