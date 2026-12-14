@@ -1280,3 +1280,22 @@ section.section > .row {
 @media (min-width: 992px)  { section.section > .row { max-width: 960px; } }
 @media (min-width: 1200px) { section.section > .row { max-width: 1140px; } }
 @media (min-width: 1400px) { section.section > .row { max-width: 1320px; } }
+
+/* Same safety net for bare heading/text/module content stored as a DIRECT
+   child of `section.section` (the container wrapper was lost on save), e.g. a
+   seed "Our values" <h1> that sits beside — not inside — the row. Without this
+   the sibling heading/text spans full width and sticks out past the row. Use
+   :where() for zero specificity so a real container or template rule always
+   wins. .module-background is excluded (it is the absolute-positioned bg). */
+section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+@media (min-width: 576px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 540px; } }
+@media (min-width: 768px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 720px; } }
+@media (min-width: 992px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 960px; } }
+@media (min-width: 1200px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1140px; } }
+@media (min-width: 1400px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1320px; } }
