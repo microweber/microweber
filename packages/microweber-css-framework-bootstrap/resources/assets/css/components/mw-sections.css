@@ -1299,3 +1299,15 @@ section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.modul
 @media (min-width: 992px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 960px; } }
 @media (min-width: 1200px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1140px; } }
 @media (min-width: 1400px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1320px; } }
+
+/* The default header skin (menus/skin-1) puts its logo+nav row in a full-width
+   `.container-fluid`, so on wide screens the logo sits hard against the left
+   edge and the nav against the right — misaligned with the now-constrained page
+   content. Constrain that header row to the same responsive widths so the logo
+   lines up with the content below. The section background stays full-bleed. */
+.mw-menu-skin-com-container.container-fluid { margin-left: auto; margin-right: auto; }
+@media (min-width: 576px)  { .mw-menu-skin-com-container.container-fluid { max-width: 540px; } }
+@media (min-width: 768px)  { .mw-menu-skin-com-container.container-fluid { max-width: 720px; } }
+@media (min-width: 992px)  { .mw-menu-skin-com-container.container-fluid { max-width: 960px; } }
+@media (min-width: 1200px) { .mw-menu-skin-com-container.container-fluid { max-width: 1140px; } }
+@media (min-width: 1400px) { .mw-menu-skin-com-container.container-fluid { max-width: 1320px; } }
