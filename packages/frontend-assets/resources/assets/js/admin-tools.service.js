@@ -14,9 +14,21 @@ export class AdminColorThemeService extends MicroweberBaseClass {
         this.settings = Object.assign({}, defaults, options);
         this.storage = this.settings.storage;
     }
+    // The localStorage key the theme is persisted under. Filament owns the admin
+    // theme toggle (user menu) and persists the choice to 'filament:theme:mode'.
+    // This base service historically used its own 'theme' key, which fought
+    // Filament's in-head loadDarkMode() script and caused a dark/light FLASH on
+    // every page load (each system toggled the <html>.dark class off the other's
+    // key). Subclasses override this to share Filament's key so reads AND writes
+    // use a single source of truth. Filament's vocabulary (light|dark|system +
+    // prefers-color-scheme) matches this service's, so the values are compatible.
+    get storageKey() {
+        return 'theme';
+    }
+
     get #theme () {
-        
-        return this.isSystem() ? this.getSystem() : this.storage.getItem("theme") || 'light';
+
+        return this.isSystem() ? this.getSystem() : this.storage.getItem(this.storageKey) || 'light';
     }
 
 
@@ -27,7 +39,7 @@ export class AdminColorThemeService extends MicroweberBaseClass {
         }
 
         if(value) {
-            this.storage.setItem("theme", value);
+            this.storage.setItem(this.storageKey, value);
             this.dispatch('change')
         }
     }
@@ -56,7 +68,7 @@ export class AdminColorThemeService extends MicroweberBaseClass {
     }
 
     isSystem() {
-        return this.storage.getItem('theme') === 'system';
+        return this.storage.getItem(this.storageKey) === 'system';
     }
 
     isSystemDark() {
@@ -76,12 +88,24 @@ export class AdminColorThemeService extends MicroweberBaseClass {
 }
 
 export class AdminFilamentColorThemeService extends AdminColorThemeService {
+    // Use Filament's own persisted key as the single source of truth for the
+    // admin theme, so this service reads AND writes the same value Filament's
+    // in-head loadDarkMode() script applies. This stops the two systems toggling
+    // <html>.dark off different keys (the dark-mode flash on every page load) and
+    // makes the Filament user-menu toggle actually stick.
+    get storageKey() {
+        return 'filament:theme:mode';
+    }
+
     constructor(options) {
         super(options);
         this.#filamentSync();
         this.on('change', () => this.#filamentSync());
         window.addEventListener('load', () => this.#filamentSync());
         document.addEventListener('DOMContentLoaded', () => this.#filamentSync());
+        // Filament re-renders <html> on SPA navigation and re-applies the class
+        // from its own script; re-sync here too so we never disagree mid-swap.
+        document.addEventListener('livewire:navigated', () => this.#filamentSync());
         window.addEventListener("storage", () => {
             this.#filamentSync();
             this.dispatch('change')
