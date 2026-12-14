@@ -873,7 +873,23 @@ class AiController extends Controller
     public function getChatHistory(Request $request, int $chatId)
     {
         try {
-            $chat = AgentChat::findOrFail($chatId);
+            // A stale / remembered chat id is a benign condition, not a server
+            // fault: the client persists the last-opened chat and restores it on
+            // open, but that chat may have been deleted, or belong to another
+            // site/DB. findOrFail() here turned that into a 500, which the global
+            // AJAX error surfacer renders as a red "Internal Server Error" box.
+            // Return 200 with success:false so no error box fires; the client
+            // forgets the stale id and falls back to the user's latest chat.
+            $chat = AgentChat::find($chatId);
+            if (! $chat) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'chat_not_found',
+                    'message' => 'Chat not found',
+                    'data' => ['messages' => ['data' => []]],
+                ]);
+            }
+
             $userId = auth()->id();
 
             // Verify user has access to this chat

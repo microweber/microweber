@@ -1736,6 +1736,15 @@ export class MwAiConversation extends MicroweberBaseClass {
         opts = opts || {};
         const url = mw.settings.site_url + "api/ai/chat-history/" + id;
         $.get(url).then((res) => {
+            // A remembered chat may have been deleted (server now answers 200 +
+            // success:false instead of a 500). Forget the stale id so it does not
+            // keep getting restored, then recover via the fallback / empty state.
+            if (res && res.success === false) {
+                this._forgetChat();
+                if (typeof opts.fallback === "function") { opts.fallback(); return; }
+                this.renderEmpty();
+                return;
+            }
             const data = res && res.data;
             const messages = (data && data.messages && data.messages.data) ? data.messages.data : [];
             this.chatId = id;
