@@ -355,6 +355,23 @@ html.dark .mw-ai-md-table th{ background:#ffffff14; }
 /* task-2026-09-06-darkaudit — the error tool-chip had no dark override (only the
    success chip did), so dark red on the dark panel was ~2:1. */
 html.dark .mw-ai-conv-edit.err{ background:#e6394622; color:#ff8a93; border-color:#e6394655; }
+
+/* "AI not configured" warning + CTA shown when no provider is set up. */
+.mw-ai-conv-setup{
+    align-self:stretch; display:flex; flex-direction:column; gap:10px;
+    padding:14px 16px; border-radius:10px;
+    background:#fff8e6; border:1px solid #f0d58a; color:#7a5800;
+}
+.mw-ai-conv-setup-text{ font-size:13px; line-height:1.45; }
+.mw-ai-conv-setup-cta{
+    align-self:flex-start; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600;
+    padding:8px 16px; border-radius:8px; border:1px solid transparent;
+    background:#0d6efd; color:#ffffff;
+}
+.mw-ai-conv-setup-cta:hover{ background:#0b5ed7; }
+html.dark .mw-ai-conv-setup{ background:#3a2f0a; border-color:#6b5612; color:#f3e3b0; }
+html.dark .mw-ai-conv-setup-cta{ background:#3b82f6; color:#ffffff; }
+html.dark .mw-ai-conv-setup-cta:hover{ background:#2f6fe0; }
 `;
 
 export class MwAiConversation extends MicroweberBaseClass {
@@ -897,6 +914,36 @@ export class MwAiConversation extends MicroweberBaseClass {
     // Render a reloaded chat's tool turns as ONE collapsed "N steps" group (the
     // persisted history keeps no per-tool detail, so the rows are generic — the
     // point is to fold the clutter, matching the live stream's grouping).
+    // Prominent "AI isn't set up" warning with a button that takes the user to
+    // the admin AI settings page. Raw format: "AI_SETUP_REQUIRED|<url>|<text>".
+    renderSetupNotice(raw) {
+        const parts = String(raw).split("|");
+        const url = parts[1] || "";
+        const text = parts.slice(2).join("|") || mw.lang("The AI assistant isn’t set up yet.");
+        const box = document.createElement("div");
+        box.className = "mw-ai-conv-setup";
+        const msg = document.createElement("div");
+        msg.className = "mw-ai-conv-setup-text";
+        msg.textContent = "⚠ " + text;
+        box.appendChild(msg);
+        if (url) {
+            const cta = document.createElement("button");
+            cta.type = "button";
+            cta.className = "mw-ai-conv-setup-cta";
+            cta.textContent = mw.lang("Open AI Settings");
+            cta.addEventListener("click", () => {
+                try {
+                    const top = (typeof mw !== "undefined" && mw.top) ? mw.top() : null;
+                    const w = (top && top.window) ? top.window : window;
+                    w.location.href = url;
+                } catch (e) { window.location.href = url; }
+            });
+            box.appendChild(cta);
+        }
+        this.thread.appendChild(box);
+        this.scrollDown();
+    }
+
     addHistoryToolGroup(count) {
         if (!count || count < 1) { return; }
         const container = document.createElement("div");
@@ -917,6 +964,14 @@ export class MwAiConversation extends MicroweberBaseClass {
     }
 
     addEdit(container, edit, result) {
+        // AI not configured — the backend streams an 'error' whose message is a
+        // "AI_SETUP_REQUIRED|<settings-url>|<text>" sentinel. Show a prominent
+        // warning with a CTA to the admin AI setup, not a cryptic error chip.
+        if (edit && edit.tool === "error" && result && typeof result.message === "string"
+            && result.message.indexOf("AI_SETUP_REQUIRED|") === 0) {
+            this.renderSetupNotice(result.message);
+            return;
+        }
         const list = this._ensureEditsGroup(container);
         const ok = !result || result.ok !== false;
         const wrap = document.createElement("div");

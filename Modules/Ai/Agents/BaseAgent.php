@@ -216,6 +216,31 @@ class BaseAgent extends Agent
         return $contextWindows[$this->model] ?? $defaultContextWindow;
     }
 
+    /**
+     * Resolve a required API key for a cloud provider, failing with a clear,
+     * actionable message instead of a raw TypeError when it is missing.
+     *
+     * The NeuronAI provider constructors type-hint `string $key`, so a null key
+     * (e.g. AI_DRIVER defaults to 'openai' but OPENAI_API_KEY is unset) threw an
+     * opaque "Argument #1 ($key) must be of type string, null given" deep in
+     * vendor code, surfaced to the user as a cryptic streamed error. Tell them
+     * exactly which key to set, or to switch AI_DRIVER (e.g. to the keyless
+     * local 'ollama').
+     */
+    protected function requireProviderKey(string $provider, string $envVar): string
+    {
+        $key = config('modules.ai.drivers.' . $provider . '.api_key');
+        if (! is_string($key) || trim($key) === '') {
+            throw new \RuntimeException(
+                "The '{$provider}' AI provider is selected but no API key is configured. "
+                . "Set {$envVar} in your .env, or change AI_DRIVER to a configured provider "
+                . "(e.g. the local, keyless 'ollama')."
+            );
+        }
+
+        return $key;
+    }
+
     protected function provider(): AIProviderInterface
     {
         // return an AI provider (Anthropic, OpenAI, Ollama, Gemini, etc.)
@@ -223,14 +248,14 @@ class BaseAgent extends Agent
 
         if ($this->providerName == 'anthropic') {
             return new Anthropic(
-                key: config('modules.ai.drivers.anthropic.api_key'),
+                key: $this->requireProviderKey('anthropic', 'ANTHROPIC_API_KEY'),
                 model: $this->model,
             );
         }
 
         if ($this->providerName == 'openai') {
             return new OpenAI(
-                key: config('modules.ai.drivers.openai.api_key'),
+                key: $this->requireProviderKey('openai', 'OPENAI_API_KEY'),
                 model: $this->model,
             );
         }
@@ -270,14 +295,14 @@ class BaseAgent extends Agent
 
         if ($this->providerName == 'deepseek') {
             return new Deepseek(
-                key: config('modules.ai.drivers.deepseek.api_key'),
+                key: $this->requireProviderKey('deepseek', 'DEEPSEEK_API_KEY'),
                 model: $this->model,
             );
         }
 
         if ($this->providerName == 'mistral') {
             return new Mistral(
-                key: config('modules.ai.drivers.mistral.api_key'),
+                key: $this->requireProviderKey('mistral', 'MISTRAL_API_KEY'),
                 model: $this->model,
             );
         }
@@ -285,7 +310,7 @@ class BaseAgent extends Agent
 
         if ($this->providerName == 'gemini') {
             return new Gemini(
-                key: config('modules.ai.drivers.gemini.api_key'),
+                key: $this->requireProviderKey('gemini', 'GEMINI_API_KEY'),
                 model: $this->model,
             );
         }

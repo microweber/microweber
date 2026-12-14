@@ -465,6 +465,19 @@ class AiController extends Controller
             $emitter = new \Modules\Ai\Services\SseToolEmitter();
 
             try {
+                // Pre-flight: if no AI provider is usable (feature off, or the
+                // selected driver needs an API key that isn't set), don't run a
+                // doomed agent that fails deep in a provider constructor. Emit a
+                // friendly setup notice the chat UI turns into a warning + a CTA
+                // to the admin AI settings, instead of a cryptic streamed error.
+                if (! $this->aiIsConfigured()) {
+                    $emitter->emit('error', ['message' =>
+                        'AI_SETUP_REQUIRED|' . $this->aiSettingsUrl() . '|'
+                        . 'The AI assistant isn’t set up yet. Configure an AI provider in the admin to start editing with AI.'
+                    ]);
+                    return;
+                }
+
                 $agentFactory = app(AgentFactory::class);
 
                 if ($chatId) {
@@ -922,6 +935,47 @@ class AiController extends Controller
                 'success' => false,
                 'message' => 'Error retrieving chat history: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * Is a usable AI provider configured? AI is "ready" only when the feature is
+     * enabled AND the selected driver can actually run — i.e. it is a keyless
+     * local provider (ollama), or a cloud provider whose API key is set. Used to
+     * short-circuit the chat stream with a setup notice instead of crashing in a
+     * provider constructor (see BaseAgent::requireProviderKey()).
+     */
+    protected function aiIsConfigured(): bool
+    {
+        if (! config('modules.ai.enabled')) {
+            return false;
+        }
+
+        $driver = (string) config('modules.ai.default_driver');
+        if ($driver === '') {
+            return false;
+        }
+
+        // Local, keyless providers are ready as soon as they are selected.
+        if (in_array($driver, ['ollama'], true)) {
+            return true;
+        }
+
+        $key = config('modules.ai.drivers.' . $driver . '.api_key');
+
+        return is_string($key) && trim($key) !== '';
+    }
+
+    /**
+     * URL of the admin AI settings page, for the "set up AI" CTA. Falls back to
+     * the conventional path if the Filament page can't resolve its URL.
+     */
+    protected function aiSettingsUrl(): string
+    {
+        try {
+            return \Modules\Ai\Filament\Pages\AiSettingsPage::getUrl();
+        } catch (\Throwable $e) {
+            return url(rtrim(mw_admin_prefix_url(), '/') . '/ai-settings-page');
         }
     }
 
