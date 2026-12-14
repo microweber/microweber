@@ -22,6 +22,17 @@ class MicroweberInstaller extends BaseInstaller
     {
 
         $target_dir = $this->package->getTargetDir();
+        if (!$target_dir) {
+            // Packagist rejects the deprecated top-level "target-dir" together with
+            // autoload.psr-4 (which Microweber templates/modules need for runtime
+            // namespace registration). Read the install folder from extra.target-dir
+            // instead so the package stays valid while still landing in the correctly
+            // cased Templates/<Name> or Modules/<Name> directory.
+            $extra = $this->package->getExtra();
+            if (!empty($extra['target-dir'])) {
+                $target_dir = $extra['target-dir'];
+            }
+        }
         if ($target_dir) {
             $vars['target_dir'] = $target_dir;
         }
