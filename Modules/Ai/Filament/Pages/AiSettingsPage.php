@@ -586,11 +586,31 @@ Section::make('FAL AI Settings')
 
         try {
             $instance = new $driverClass($config);
-            $response = $instance->sendToChat([
-                ['role' => 'user', 'content' => 'Reply with the single word OK'],
-            ], ['max_tokens' => 10]);
 
-            $responseText = is_array($response) ? json_encode($response) : (string) $response;
+            // Give the probe real headroom: "thinking" models (e.g. deepseek) spend
+            // tokens on hidden reasoning, so a tiny budget can leave the visible
+            // reply empty. One retry covers a cold cloud/remote model whose first
+            // call returns nothing while it is still loading.
+            $probe = fn () => $this->stringifyDriverResponse($instance->sendToChat(
+                [['role' => 'user', 'content' => 'Reply with the single word OK']],
+                ['max_tokens' => 64]
+            ));
+
+            $responseText = $probe();
+            if ($responseText === '') {
+                $responseText = $probe();
+            }
+
+            if ($responseText === '') {
+                Notification::make()
+                    ->title('Connected, but no response')
+                    ->body("Reached {$driver}, but the model returned an empty reply. For a cloud or remote model this usually means it was still loading — click Test Connection again. Otherwise check that the model name is correct and pulled.")
+                    ->warning()
+                    ->duration(12000)
+                    ->send();
+                return;
+            }
+
             $preview = mb_substr($responseText, 0, 100);
 
             Notification::make()
@@ -609,6 +629,20 @@ Section::make('FAL AI Settings')
                 ->duration(12000)
                 ->send();
         }
+    }
+
+    /**
+     * Normalize a driver's chat response to a trimmed string for the test probe.
+     * Treats an empty array (the Ollama driver's "no content" sentinel), null and
+     * whitespace as empty so the test doesn't report a blank reply as success.
+     */
+    private function stringifyDriverResponse(mixed $response): string
+    {
+        if (is_array($response)) {
+            return $response === [] ? '' : trim((string) json_encode($response));
+        }
+
+        return trim((string) $response);
     }
 
     private function validateDriverConfig(string $driver, array $config): array
