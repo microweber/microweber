@@ -21,7 +21,7 @@ categories: Content
 
 
                     <div class="  pb-5   position-relative">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-16.jpg') }}" class="w-100" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-16.jpg') }}" class="w-100" alt=""/>
 
                     </div>
                 </div>
@@ -57,24 +57,24 @@ categories: Content
                     <div class="col-xl-8 col-12 d-flex flex-wrap justify-content-center align-items-center">
                         <div class="col-lg-3 col-md-6 col-12  py-3 text-center cloneable allow-drop allow-select">
 
-                            <img loading="lazy" height="50" width="auto" src="{{ asset('templates/big/img/layouts/ziza/ziza-googl-logo.png') }}"
+                            <img loading="lazy" height="50" width="auto" src="{{ template_asset('img/layouts/ziza/ziza-googl-logo.png') }}"
 
 
                             class="" alt=""/></div>
                         <div class="col-lg-3 col-md-6 col-12 py-3 text-center cloneable allow-drop allow-select">
 
-                            <img loading="lazy" height="50" width="auto" src="{{ asset('templates/big/img/layouts/ziza/ziza-airbnb-logo.png') }}"
+                            <img loading="lazy" height="50" width="auto" src="{{ template_asset('img/layouts/ziza/ziza-airbnb-logo.png') }}"
 
 
                             class="" alt=""/></div>
                         <div class="col-lg-3 col-md-6 col-12 py-3 text-center cloneable allow-drop allow-select">
 
-                            <img loading="lazy" height="40" width="auto" src="{{ asset('templates/big/img/layouts/ziza/ziza-Group.png') }}"
+                            <img loading="lazy" height="40" width="auto" src="{{ template_asset('img/layouts/ziza/ziza-Group.png') }}"
 
                             class="" alt=""/></div>
                         <div class="col-lg-3 col-md-6 col-12  py-3 text-center mt-lg-3 cloneable allow-drop allow-select">
 
-                            <img loading="lazy" height="50" width="auto" src="{{ asset('templates/big/img/layouts/ziza/ziza-amazon-logo.png') }}"
+                            <img loading="lazy" height="50" width="auto" src="{{ template_asset('img/layouts/ziza/ziza-amazon-logo.png') }}"
 
                             class="" alt=""/></div>
                     </div>

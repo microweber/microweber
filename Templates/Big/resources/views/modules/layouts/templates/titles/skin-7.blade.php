@@ -16,7 +16,7 @@ categories: Titles
     section-class="section mw-layout-parallax"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
         <module type="spacer" height="150px" id="spacer-layout--{{ $params['id'] }}-top" />
         <div class="mw-layout-container no-element safe-mode container edit regular-mode" field="layout-titles-skin-7-{{ $params['id'] ?? '' }}" rel="module">
             <x-row class="text-center">

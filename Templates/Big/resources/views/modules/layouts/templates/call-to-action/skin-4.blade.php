@@ -21,8 +21,8 @@ categories: Call to Action
 
                 <div class="col-12 col-sm-10 col-lg-6 d-flex align-items-center justify-content-lg-end justify-content-center mt-2 mt-sm-0 mx-auto">
                     <div class="d-flex regular-mode">
-                        <a href="#" class="ms-2 w-150"><img loading="lazy" src="{{ asset('templates/big/img/layouts/content-39-1.jpg') }}" alt=""></a>
-                        <a href="#" class="ms-2 w-150"><img loading="lazy" src="{{ asset('templates/big/img/layouts/content-39-2.jpg') }}" alt=""></a>
+                        <a href="#" class="ms-2 w-150"><img loading="lazy" src="{{ template_asset('img/layouts/content-39-1.jpg') }}" alt=""></a>
+                        <a href="#" class="ms-2 w-150"><img loading="lazy" src="{{ template_asset('img/layouts/content-39-2.jpg') }}" alt=""></a>
                     </div>
                 </div>
             </x-row>

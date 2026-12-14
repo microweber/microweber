@@ -32,7 +32,7 @@ categories: Content
     <div id="layout-content-skin-content-69-{{ $params['id'] }}-container">
                 <x-row class="cloneable element background-color-element safe-mode px-0 no-drag nodrop">
                     <div class="col-12 col-lg-6  element allow-drop" style="min-height:50px">
-                        <img loading="lazy" class="w-100" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                        <img loading="lazy" class="w-100" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                     </div>
                     <div class="col-12 col-lg-6 px-6 px-xl-8 py-md-2 py-5 align-self-center    element regular-mode allow-drop"  style="min-height:50px">
                         <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-3">In The Desert</h3>
@@ -42,7 +42,7 @@ categories: Content
                 </x-row>
                 <x-row class="cloneable element background-color-element safe-mode px-0 allow-select">
                     <div class="col-12 col-lg-6  element allow-drop" style="min-height:50px">
-                        <img loading="lazy" class="w-100" src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt=""/>
+                        <img loading="lazy" class="w-100" src="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" alt=""/>
                     </div>
                     <div class="col-12 col-lg-6 px-6 px-xl-8 py-md-2 py-5 align-self-center order-2 order-lg-1   element regular-mode allow-drop" style="min-height:50px">
                         <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-3">Beautiful Nature</h3>

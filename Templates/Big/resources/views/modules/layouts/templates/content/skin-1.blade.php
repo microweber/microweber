@@ -29,16 +29,16 @@ categories: Content
 
         <x-row class="text-center safe-mode mt-5">
             <div class="col cloneable element mb-5 allow-drop allow-select">
-                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
             </div>
             <div class="col cloneable element mb-5 allow-drop allow-select">
-                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}" alt=""/>
+                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt=""/>
             </div>
             <div class="col cloneable element mb-5 allow-drop allow-select">
-                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
+                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt=""/>
             </div>
             <div class="col cloneable element mb-5 allow-drop allow-select">
-                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                <img loading="lazy" class="rounded-3 h-100 w-100" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
             </div>
         </x-row>
 

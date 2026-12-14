@@ -18,7 +18,7 @@ categories: Content
 >
     <x-row class="mh-650">
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto mh-400  allow-select allow-drop" style="min-height: 100px">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-15.jpg') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-15.jpg') }}" alt="">
                 </div>
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto text-center text-lg-start d-flex align-items-center">

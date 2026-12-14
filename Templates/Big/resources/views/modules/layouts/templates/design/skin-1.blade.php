@@ -233,7 +233,7 @@
             </div>
 
             <div class="mw-layout-new-1-single-plan">
-                <img loading="lazy" class="mw-layouts-new-1-plan-image" src="{{ asset('templates/big/img/layouts/product-1.jpg') }}" alt=""/>
+                <img loading="lazy" class="mw-layouts-new-1-plan-image" src="{{ template_asset('img/layouts/product-1.jpg') }}" alt=""/>
 
                 <div class="mw-layout-new-1-single-plan-contents">
                     <div class="mw-layout-new-1-price-terms">

@@ -89,7 +89,7 @@
             <x-row>
                 <div class="col-lg-10 col-12 mx-auto">
                     <div class="mw-feature-56-section-title-wrap background-color-element element mw-features-56-avatar-image-wrapper d-flex justify-content-center align-items-center mb-5">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/handshake-man-woman-after-signing-business-contract-closeup.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/handshake-man-woman-after-signing-business-contract-closeup.jpg') }}" alt=""/>
 
                         <h2 data-mwplaceholder="{{ _e('Enter title here') }}" class="text-white ms-4 mb-0">Services</h2>
                     </div>

@@ -45,7 +45,7 @@ categories: Price Lists
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto cloneable element safe-mode ">
                     <div class="ps-lg-5 text-lg-start pb-5  ">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/coffee.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/coffee.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

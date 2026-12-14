@@ -18,7 +18,7 @@ categories: Header
 >
     <x-row>
                 <div class="col-12 safe-mode col-sm-10 col-lg-6 me-auto mb-5">
-                    <img loading="lazy" class="allow-select" src="{{ asset('templates/big/img/layouts/gallery-1-14.jpg') }}" alt="" />
+                    <img loading="lazy" class="allow-select" src="{{ template_asset('img/layouts/gallery-1-14.jpg') }}" alt="" />
                 </div>
 
                 <div class="col-12 safe-mode col-sm-10 col-lg-6 text-center ms-auto text-lg-start d-flex align-items-center mb-5">

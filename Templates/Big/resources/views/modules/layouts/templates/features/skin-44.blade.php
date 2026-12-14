@@ -19,7 +19,7 @@
                     <div class="d-flex justify-content-center align-items-center mt-5 flex-wrap">
                         <div class="col-lg-4 col-12 mx-auto d-flex justify-content-center align-items-center cloneable element background-color-element py-4">
                             <div class="no-element safe-mode">
-                                <img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/features-1-2-1.jpg') }}" class="" alt=""/>
+                                <img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/features-1-2-1.jpg') }}" class="" alt=""/>
                                 <div class="regular-mode">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="my-4">Explore</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mt-2 mb-0">We shape brands through exploration
@@ -30,7 +30,7 @@
 
                         <div class="col-lg-4 col-12 mx-auto d-flex justify-content-center align-items-center cloneable element background-color-element py-4">
                             <div class="no-element safe-mode">
-                                <img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/features-1-2-3.jpg') }}" class="" alt=""/>
+                                <img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/features-1-2-3.jpg') }}" class="" alt=""/>
                                 <div class="regular-mode">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="my-4">Design</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mt-2 mb-0">Our design approach is to simplify.
@@ -41,7 +41,7 @@
 
                         <div class="col-lg-4 col-12 mx-auto d-flex justify-content-center align-items-center cloneable element background-color-element py-4">
                             <div class="no-element safe-mode">
-                                <img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/features-1-2-4.jpg') }}" class="" alt=""/>
+                                <img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/features-1-2-4.jpg') }}" class="" alt=""/>
                                 <div class="regular-mode">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="my-4">Build</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mt-2 mb-0">Using the latest technologies, we

@@ -8,7 +8,7 @@ categories: Header
 @endphp
 
 @php
-    $headerBackgroundAttrs = 'data-background-color="#00000060" data-background-image="' . asset('templates/big/img/layouts/gallery-1-2.jpg') . '"';
+    $headerBackgroundAttrs = 'data-background-color="#00000060" data-background-image="' . template_asset('img/layouts/gallery-1-2.jpg') . '"';
 @endphp
 
 <x-layout-section

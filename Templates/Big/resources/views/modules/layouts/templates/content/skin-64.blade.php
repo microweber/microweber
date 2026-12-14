@@ -27,7 +27,7 @@ categories: Content
             <x-row class="nodrop no-select">
                 <div class="col-12 d-flex flex-wrap  element background-color-element safe-mode pb-md-3 pt-md-3   allow-select">
                     <div class=" col-lg-6  element allow-drop " style="min-height: 100%;">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt="" />
                     </div>
 
                     <div class="col-12  col-lg-6  element px-0  d-flex align-items-center      ">
@@ -40,7 +40,7 @@ categories: Content
 
                 <div class="col-12   d-flex flex-wrap  element background-color-element safe-mode  pb-md-3 pt-md-3   allow-select">
                     <div class=" col-lg-6   element allow-drop " style="min-height: 100%;">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt=""/>
                     </div>
 
                     <div class="col-12  col-lg-6 element px-0  d-flex align-items-center allow-select">

@@ -157,7 +157,7 @@
                         <x-row class="text-center">
                             <div class="col-md-6 mb-3 mb-md-4 cloneable element">
                                 <div class="mw-featured34-item position-relative p-4 p-lg-5 element background-color-element">
-                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt="">
+                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt="">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-featured34-title fw-bold mb-3">Product Design</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mw-featured34-content mb-0">
                                         Assumenda non repellendus distinctio nihil dicta sapiente, quibusdam maiores, illum at, aliquid blanditiis eligendi qui.
@@ -166,7 +166,7 @@
                             </div>
                             <div class="col-md-6 mb-3 mb-md-4 cloneable element">
                                 <div class="mw-featured34-item position-relative p-4 p-lg-5 element background-color-element">
-                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ asset('templates/big/img/layouts/gallery-1-12.jpg') }}" alt="">
+                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ template_asset('img/layouts/gallery-1-12.jpg') }}" alt="">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-featured34-title fw-bold mb-3">Branding</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mw-featured34-content mb-0">
                                         Man our from light they're cattle upon created female. You first land evening beast won't had bring first void meat.
@@ -175,7 +175,7 @@
                             </div>
                             <div class="col-md-6 mb-3 mb-md-4 cloneable element">
                                 <div class="mw-featured34-item position-relative p-4 p-lg-5 element background-color-element">
-                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt="">
+                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt="">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-featured34-title fw-bold mb-3">Photography</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mw-featured34-content mb-0">
                                         Bearing bearing form night spirit, for signs isn't, tree fourth i there two land deep man without seasons fill itself.
@@ -184,7 +184,7 @@
                             </div>
                             <div class="col-md-6 mb-3 mb-md-4 cloneable element">
                                 <div class="mw-featured34-item position-relative p-4 p-lg-5 element background-color-element">
-                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" alt="">
+                                    <img loading="lazy" class="img-fluid mw-featured34-banner mb-4" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" alt="">
                                     <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mw-featured34-title fw-bold mb-3">Marketing</h4>
                                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="mw-featured34-content mb-0">
                                         Moving seasons, tree you're creeping third behold may be. Whose living for moving female seas heaven unto winged.

@@ -42,7 +42,7 @@ type: layout
                 <div class="col-lg-6 col-12 allow-select">
                     <div class="portfolio-thumb cloneable mb-5">
                         <a class="image-popup">
-                            <img loading="lazy" class="portfolio-image" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
+                            <img loading="lazy" class="portfolio-image" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt=""/>
                         </a>
                         <div class="portfolio-info">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="portfolio-title mt-3 mb-0">Effortless</h4>
@@ -52,7 +52,7 @@ type: layout
 
                     <div class="portfolio-thumb cloneable">
                         <a class="image-popup">
-                            <img loading="lazy" class="portfolio-image" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt=""/>
+                            <img loading="lazy" class="portfolio-image" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt=""/>
                         </a>
                         <div class="portfolio-info">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="portfolio-title mt-3 mb-0">Health technology</h4>
@@ -64,7 +64,7 @@ type: layout
                 <div class="col-lg-6 col-12 allow-select">
                     <div class="portfolio-thumb cloneable mt-5 mt-lg-0 mb-5">
                         <a class="image-popup">
-                            <img loading="lazy" class="portfolio-image" src="{{ asset('templates/big/img/layouts/gallery-1-12.jpg') }}" alt=""/>
+                            <img loading="lazy" class="portfolio-image" src="{{ template_asset('img/layouts/gallery-1-12.jpg') }}" alt=""/>
                         </a>
                         <div class="portfolio-info">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="portfolio-title mt-3 mb-0">Maki</h4>
@@ -74,7 +74,7 @@ type: layout
 
                     <div class="portfolio-thumb cloneable allow-select">
                         <a class="image-popup">
-                            <img loading="lazy" class="portfolio-image" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                            <img loading="lazy" class="portfolio-image" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                         </a>
                         <div class="portfolio-info">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="portfolio-title mt-3 mb-0">The gig economy</h4>

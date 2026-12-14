@@ -60,7 +60,7 @@
 
                 <div class="col-10 col-xl-6 mx-auto order-1 order-xl-2 position-relative mb-5">
                     <div class="img-as-background" style="height: 100%;">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-13.jpg') }}" class="position-relative" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-13.jpg') }}" class="position-relative" alt=""/>
                     </div>
                 </div>
             </x-row>

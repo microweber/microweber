@@ -102,7 +102,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-14.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-14.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>
@@ -110,7 +110,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>
@@ -118,7 +118,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>
@@ -126,7 +126,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-12.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-12.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>
@@ -134,7 +134,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-15.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-15.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>
@@ -142,7 +142,7 @@ categories: Design
                 <div class="col-md-6 col-sm-10 col-12 mx-auto mt-5 cloneable element">
                     <a>
                         <div class="mw-new-15-work-wrapper">
-                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-15-work-photo" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                         </div>
                     </a>
                 </div>

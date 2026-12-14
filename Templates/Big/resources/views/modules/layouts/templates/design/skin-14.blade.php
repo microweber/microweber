@@ -106,7 +106,7 @@ categories: Design
     <x-row>
                 <div class="customer-quote-grid">
                     <div>
-                        <img loading="lazy" class="rounded-image" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt=""/>
+                        <img loading="lazy" class="rounded-image" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt=""/>
                     </div>
 
                     <div class="customer-cta">

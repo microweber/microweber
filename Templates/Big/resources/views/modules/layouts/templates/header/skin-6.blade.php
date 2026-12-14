@@ -24,7 +24,7 @@ categories: Header
 
                 <div class="col-12 safe-mode col-sm-10 col-md-8 col-lg-5 py-4">
                     <div class="ps-0 ps-lg-5">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

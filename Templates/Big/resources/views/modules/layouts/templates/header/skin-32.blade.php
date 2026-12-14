@@ -30,7 +30,7 @@ categories: Header
                 </div>
 
                 <div class="col-lg-6 col-lg-6 text-center allow-drop align-self-end allow-select">
-                    <img loading="lazy" src="{{ asset('templates/big/img/sections/home.jpg') }}" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/sections/home.jpg') }}" alt=""/>
 
 
                 </div>

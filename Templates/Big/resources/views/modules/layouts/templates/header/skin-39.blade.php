@@ -88,7 +88,7 @@ $layout_classes .= ' ' . $classes['padding_top'] . ' ' . $classes['padding_botto
 </style>
 
 <section class="section header-39">
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
 
     <div class="mw-layout-container safe-mode no-element  {{ $layout_classes ?? '' }} edit" field="layout-header-skin-39-{{ $params['id'] ?? '' }}" rel="module">
         <div class="container mw-layout-dark-background header-39-image-container allow-select">

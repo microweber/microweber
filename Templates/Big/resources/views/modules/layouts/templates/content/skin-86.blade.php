@@ -22,7 +22,7 @@ type: layout
     section-class="section mw-layout-parallax mw-layout-dark-background d-flex align-items-end justify-content-center"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-parallax="true" data-overlay-x="1" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] }}" />
         <module type="spacer" height="110px" id="spacer-layout--{{ $params['id'] }}-top" />
 
         <div class="mw-layout-container safe-mode no-element">

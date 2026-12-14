@@ -46,7 +46,7 @@ type: layout
                     </div>
                 </div>
 
-                <div class="col-lg-6 col-xl-5 background-image-holder mh-700 order-lg-2 order-1" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}');">
+                <div class="col-lg-6 col-xl-5 background-image-holder mh-700 order-lg-2 order-1" style="background-image: url('{{ template_asset('img/layouts/gallery-1-5.jpg') }}');">
                 </div>
             </x-row>
 </x-layout-section>

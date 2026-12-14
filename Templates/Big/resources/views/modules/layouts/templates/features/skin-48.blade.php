@@ -30,7 +30,7 @@
 >
     <x-row class="text-center mx-auto">
                 <div class="col-lg-6 col-xxl-4 col-12 cloneable element ">
-                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}');">
+                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ template_asset('img/layouts/gallery-1-2.jpg') }}');">
                         <div class="regular-mode">
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}">FEATURE TITLE</h5>
                             <p></p>
@@ -40,7 +40,7 @@
                 </div>
 
                 <div class="col-lg-6 col-xxl-4 col-12 cloneable element ">
-                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}');>
+                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ template_asset('img/layouts/gallery-1-2.jpg') }}');>
                         <div class="regular-mode">
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}">FEATURE TITLE</h5>
                             <p></p>
@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="col-lg-6 col-xxl-4 col-12 cloneable element ">
-                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}');">
+                    <div class="mw-layout-container background-color-element position-relative background-image-holder mh-450 mw-layout-dark-background d-flex align-items-center justify-content-center" style="background-image: url('{{ template_asset('img/layouts/gallery-1-2.jpg') }}');">
                         <div class="regular-mode">
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}">FEATURE TITLE</h5>
                             <p></p>

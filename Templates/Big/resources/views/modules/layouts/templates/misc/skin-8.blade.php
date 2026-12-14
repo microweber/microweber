@@ -18,22 +18,22 @@ categories: Misc
 >
     <x-row>
                 <div class="col cloneable element safe-mode align-self-center">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/Amazon2.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/Amazon2.png') }}" alt="">
                 </div>
                 <div class="col cloneable element safe-mode">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/Facebook2.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/Facebook2.png') }}" alt="">
                 </div>
                 <div class="col cloneable element safe-mode">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/Google2.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/Google2.png') }}" alt="">
                 </div>
                 <div class="col cloneable element safe-mode">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/LinkedIn2.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/LinkedIn2.png') }}" alt="">
                 </div>
                 <div class="col cloneable element safe-mode">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/Logitech.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/Logitech.png') }}" alt="">
                 </div>
                 <div class="col cloneable element safe-mode">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/Philips.png') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/Philips.png') }}" alt="">
                 </div>
             </x-row>
 </x-layout-section>

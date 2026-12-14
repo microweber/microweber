@@ -79,13 +79,13 @@ categories: Header
     default-padding-bottom="pb-5"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" id="background-layout--{{ $params['id'] ?? '' }}" />
 
         <div class="container mw-layout-container safe-mode mh-100vh d-flex align-items-center justify-content-center no-element {{ $layout_classes ?? '' }} edit" field="layout-header-skin-38-{{ $params['id'] ?? '' }}" rel="module">
             <x-row>
                 <div class="col-lg-12">
                     <div class="content">
-                        <div class="blur-bg" style="background: url({{ asset('templates/big/img/layouts/gallery-1-5.jpg);"></div>
+                        <div class="blur-bg" style="background: url({{ template_asset('img/layouts/gallery-1-5.jpg);"></div>
                         <h4 data-mwplaceholder="@lang('Enter title here')">EXPLORE OUR COUNTRY</h4>
                         <div class="line-dec background-color-element element"></div>
                         <h2 data-mwplaceholder="@lang('Enter title here')">Welcome To Caribbean</h2>

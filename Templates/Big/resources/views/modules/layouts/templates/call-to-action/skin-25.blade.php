@@ -75,7 +75,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-1 position-xl-absolute">
                             <div class="mx-auto" style="width: 95px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-1.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-1.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -83,7 +83,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-2 position-xl-absolute">
                             <div class="mx-auto" style="width: 62px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-2.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-2.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -91,7 +91,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-3 position-xl-absolute">
                             <div class="mx-auto" style="width: 94px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-3.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-3.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -99,7 +99,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-4 position-xl-absolute">
                             <div class="mx-auto" style="width: 94px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-4.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-4.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -107,7 +107,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-5 position-xl-absolute">
                             <div class="mx-auto" style="width: 137px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-5.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-5.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -115,7 +115,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-6 position-xl-absolute">
                             <div class="mx-auto" style="width: 93px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-6.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-6.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>
@@ -123,7 +123,7 @@ categories: Call to Action
                         <div class="mb-4 mx-5 cloneable merry-cta-circle-images merry-cta-circle-images-7 position-xl-absolute">
                             <div class="mx-auto" style="width: 114px;">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-cta-7.png') }}" alt=""/>
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-cta-7.png') }}" alt=""/>
                                 </div>
                             </div>
                         </div>

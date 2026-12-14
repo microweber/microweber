@@ -117,7 +117,7 @@ categories: Content
                     <div class="ziza-content-77-rectangle24"></div>
 
                     <div class="col-12 col-xl-4 mx-auto pt-5 text-center text-lg-start d-flex align-items-center justify-content-center mb-md-0 mb-5 position-relative">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/ziza/ziza-Group-70.png') }}"
+                        <img loading="lazy" src="{{ template_asset('img/layouts/ziza/ziza-Group-70.png') }}"
                              class="ziza-content-77-dot-ornament" alt="" />
 
                         <div class="ziza-content-77-rectangle25"></div>

@@ -168,7 +168,7 @@ categories: Header
                 <x-row class="mw-header-37-bottom-images-wrapper">
                     <div class="col-lg-4 col-md-6 col-12 cloneable element">
                         <div class="highlight-thumb">
-                             <img class="highlight-image" loading="lazy" src="{{ asset('templates/big/img/layouts/events/1.jpg') }}" alt=""/>
+                             <img class="highlight-image" loading="lazy" src="{{ template_asset('img/layouts/events/1.jpg') }}" alt=""/>
                             <div class="highlight-info">
                                 <h4 data-mwplaceholder="@lang('Enter title here')" class="highlight-title">2021 Highlights</h4>
                                 <a href="https://www.youtube.com/watch?v=3176Sw8A0EE" class="mdi mdi-youtube highlight-icon"></a>
@@ -178,7 +178,7 @@ categories: Header
 
                     <div class="col-lg-4 col-md-6 col-12 cloneable element">
                         <div class="highlight-thumb">
-                            <img class="highlight-image" loading="lazy" src="{{ asset('templates/big/img/layouts/events/2.jpg') }}" alt=""/>
+                            <img class="highlight-image" loading="lazy" src="{{ template_asset('img/layouts/events/2.jpg') }}" alt=""/>
                             <div class="highlight-info">
                                 <h4 data-mwplaceholder="@lang('Enter title here')" class="highlight-title">2022 Highlights</h4>
                                 <a href="https://www.youtube.com/watch?v=3176Sw8A0EE" class="mdi mdi-youtube highlight-icon"></a>
@@ -188,7 +188,7 @@ categories: Header
 
                     <div class="col-lg-4 col-md-6 col-12 cloneable element">
                         <div class="highlight-thumb">
-                            <img class="highlight-image" loading="lazy" src="{{ asset('templates/big/img/layouts/events/3.jpg') }}" alt=""/>
+                            <img class="highlight-image" loading="lazy" src="{{ template_asset('img/layouts/events/3.jpg') }}" alt=""/>
                             <div class="highlight-info">
                                 <h4 data-mwplaceholder="@lang('Enter title here')" class="highlight-title">2023 Highlights</h4>
                                 <a href="https://www.youtube.com/watch?v=3176Sw8A0EE" class="mdi mdi-youtube highlight-icon"></a>

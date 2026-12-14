@@ -15,10 +15,10 @@ categories: Grids
 >
     <x-row class="safe-mode">
                 <div class="col-12 col-sm-8 safe-mode img-as-background" style="min-height: 350px;">
-                    <img loading="lazy" class="me-sm-3" src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt="">
+                    <img loading="lazy" class="me-sm-3" src="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" alt="">
                 </div>
                 <div class="col-12 col-sm-4 safe-mode img-as-background" style="min-height: 350px;">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}" alt="">
+                    <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}" alt="">
                 </div>
             </x-row>
 </x-layout-section>

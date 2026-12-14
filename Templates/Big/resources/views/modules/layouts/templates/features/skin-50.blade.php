@@ -70,8 +70,8 @@
     <x-row class="col-12 col-xxl-8 mx-auto">
                 <div class="col-lg-6">
                     <div class="img-holder h-100 w-100 background-image-holder">
-                        <img class="image-1" loading="lazy" alt="" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}">
-                        <img class="image-2" loading="lazy" alt="" src="{{ asset('templates/big/img/layouts/gallery-1-7.jpg') }}">
+                        <img class="image-1" loading="lazy" alt="" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}">
+                        <img class="image-2" loading="lazy" alt="" src="{{ template_asset('img/layouts/gallery-1-7.jpg') }}">
                     </div>
                 </div>
 

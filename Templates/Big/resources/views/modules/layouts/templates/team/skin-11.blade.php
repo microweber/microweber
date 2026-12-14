@@ -44,21 +44,21 @@ categories: Team
                     <div class="d-flex align-items-center position-relative">
                         <div class="w-175 mx-auto position-absolute left-0">
                             <div class="img-as-background rounded-circle square">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/teamcard/1.jpg') }}" alt="" />
+                                <img loading="lazy" src="{{ template_asset('img/layouts/teamcard/1.jpg') }}" alt="" />
                             </div>
                         </div>
 
                         <div class="mx-auto center-circle">
                             <div class="w-250 mx-auto">
                                 <div class="img-as-background rounded-circle square">
-                                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/teamcard/2.jpg') }}" alt="" />
+                                    <img loading="lazy" src="{{ template_asset('img/layouts/teamcard/2.jpg') }}" alt="" />
                                 </div>
                             </div>
                         </div>
 
                         <div class="w-175 mx-auto position-absolute right-0">
                             <div class="img-as-background rounded-circle square">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/teamcard/3.jpg') }}" alt="" />
+                                <img loading="lazy" src="{{ template_asset('img/layouts/teamcard/3.jpg') }}" alt="" />
                             </div>
                         </div>
                     </div>

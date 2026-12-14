@@ -35,14 +35,14 @@ categories: Header
                             </div>
 
                             <div class="safe-mode col-12 col-xl-5">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/merry/merry-header-img.png') }}" alt=""/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/merry/merry-header-img.png') }}" alt=""/>
                             </div>
 
                             <div class="col-xl-12 px-lg-0 d-flex flex-wrap justify-content-center mx-auto py-5 mt-3 position-relative" style="top: 130px;">
-                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/merry/whitbread-merry-header-1.png') }}" class="" alt=""/></div>
-                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/merry/whitbread-merry-header-2.png') }}" class="" alt=""/></div>
-                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/merry/whitbread-merry-header-3.png') }}" class="" alt=""/></div>
-                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ asset('templates/big/img/layouts/merry/whitbread-merry-header-4.png') }}" class="" alt=""/></div>
+                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/merry/whitbread-merry-header-1.png') }}" class="" alt=""/></div>
+                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/merry/whitbread-merry-header-2.png') }}" class="" alt=""/></div>
+                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/merry/whitbread-merry-header-3.png') }}" class="" alt=""/></div>
+                                <div class="col-lg-3 col-md-6 col-12 safe-mode py-lg-0 my-3 text-center cloneable element"><img loading="lazy" height="auto" width="auto" src="{{ template_asset('img/layouts/merry/whitbread-merry-header-4.png') }}" class="" alt=""/></div>
                             </div>
                         </x-row>
                     </div>

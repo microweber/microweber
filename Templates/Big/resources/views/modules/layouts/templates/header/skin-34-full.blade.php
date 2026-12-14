@@ -16,7 +16,7 @@ categories: Header
     default-padding-bottom="pb-5"
     container-class="h-100 w-100 overflow-hidden position-absolute top-0 right-0"
 >
-    <div style="background-image: url({{ asset('templates/big/img/layouts/gallery-1-3.jpg)" class="header-34-mask"/>
+    <div style="background-image: url({{ template_asset('img/layouts/gallery-1-3.jpg)" class="header-34-mask"/>
         </div>
         <div class="mw-header-section-mh-100vh d-flex align-items-center background-image-holder">
             <div class="container header-34-header d-flex align-items-center mw-header-section-mh-100vh">

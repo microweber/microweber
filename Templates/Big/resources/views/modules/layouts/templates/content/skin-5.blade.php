@@ -58,7 +58,7 @@ categories: Content
                 <div class="content-skin-5-col  cloneable element background-color-element safe-mode allow-select p-2 border allow-drop">
 
 
-                        <img loading="lazy" class="content-skin-5-image" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                        <img loading="lazy" class="content-skin-5-image" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
 
                         <div class="regular-mode px-5 pt-3 pb-3 mt-md-auto mt-5 allow-select">
                             <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">Shooting Stars</h6>
@@ -70,7 +70,7 @@ categories: Content
                 <div class="content-skin-5-col  cloneable element background-color-element safe-mode allow-select p-2 border allow-drop">
 
 
-                          <img loading="lazy" class="content-skin-5-image"  src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
+                          <img loading="lazy" class="content-skin-5-image"  src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt=""/>
 
                        <div class="  safe-mode px-5 pt-3 pb-3 mt-md-auto mt-5 allow-select">
                            <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">Moon Gazing</h6>
@@ -82,7 +82,7 @@ categories: Content
                 <div class="content-skin-5-col  cloneable element background-color-element safe-mode allow-select p-2 border allow-drop">
 
 
-                          <img loading="lazy" class="content-skin-5-image"  src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
+                          <img loading="lazy" class="content-skin-5-image"  src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt=""/>
 
                        <div class="regular-mode px-5 pt-3 pb-3 mt-md-auto mt-5 allow-select">
                            <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">Astronomy Or Astrology</h6>
@@ -94,7 +94,7 @@ categories: Content
                 <div class="content-skin-5-col  cloneable element background-color-element safe-mode allow-select p-2 border allow-drop">
 
 
-                        <img loading="lazy" class="content-skin-5-image"  src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                        <img loading="lazy" class="content-skin-5-image"  src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
 
                        <div class="regular-mode px-5 pt-3 pb-3 mt-md-auto mt-5 allow-select">
                            <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">Moon Fever</h6>
@@ -106,7 +106,7 @@ categories: Content
                 <div class="content-skin-5-col  cloneable element background-color-element safe-mode allow-select p-2 border allow-drop">
 
 
-                           <img loading="lazy" class="content-skin-5-image"  src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt=""/>
+                           <img loading="lazy" class="content-skin-5-image"  src="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" alt=""/>
 
                        <div class="regular-mode px-5 pt-3 pb-3 mt-md-auto mt-5 allow-select">
                            <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-2">The Night Sky</h6>

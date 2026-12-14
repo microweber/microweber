@@ -38,23 +38,23 @@
                 </div>
 
                 <div class="col-lg-2 cloneable element col-4 ms-auto mw-features-55-clients-item-height">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/cachet.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/cachet.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-2 cloneable element col-4 mw-features-55-clients-item-height">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/guitar-center.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/guitar-center.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-2 cloneable element col-4 mw-features-55-clients-item-height">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/tokico.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/tokico.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-2 cloneable element col-4 mw-features-55-clients-item-height">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/shopify.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/shopify.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
 
                 <div class="col-lg-2 cloneable element col-4 me-auto mw-features-55-clients-item-height">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/clients/profil-rejser.svg') }}" class="mw-features-55-clients-image" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/clients/profil-rejser.svg') }}" class="mw-features-55-clients-image" alt=""/>
                 </div>
             </x-row>
         </div>

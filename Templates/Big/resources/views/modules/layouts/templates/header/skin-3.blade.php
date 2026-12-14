@@ -36,7 +36,7 @@ categories: Header
 
                 <div class="safe-mode col-md-6 allow-select pe-0">
                     <div class="img-as-background" style="min-height: 100vh;">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}" alt="">
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt="">
                     </div>
                 </div>
             </div>

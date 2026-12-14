@@ -215,14 +215,14 @@
                 <div class="mw-new-4-container---l">
                     <div class="mw-new-4-about-photo-video">
                         <div class="mw-new-4-about-photos">
-                            <img loading="lazy" class="mw-new-4-rounded-image mw-new-4-about-image-left" src="{{ asset('templates/big/img/layouts/gallery-1-14.jpg') }}" alt=""/>
-                            <img loading="lazy" class="mw-new-4-rounded-image mw-new-4-about-image-right" src="{{ asset('templates/big/img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-4-rounded-image mw-new-4-about-image-left" src="{{ template_asset('img/layouts/gallery-1-14.jpg') }}" alt=""/>
+                            <img loading="lazy" class="mw-new-4-rounded-image mw-new-4-about-image-right" src="{{ template_asset('img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
                         </div>
 
                         <div class="mw-new-4-container---m">
                             <div class="mw-new-4-video-box background-color-element element">
                                 <div class="mw-new-4-video-box-video">
-                                    <img loading="lazy" class="video-image" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt=""/>
+                                    <img loading="lazy" class="video-image" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt=""/>
 
                                     <div class="mw-new-4-video-lightbox w-inline-block">
                                         <module type="video" template="dialog" url="{{ asset('templates/big/videos/example.mp4') }}" height="700">

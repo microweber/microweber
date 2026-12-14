@@ -18,7 +18,7 @@ categories: Content
     default-padding-bottom="pb-10"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="mw-layout-container mh-450 d-flex align-items-center justify-content-center safe-mode no-element   edit " field="layout-content-skin-8-{{ $params['id'] }}" rel="module">
             <div class="container {{ $layout_classes ?? '' }}">
                 <x-row class="text-center">

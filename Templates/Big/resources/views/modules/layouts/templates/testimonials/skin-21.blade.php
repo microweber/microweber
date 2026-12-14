@@ -15,7 +15,7 @@ categories: Testimonials
     default-padding-bottom="mw-p-b-80"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/sections/salmon_and_mashrooms.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/sections/salmon_and_mashrooms.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="mw-layout-container no-element container align-self-center {{ $layout_classes ?? '' }} edit" field="layout-skin-21-{{ $params['id'] }}" rel="module">
             <module type="testimonials" template="skin-15" project_name="Testimonials 1"/>
         </div>

@@ -16,12 +16,12 @@ categories: Grids
     <x-row>
                 <div class="col-sm mb-2 cloneable element safe-mode layouts-grids-background">
                     <div class="w-100 cube-wrapper">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt="">
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt="">
                     </div>
                 </div>
                 <div class="col-sm mb-2 cloneable element safe-mode layouts-grids-background">
                     <div class="w-100 cube-wrapper">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt="">
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt="">
                     </div>
                 </div>
             </x-row>

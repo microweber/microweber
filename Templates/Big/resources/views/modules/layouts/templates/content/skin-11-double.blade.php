@@ -29,7 +29,7 @@ categories: Content
     container-class="mw-layout-container safe-mode no-element edit mh-700"
 >
     <x-row>
-               <div class="col-md-6 background-image-holder d-flex align-items-center justify-content-center mh-700" style="background-image: url({{ asset('templates/big/img/layouts/gallery-1-15.jpg') }})">
+               <div class="col-md-6 background-image-holder d-flex align-items-center justify-content-center mh-700" style="background-image: url({{ template_asset('img/layouts/gallery-1-15.jpg') }})">
 
                    <div class="container-fluid col-sm-12 mx-auto mx-lg-0 allow-select allow-drop" style="min-height: 60px">
                        <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="font-weight-normal" style="color: #ffffff;">First off, you will need to set a budget<br/>
@@ -38,7 +38,7 @@ categories: Content
                    </div>
                </div>
 
-               <div class="col-md-6 background-image-holder d-flex align-items-center justify-content-center mh-700" style="background-image: url({{ asset('templates/big/img/layouts/gallery-1-13.jpg') }})">
+               <div class="col-md-6 background-image-holder d-flex align-items-center justify-content-center mh-700" style="background-image: url({{ template_asset('img/layouts/gallery-1-13.jpg') }})">
 
                    <div class="container-fluid col-sm-12 mx-auto mx-lg-0   allow-select allow-drop" style="min-height: 60px">
                        <h6 data-mwplaceholder="{{ _e('Enter title here') }}" class="font-weight-normal" style="color: #ffffff;">First off, you will need to set a budget<br/>

@@ -27,7 +27,7 @@ categories: Content
 
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto cloneable   ">
                     <div class="text-center text-lg-end pb-5  allow-drop allow-select" style="min-height: 150px;width: 100%">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-12.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-12.jpg') }}" alt=""/>
                     </div>
                 </div>
             </x-row>

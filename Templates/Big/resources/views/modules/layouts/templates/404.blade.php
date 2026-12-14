@@ -33,7 +33,7 @@ $layout_classes = $layout_classes ?? ''; $layout_classes .= ' ' . $classes['padd
             </div>
 
             <div class="col-8 text-center not_found_img">
-                <img loading="lazy" src="{{ asset('templates/big/img/sections/404_graphic.png') }}" alt=""/>
+                <img loading="lazy" src="{{ template_asset('img/sections/404_graphic.png') }}" alt=""/>
             </div>
         </x-row>
     </div>

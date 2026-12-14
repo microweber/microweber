@@ -64,7 +64,7 @@ type: layout
     <x-row class="cloneable element">
                 <div class="col-lg-3 col-md-6 col-12 content-87-wrapper">
                     <div class="content-87-content-wrapper safe-mode">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt="" />
                         <div class="content-87-text-wrapper background-color-element element">
                             <div class="mw-layout-dark-background p-2">
                                 <h4 class="mb-0 font-weight-bold">Web Design</h4>
@@ -82,7 +82,7 @@ type: layout
 
                 <div class="col-lg-3 col-md-6 col-12 content-87-wrapper">
                     <div class="content-87-content-wrapper safe-mode order-sm-2 order-1">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-8.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-8.jpg') }}" alt="" />
                         <div class="content-87-text-wrapper content-87-text-wrapper-bottom background-color-element element" style="background-color: rgb(var(--mw-primary-color) / .7);">
                             <div class="mw-layout-dark-background p-2">
                                 <h4 class="mb-0 font-weight-bold">Marketing</h4>
@@ -102,7 +102,7 @@ type: layout
 
                 <div class="col-lg-3 col-md-6 col-12 content-87-wrapper">
                     <div class="content-87-content-wrapper safe-mode">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-10.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-10.jpg') }}" alt="" />
                         <div class="content-87-text-wrapper background-color-element element">
                             <div class="mw-layout-dark-background p-2">
                                 <h4 class="mb-0 font-weight-bold">Web Development</h4>
@@ -120,7 +120,7 @@ type: layout
 
                 <div class="col-lg-3 col-md-6 col-12 content-87-wrapper">
                     <div class="content-87-content-wrapper safe-mode order-sm-2 order-1">
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}" alt="" />
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt="" />
                         <div class="content-87-text-wrapper content-87-text-wrapper-bottom background-color-element element" style="background-color: rgb(var(--mw-primary-color) / .6);">
                             <div class="mw-layout-dark-background p-2">
                                 <h4 class="mb-0 font-weight-bold">Branding</h4>

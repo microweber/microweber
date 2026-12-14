@@ -15,7 +15,7 @@ categories: Text block
     default-padding-bottom="pb-5"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/layouts/text-blocks-1.jpg') }}" id="background-layout--{{ $params['id'] }}" />
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/layouts/text-blocks-1.jpg') }}" id="background-layout--{{ $params['id'] }}" />
     <div class="mh-100vh d-flex align-items-center">
             <div class="mw-layout-container no-element container safe-mode {{ $layout_classes ?? '' }} edit" field="layout-text-block-skin-14-{{ $params['id'] }}" rel="module">
                 <x-row class="text-center">

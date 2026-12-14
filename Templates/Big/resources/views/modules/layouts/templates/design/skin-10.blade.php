@@ -51,7 +51,7 @@ categories: Content
     <x-row>
 
                 <div class="col-lg-6 col-12 safe-mode allow-select">
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/couple-working-from-home-together-sofa.jpg') }}" class="mw-content-83-about-image img-fluid" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/couple-working-from-home-together-sofa.jpg') }}" class="mw-content-83-about-image img-fluid" alt=""/>
                 </div>
 
                 <div class="col-lg-6 col-12 mt-5 mt-lg-0 allow-select">
@@ -59,7 +59,7 @@ categories: Content
 
                         <div class="mw-content-83-section-title-wrap background-color-element element d-flex justify-content-end align-items-center mb-4 mw-content-83-avatar-image-wrapper">
                             <h2 data-mwplaceholder="@lang('Enter title here')" class="text-white me-4 mb-0">My Story</h2>
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/happy-bearded-young-man.jpg') }}" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/happy-bearded-young-man.jpg') }}" alt=""/>
 
                         </div>
 

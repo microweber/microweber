@@ -30,7 +30,7 @@ categories: Header
     default-padding-bottom="mw-p-b-100"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/sections/main-home.jpg') }}" class="mw-header-section-mh-100vh" style="min-height: calc(100vh - 70px)"/>
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/sections/main-home.jpg') }}" class="mw-header-section-mh-100vh" style="min-height: calc(100vh - 70px)"/>
         <div class="container mw-layout-container mw-header-25  edit" field="layout-header-skin-24-{{ $params['id'] ?? '' }}" rel="module">
             <x-row>
                 <div class="col-12 safe-mode">

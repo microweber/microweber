@@ -27,19 +27,19 @@ categories: Gallery
                 <div class="d-flex flex-wrap pe-md-5 pb-5 col-12 col-lg-6 no-element">
                     <div class="col-6 pe-2">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-2.jpg') }}" alt="">
                         </div>
                     </div>
 
                     <div class="col-6 ps-2">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-3.jpg') }}" alt="">
                         </div>
                     </div>
 
                     <div class="col-12 pt-5">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-1.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-1.jpg') }}" alt="">
                         </div>
                     </div>
                 </div>
@@ -47,19 +47,19 @@ categories: Gallery
                 <div class="d-flex flex-wrap col-12 col-lg-6 pe-md-5 pb-5 no-element">
                     <div class="col-12 pb-5">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt="">
                         </div>
                     </div>
 
                     <div class="col-6 pe-2">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-5.jpg') }}" alt="">
                         </div>
                     </div>
 
                     <div class="col-6 ps-2">
                         <div class="img-as-background square">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-6.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt="">
                         </div>
                     </div>
                 </div>

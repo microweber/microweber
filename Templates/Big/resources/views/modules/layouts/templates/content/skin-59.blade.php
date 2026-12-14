@@ -25,7 +25,7 @@ categories: Content
                     </div>
                     <x-row class="text-center mt-5">
                        <div class="col-md-6 cloneable element safe-mode allow-drop allow-select">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-9.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-9.jpg') }}" alt="">
 
                            <div class="mt-3 regular-mode">
                                <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Shooting Stars</h4>
@@ -36,7 +36,7 @@ categories: Content
                        </div>
 
                         <div class="col-md-6 cloneable element safe-mode allow-drop allow-select">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-12.jpg') }}" alt="">
+                            <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-12.jpg') }}" alt="">
 
                             <div class="mt-3 regular-mode">
 

@@ -24,7 +24,7 @@ categories: Content
                             <br> There are many reputed companies like Canon, Epson, Dell, and Lexmark.</p>
                         <br />
                         <br />
-                        <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                        <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
                     </div>
                 </x-row>
             </div>

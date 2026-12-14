@@ -15,7 +15,7 @@ categories: Header
     default-padding-bottom="fluid-p-b"
     container-class="mw-layout-container no-element"
 >
-    <module type="background" data-background-color="#00000060" data-background-image="{{ asset('templates/big/img/hero.jpg') }}"/>
+    <module type="background" data-background-color="#00000060" data-background-image="{{ template_asset('img/hero.jpg') }}"/>
         <div class="mw-layout-container py-4 container mw-header-section-mh-100vh d-flex align-items-center justify-content-center no-element edit " field="layout-header-skin-24-{{ $params['id'] ?? '' }}" rel="module">
             <x-row class="text-center">
                 <div class="col-12 safe-mode d-flex flex-column justify-content-center align-items-center">

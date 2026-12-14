@@ -176,8 +176,8 @@
              field="layout-new-layouts-skin-6-{{ $params['id'] }}" rel="module">
             <div class="mw-new-6-story-grid">
                 <div class="mw-new-6-career-image-pair">
-                    <img loading="lazy" class="mw-new-6-rounded-image mw-new-6-career-image-1" src="{{ asset('templates/big/img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
-                    <img loading="lazy" class="mw-new-6-rounded-image mw-new-6-career-image-2" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                    <img loading="lazy" class="mw-new-6-rounded-image mw-new-6-career-image-1" src="{{ template_asset('img/layouts/gallery-1-vertical.jpg') }}" alt=""/>
+                    <img loading="lazy" class="mw-new-6-rounded-image mw-new-6-career-image-2" src="{{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
                 </div>
 
                 <div class="mw-new-6-container---s">

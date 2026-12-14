@@ -47,13 +47,13 @@ categories: Header
 
                         <x-row class="mt-5 mx-auto allow-select">
                             <div class="col-xl-4 col-lg-8 col-12 safe-mode justify-content-center d-flex mx-auto p-3">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/action/action-header-1img.png') }}" class="w-100" alt=""/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/action/action-header-1img.png') }}" class="w-100" alt=""/>
                             </div>
                             <div class="col-xl-4 col-lg-8 col-12 safe-mode justify-content-center d-flex mx-auto p-3">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/action/action-header-2img.png') }}" class="w-100" alt=""/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/action/action-header-2img.png') }}" class="w-100" alt=""/>
                             </div>
                             <div class="col-xl-4 col-lg-8 col-12 safe-mode justify-content-center d-flex mx-auto p-3">
-                                <img loading="lazy" src="{{ asset('templates/big/img/layouts/action/action-header-3img.png') }}" class="w-100" alt=""/>
+                                <img loading="lazy" src="{{ template_asset('img/layouts/action/action-header-3img.png') }}" class="w-100" alt=""/>
                             </div>
                         </x-row>
 

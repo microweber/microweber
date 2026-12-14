@@ -18,7 +18,7 @@ categories: Content
 >
     <x-row class="nodrop no-select">
                 <div class="col-12 col-lg-6   text-center safe-mode allow-select allow-drop" style="min-height: 50px">
-                    <img loading="lazy" src="   {{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
+                    <img loading="lazy" src="   {{ template_asset('img/layouts/gallery-1-4.jpg') }}" alt=""/>
                 </div>
 
                 <div class="col-12 col-lg-6 px-md-5 cloneable element background-color-element  safe-mode regular-mode allow-select allow-drop" style="min-height: 50px">

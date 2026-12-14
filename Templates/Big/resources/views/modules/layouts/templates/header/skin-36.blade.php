@@ -112,7 +112,7 @@ categories: Header
                 <div class="col-lg-7 col-12 allow-select">
                     <div class="mw-header-36-hero-text safe-mode">
                         <div class="mw-header-36-hero-title-wrap d-flex align-items-center mb-4 regular-mode mw-header-36-avatar-image-large-wrapper">
-                            <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/happy-bearded-young-man.jpg') }}" class="mw-header-36-avatar-image mw-header-36-avatar-image-large img-fluid" alt=""/>
+                            <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/happy-bearded-young-man.jpg') }}" class="mw-header-36-avatar-image mw-header-36-avatar-image-large img-fluid" alt=""/>
 
                             <h1 data-mwplaceholder="@lang('Enter title here')" class="header-section-title background-color-element element mw-header-36-hero-title ms-3 mb-0">Hello friend!</h1>
                         </div>
@@ -127,7 +127,7 @@ categories: Header
 
                 <div class="col-lg-5 col-12 position-relative allow-select safe-mode">
                     <div class="mw-header-36-hero-image-wrap background-color-element element"></div>
-                    <img loading="lazy" src="{{ asset('templates/big/img/layouts/freelancer/portrait-happy-excited-man-holding-laptop-computer.png') }}" class="mw-header-36-hero-image img-fluid" alt=""/>
+                    <img loading="lazy" src="{{ template_asset('img/layouts/freelancer/portrait-happy-excited-man-holding-laptop-computer.png') }}" class="mw-header-36-hero-image img-fluid" alt=""/>
                 </div>
             </x-row>
         </div>
