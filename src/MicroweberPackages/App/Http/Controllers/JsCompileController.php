@@ -230,7 +230,7 @@ class JsCompileController extends Controller
             define('MW_NO_SESSION', 1);
         }
 
-        $file = mw_includes_path() . 'api' . DS . 'liveedit.js';
+        $file = $this->_liveedit_template_file();
 
         $last_modified_time = $lastModified = filemtime($file);
 
@@ -363,13 +363,29 @@ class JsCompileController extends Controller
 
     }
 
+    /**
+     * The live edit bundle template. It is a .php file because some hosts (e.g. Imunify360 Proactive
+     * Defense) block file reads made from PHP code inside .js files, which left the bundle without its
+     * parts (mw.liveedit.initReady is not a function) and broke live edit. Installs updated in place
+     * may still only have the old liveedit.js.
+     */
+    private function _liveedit_template_file()
+    {
+        $file = mw_includes_path() . 'api' . DS . 'liveedit.php';
+        if (!is_file($file)) {
+            $file = mw_includes_path() . 'api' . DS . 'liveedit.js';
+        }
+
+        return $file;
+    }
+
     public function get_liveeditjs_url()
     {
         $url = $this->app->url_manager->site('apijs_liveedit') . '?mwv=' . MW_VERSION;
         $compile_assets = $this->_should_compile_assets;   //$compile_assets =  \Config::get('microweber.compile_assets');
         if ($compile_assets and defined('MW_VERSION')) {
             $userfiles_dir = userfiles_path();
-            $file = mw_includes_path() . 'api' . DS . 'liveedit.js';
+            $file = $this->_liveedit_template_file();
             $mtime = false;
             if (is_file($file)) {
                 $mtime = filemtime($file);
