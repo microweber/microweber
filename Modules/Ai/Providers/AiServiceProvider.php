@@ -297,8 +297,11 @@ class AiServiceProvider extends BaseModuleServiceProvider
             if ($ollamaModel) {
                 Config::set('modules.ai.drivers.ollama.model', $ollamaModel);
             }
-            if ($ollamaApiUrl) {
-                Config::set('modules.ai.drivers.ollama.url', $ollamaApiUrl);
+            // Only honor a real http(s) URL. A stray value (e.g. a browser
+            // autofilling the login email into the field) must not overwrite the
+            // working localhost default and silently break Ollama.
+            if ($ollamaApiUrl && preg_match('#^https?://#i', trim((string) $ollamaApiUrl))) {
+                Config::set('modules.ai.drivers.ollama.url', trim((string) $ollamaApiUrl));
             }
             if ($ollamaApiKey) {
                 Config::set('modules.ai.drivers.ollama.api_key', $ollamaApiKey);

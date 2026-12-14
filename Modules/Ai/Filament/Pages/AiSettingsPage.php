@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\HtmlString;
 use MicroweberPackages\Admin\Filament\Pages\Abstract\AdminSettingsPage;
 use Modules\Ai\Services\Secrets\PassSecretStore;
@@ -158,7 +159,22 @@ Select::make('options.ai.default_driver')
 'ollama' => 'Ollama',
 'supadata' => 'Supadata',
 ])
-->helperText('Select the provider to use for AI text generation tasks'),
+// Picking a provider as the default auto-enables that provider's section, so
+// the user doesn't also have to scroll down and flip its "Enable" pill (which
+// is what gates its model/URL/key fields). $set updates the UI immediately;
+// save_option persists it (updated() only saves the single changed field).
+->afterStateUpdated(function ($state, callable $set) {
+    if (is_string($state) && $state !== '') {
+        $set('options.ai.' . $state . '_enabled', true);
+        save_option([
+            'option_key' => $state . '_enabled',
+            'option_value' => 1,
+            'option_group' => 'ai',
+        ]);
+        Artisan::call('config:clear');
+    }
+})
+->helperText('Select the provider to use for AI text generation tasks. The chosen provider is enabled automatically.'),
 
 Select::make('options.ai.default_driver_images')
 ->visible(fn(callable $get) => $get('options.ai.enabled'))
@@ -290,28 +306,52 @@ Select::make('options.ai.default_driver_images')
                             ->onIcon('heroicon-m-check')
                             ->offIcon('heroicon-m-x-mark'),
 
-                        TextInput::make('options.ai.ollama_model')
-                            ->live(onBlur: true)
+                        // Local vs remote host. Local uses the on-server Ollama
+                        // (no URL/key needed); remote reveals the URL + optional key.
+                        Select::make('options.ai.ollama_host_type')
+                            ->label('Ollama host')
+                            ->live()
                             ->visible(fn(callable $get) => $get('options.ai.ollama_enabled'))
-                            ->label('Ollama Model')
-                            ->placeholder('llama3.2')
-                            ->helperText(fn() => new HtmlString('<small class="mb-2 text-muted">Type your model name (e.g. llama3.2, mistral, gemma2, codellama). <a style="text-decoration: underline; color: #2563eb;" href="https://ollama.com/library" target="_blank">Browse available models</a>.</small>')),
+                            ->options([
+                                'local' => 'Local (this server)',
+                                'remote' => 'Remote host',
+                            ])
+                            ->default('local')
+                            ->selectablePlaceholder(false)
+                            ->native(false)
+                            ->helperText('Use the Ollama running on this server, or connect to a remote Ollama instance.'),
 
                         TextInput::make('options.ai.ollama_api_url')
                             ->live(onBlur: true)
-                            ->visible(fn(callable $get) => $get('options.ai.ollama_enabled'))
+                            ->visible(fn(callable $get) => $get('options.ai.ollama_enabled') && $get('options.ai.ollama_host_type') === 'remote')
                             ->label('Ollama API URL')
-                            ->placeholder('http://localhost:11434/api/generate')
-                            ->helperText(fn() => new HtmlString('<small class="mb-2 text-muted">Enter the URL for your local or remote Ollama instance.</small>')),
+                            ->placeholder('http://your-ollama-host:11434/api')
+                            // autocomplete=off stops the browser autofilling the login
+                            // email into this field (it was being saved as admin@admin.com).
+                            ->extraInputAttributes(['autocomplete' => 'off', 'autocorrect' => 'off', 'spellcheck' => 'false', 'data-lpignore' => 'true', 'data-1p-ignore' => 'true'])
+                            ->helperText(fn() => new HtmlString('<small class="mb-2 text-muted">Base URL of your remote Ollama instance (e.g. http://192.168.1.10:11434/api).</small>')),
 
                         TextInput::make('options.ai.ollama_api_key')
                             ->live(onBlur: true)
                             ->password()
                             ->revealable()
-                            ->visible(fn(callable $get) => $get('options.ai.ollama_enabled'))
+                            ->visible(fn(callable $get) => $get('options.ai.ollama_enabled') && $get('options.ai.ollama_host_type') === 'remote')
                             ->label('API Key (optional)')
+                            ->extraInputAttributes(['autocomplete' => 'new-password'])
                             ->placeholder('Enter API key for remote Ollama')
                             ->helperText(fn() => $this->secretHelperText('ollama_api_key', '<small class="mb-2 text-muted">Optional. Required only for remote Ollama services that need authentication.</small>')),
+
+                        // Model picker — populated live from the selected host's
+                        // /api/tags (local or remote). Falls back to the saved value
+                        // and lets you search; shows a hint if the host is unreachable.
+                        Select::make('options.ai.ollama_model')
+                            ->label('Ollama Model')
+                            ->live()
+                            ->visible(fn(callable $get) => $get('options.ai.ollama_enabled'))
+                            ->searchable()
+                            ->native(false)
+                            ->options(fn(callable $get) => $this->getOllamaModels($get))
+                            ->helperText(fn(callable $get) => new HtmlString($this->ollamaModelsHelper($get))),
 
                         $this->testConnectionButton('ollama')
                             ->visible(fn(callable $get) => $get('options.ai.ollama_enabled')),
@@ -699,6 +739,100 @@ Section::make('FAL AI Settings')
 
         // Fallback: show the raw error, truncated
         return mb_substr($message, 0, 300);
+    }
+
+    /**
+     * Models available on the selected Ollama host (for the model dropdown).
+     * Keeps the currently-saved model selectable even if the host is unreachable.
+     *
+     * @return array<string,string>
+     */
+    private function getOllamaModels(callable $get): array
+    {
+        $models = $this->fetchOllamaModels($this->resolveOllamaBaseUrl($get), $this->resolveOllamaKey($get));
+
+        $current = $get('options.ai.ollama_model');
+        if (is_string($current) && $current !== '' && ! isset($models[$current])) {
+            $models[$current] = $current;
+        }
+
+        return $models;
+    }
+
+    /**
+     * Effective Ollama base URL: the remote URL when host = remote and it's a
+     * valid http(s) URL, otherwise the local/default instance.
+     */
+    private function resolveOllamaBaseUrl(callable $get): string
+    {
+        $hostType = $get('options.ai.ollama_host_type') ?: 'local';
+
+        if ($hostType === 'remote') {
+            $url = trim((string) $get('options.ai.ollama_api_url'));
+            if (preg_match('#^https?://#i', $url)) {
+                return $url;
+            }
+        }
+
+        return (string) config('modules.ai.drivers.ollama.url', 'http://localhost:11434/api');
+    }
+
+    private function resolveOllamaKey(callable $get): ?string
+    {
+        $key = trim((string) $get('options.ai.ollama_api_key'));
+
+        return $key !== '' ? $key : null;
+    }
+
+    /**
+     * Query an Ollama instance's /api/tags for its model names. Cached briefly so
+     * live form re-renders don't hammer the daemon; empty on any failure.
+     *
+     * @return array<string,string>
+     */
+    private function fetchOllamaModels(string $base, ?string $key): array
+    {
+        $base = preg_replace('#/(generate|chat)$#', '', rtrim($base, '/'));
+        $tagsUrl = $base . '/tags';
+        $cacheKey = 'ai_ollama_models_' . md5($tagsUrl . '|' . (string) $key);
+
+        return Cache::remember($cacheKey, 20, function () use ($tagsUrl, $key) {
+            try {
+                $req = Http::timeout(4);
+                if ($key) {
+                    $req = $req->withToken($key);
+                }
+                $resp = $req->get($tagsUrl);
+                if (! $resp->successful()) {
+                    return [];
+                }
+
+                return collect($resp->json('models') ?? [])
+                    ->pluck('name')
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->mapWithKeys(fn ($name) => [$name => $name])
+                    ->all();
+            } catch (\Throwable $e) {
+                return [];
+            }
+        });
+    }
+
+    private function ollamaModelsHelper(callable $get): string
+    {
+        $base = e($this->resolveOllamaBaseUrl($get));
+        $models = $this->fetchOllamaModels($this->resolveOllamaBaseUrl($get), $this->resolveOllamaKey($get));
+
+        if (! empty($models)) {
+            return '<small class="mb-2 text-muted">' . count($models) . ' model(s) found on ' . $base
+                . '. Pick one, or type to search.</small>';
+        }
+
+        return '<small class="mb-2 text-muted" style="color:#b45309;">Could not reach Ollama at ' . $base
+            . '. Start Ollama (or set the remote URL) to list models. '
+            . '<a style="text-decoration:underline;color:#2563eb;" href="https://ollama.com/library" target="_blank">Browse models</a>.</small>';
     }
 
     private function testConnectionButton(string $driver): Placeholder
