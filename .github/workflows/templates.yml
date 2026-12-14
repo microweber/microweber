@@ -1,17 +1,5 @@
 name: PHP Templates Tests
 on: [ push ]
-#on:
-#  workflow_run:
-#    workflows: ["Dusk"]
-#    types:
-#      - completed
-#  workflow_dispatch:
-#    inputs:
-#      templates:
-#        description: 'Templates to test'
-#        required: true
-#        default: 'microweber-templates/big'
-
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,47 +9,40 @@ jobs:
   main:
     runs-on: ubuntu-latest
     strategy:
-      max-parallel: 1
+      max-parallel: 2
       fail-fast: false
       matrix:
-        templates: [
-          'microweber-templates/big',
-          'microweber-templates/big-free',
-          'microweber-templates/art',
-          'microweber-templates/bootstrap5',
-          'microweber-templates/business',
-          'microweber-templates/burger',
-          'microweber-templates/beauty',
-          'microweber-templates/dream',
-          'microweber-templates/events',
-          'microweber-templates/freelancer',
-          'microweber-templates/fitpower',
-          'microweber-templates/guesthouse',
-          'microweber-templates/hospital',
-          'microweber-templates/human-resources',
-          'microweber-templates/hostel',
-          'microweber-templates/machine',
-          'microweber-templates/mobile-app',
-          'microweber-templates/networking-space',
-          'microweber-templates/new-world',
-          'microweber-templates/nomad',
-          'microweber-templates/nova',
-          'microweber-templates/online-learning',
-          'microweber-templates/photon',
-          'microweber-templates/photographer',
-          'microweber-templates/portfolio',
-          'microweber-templates/private-school',
-          'microweber-templates/protein-store',
-          'microweber-templates/services',
-          'microweber-templates/shopmag',
-          'microweber-templates/simple',
-          'microweber-templates/theplace',
-          'microweber-templates/tourism',
-          'microweber-templates/travel',
-          'microweber-templates/urban',
-          'microweber-templates/web-designer',
-          'microweber-templates/yoga-studio'
-        ]
+        # The maintained template set lives in the microweber-templates org as
+        # self-contained <Name>-v3 repos (code + demo content + assets). They are
+        # cloned straight into Templates/<name> (not composer/Packagist) so the
+        # test matches how they ship and does not depend on Packagist publication.
+        template:
+          - { repo: 'Art-v3', name: 'Art' }
+          - { repo: 'Barbershop-v3', name: 'Barbershop' }
+          - { repo: 'Beauty-v3', name: 'Beauty' }
+          - { repo: 'Burger-v3', name: 'Burger' }
+          - { repo: 'CarServices-v3', name: 'CarServices' }
+          - { repo: 'Coffeeshop-v3', name: 'Coffeeshop' }
+          - { repo: 'Conference-v3', name: 'Conference' }
+          - { repo: 'Events-v3', name: 'Events' }
+          - { repo: 'Fitpower-v3', name: 'Fitpower' }
+          - { repo: 'Freelancer-v3', name: 'Freelancer' }
+          - { repo: 'HomeRestoration-v3', name: 'HomeRestoration' }
+          - { repo: 'Hospital-v3', name: 'Hospital' }
+          - { repo: 'MobileApp-v3', name: 'MobileApp' }
+          - { repo: 'Nomad-v3', name: 'Nomad' }
+          - { repo: 'NotaryServices-v3', name: 'NotaryServices' }
+          - { repo: 'Office-v3', name: 'Office' }
+          - { repo: 'OnlineLearning-v3', name: 'OnlineLearning' }
+          - { repo: 'Photographer-v3', name: 'Photographer' }
+          - { repo: 'Portfolio-v3', name: 'Portfolio' }
+          - { repo: 'ProteinStore-v3', name: 'ProteinStore' }
+          - { repo: 'Resume-v3', name: 'Resume' }
+          - { repo: 'Simple-v3', name: 'Simple' }
+          - { repo: 'Tattoo-v3', name: 'Tattoo' }
+          - { repo: 'WebDesigner-v3', name: 'WebDesigner' }
+          - { repo: 'Yoga-v3', name: 'Yoga' }
+          - { repo: 'Yummy-v3', name: 'Yummy' }
         php-versions: ['8.4']
     steps:
     - name: Checkout
@@ -69,14 +50,6 @@ jobs:
     - uses: ./.github/actions/setup-php
       with:
         php_version: ${{ matrix.php-versions }}
-#    - name: Setup Apache
-#      uses: thunder/apache-shiva-php-action@v1
-#      with:
-#        php-version: '7.4'
-#        site-directory: /home/runner/work/microweber/microweber/
-#        # Defaults to 8888
-#        http-port:
-#          8000
     - name: Npm install
       uses: actions/setup-node@v4
       with:
@@ -93,49 +66,37 @@ jobs:
         rm -f .env.dusk
         sed -i 's/APP_ENV=local/APP_ENV=testing/g' .env
         sed -i 's/APP_ENV=production/APP_ENV=testing/g' .env
-
     - name: Cleanup old theme files
       run: |
-        rm -rf userfiles/templates/big
         rm -rf userfiles/templates/*
         rm -rf bootstrap/cache/*
-    - name: Add auth composer
-      id: create-json
-      uses: jsdaniell/create-json@1.1.2
-      with:
-        name: "auth.json"
-        json: '{"http-basic":{"modules.microweberapi.com":{"username":"${{ secrets.COMPOSER_USERNAME }}","password":"${{ secrets.COMPOSER_PASSWORD }}"}}}'
     - name: Install Composer dependencies
       run: |
-        ls -la
         composer install
         chmod -R 0755 vendor/laravel/dusk/bin/
     - name: Clean opcache
       run: |
         php -r "if (function_exists('opcache_reset')) { var_dump(opcache_reset()); } else { echo 'opcache_reset function does not exist.'; }"
-    - name: Install template
-      run: composer require ${{ matrix.templates }} --no-cache -vvv
-    - name: Remove screenshot layout test
+    - name: Install template ${{ matrix.template.name }}
       run: |
-        rm -f userfiles/templates/big/src/tests/Browser/BigScreenshotLayoutsTest.php
-    - name: Install Microweber with template ${{ matrix.templates }}
-      run: php artisan microweber:install --email=admin@site.com --username=1 --password=1 --db-host=/home/runner/work/microweber/microweber/storage/database1.sqlite --db-name=microweber --db-password=nopass --db-driver=sqlite --db-prefix=site_ --template=${{ matrix.templates }} --default-content=1
+        rm -rf "Templates/${{ matrix.template.name }}"
+        git clone --depth 1 "https://github.com/microweber-templates/${{ matrix.template.repo }}" "Templates/${{ matrix.template.name }}"
+        rm -rf "Templates/${{ matrix.template.name }}/.git" "Templates/${{ matrix.template.name }}/.github"
+    - name: Install Microweber with template ${{ matrix.template.name }}
+      run: |
+        php artisan microweber:install --email=admin@site.com --username=1 --password=1 \
+          --db-host=/home/runner/work/microweber/microweber/storage/database1.sqlite \
+          --db-name=microweber --db-password=nopass --db-driver=sqlite --db-prefix=site_ \
+          --template=${{ matrix.template.name }} --default-content=1
+        php artisan template:publish ${{ matrix.template.name }} || true
     - name: Run Laravel Server
       run:  php -d variables_order=EGPCS -S 127.0.0.1:8000 > /home/runner/work/microweber/microweber/storage/logs/serve.log 2>&1 &
     - name: Run Dusk Browse test
       run:  php artisan dusk --filter=BrowsePagesForBrokenTagsTest
-    # Artifact names are disambiguated by matrix template + attempt so
-    # every matrix row's failure lands in its own zip. Without this,
-    # actions/upload-artifact@v4 errors on duplicate names and blank-
-    # thumbnail-style visual regressions (the exact class of bug fixed
-    # in 36a0e6b) can't be diagnosed from the CI summary alone.
-    # Template slugs contain a slash ('microweber-templates/big') which
-    # is not a valid artifact-name character, so we flatten it to a
-    # single slug in an env var and reuse that in every upload step.
     - name: Compute artifact slug
       if: failure()
       run: |
-        echo "ARTIFACT_SLUG=$(echo '${{ matrix.templates }}' | tr '/' '-')-attempt${{ github.run_attempt }}" >> $GITHUB_ENV
+        echo "ARTIFACT_SLUG=${{ matrix.template.name }}-attempt${{ github.run_attempt }}" >> $GITHUB_ENV
     - name: Upload Screenshots
       if: failure()
       uses: actions/upload-artifact@v4
@@ -160,14 +121,3 @@ jobs:
         path: storage/logs
         if-no-files-found: warn
         retention-days: 14
-    - name: Upload Laravel config
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: config-${{ env.ARTIFACT_SLUG }}
-        path: config
-        if-no-files-found: warn
-        retention-days: 14
-
-
-
