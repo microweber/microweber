@@ -5,12 +5,18 @@ declare(strict_types=1);
 return [
     /*
     |--------------------------------------------------------------------------
-    | Package repository servers (Satis / Composer packages.json endpoints)
-    |--------------------------------------------------------------------------
+    | Package repository servers (Satis / Composer packages.json endpoints).
+    | The marketplace merges the packages from every server listed here
+    | (comma-separated). The canonical source is the Microweber package manager
+    | at `package-manager.microweberapi.com`. Override the whole list with the
+    | PACKAGE_MANAGER_SERVERS env var (e.g. to add a private/white-label repo).
     */
     'package_servers' => array_values(array_filter(array_map(
         'trim',
-        explode(',', (string) env('PACKAGE_MANAGER_SERVERS', 'https://modules.microweberapi.com/packages.json'))
+        explode(',', (string) env(
+            'PACKAGE_MANAGER_SERVERS',
+            'https://package-manager.microweberapi.com/packages.json'
+        ))
     ))),
 
     /*

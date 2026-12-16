@@ -26,7 +26,7 @@ class Client
 
     /** @var list<string> */
     public array $packageServers = [
-        'https://modules.microweberapi.com/packages.json',
+        'https://package-manager.microweberapi.com/packages.json',
     ];
 
     /** @var array{timeout?: int, connect_timeout?: int, verify_ssl?: bool, user_agent?: string} */
@@ -276,6 +276,25 @@ class Client
         if (isset($getPackages['packages']) && is_array($getPackages['packages'])) {
             /** @var PackageMap $packages */
             $packages = $getPackages['packages'];
+
+            // Normalize: newer package servers expose the install directory only
+            // as `extra.target-dir`, while older ones (and every consumer here —
+            // the marketplace list filter and the install-dir detector) expect a
+            // top-level `target-dir`. Promote it so both server formats work.
+            foreach ($packages as $packageName => $versions) {
+                if (!is_array($versions)) {
+                    continue;
+                }
+                foreach ($versions as $version => $versionData) {
+                    if (is_array($versionData)
+                        && !isset($versionData['target-dir'])
+                        && isset($versionData['extra']['target-dir'])
+                        && is_string($versionData['extra']['target-dir'])
+                        && $versionData['extra']['target-dir'] !== '') {
+                        $packages[$packageName][$version]['target-dir'] = $versionData['extra']['target-dir'];
+                    }
+                }
+            }
 
             return $packages;
         }
