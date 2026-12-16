@@ -195,31 +195,18 @@
         ]
     });
 
-    // Logo — Image vs Text mode. The module renders an image when logoimage is
-    // set, otherwise the text; so the panel mirrors that with two tabs and opens
-    // on the Image tab when an image is already set (activeWhen). Setting an image
-    // = image mode; removing it falls back to text mode.
+    // Logo — a single combined panel (no tabs). The module renders an image when
+    // logoimage is set, otherwise the text, so both the image and the text
+    // controls live together in one view: set an image for image mode, clear it
+    // to fall back to the text/colour/size controls below.
     K.register({
         type: 'logo', title: 'Logo', badge: 'Lo',
-        tabs: [
-            {
-                name: 'Image',
-                activeWhen: function (o) { return !!(o && o.logoimage); },
-                sections: [
-                    { type: 'image', label: 'Logo image', key: 'logoimage' },
-                    { type: 'text', label: 'Image size', key: 'size', inputType: 'number', def: 100, suffix: 'px' }
-                ]
-            },
-            {
-                name: 'Text',
-                sections: [
-                    { type: 'text', label: 'Text', key: 'text', placeholder: 'Brand name' },
-                    { type: 'swatches', label: 'Text color', key: 'text_color' },
-                    { type: 'text', label: 'Font size', key: 'font_size', inputType: 'number', suffix: 'px' }
-                ]
-            }
-        ],
         sections: [
+            { type: 'image', label: 'Logo image', key: 'logoimage' },
+            { type: 'text', label: 'Image size', key: 'size', inputType: 'number', def: 100, suffix: 'px' },
+            { type: 'text', label: 'Text', key: 'text', placeholder: 'Brand name' },
+            { type: 'swatches', label: 'Text color', key: 'text_color' },
+            { type: 'text', label: 'Font size', key: 'font_size', inputType: 'number', suffix: 'px' },
             { type: 'advanced', label: 'Advanced', hint: 'All logo options' }
         ]
     });

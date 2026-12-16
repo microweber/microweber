@@ -629,22 +629,55 @@
         _el.innerHTML = head + body;
         _el.style.display = 'block';
 
-        // Position near the module's TOP-LEFT — i.e. next to the handle toolbar,
-        // which always sits at the module's top edge. Anchoring to the top (not
-        // below the whole module) keeps the panel by the toolbar for a tall
-        // module like Video instead of dropping it near the module's bottom.
-        // Then HARD-CLAMP fully into the viewport so it can never open off-screen
+        // Position the panel so it doesn't hide the thing it edits. Everything is
+        // HARD-CLAMPED into the viewport so the panel can NEVER open off-screen
         // (a scrolled canvas / the canvas-frame offset would otherwise push it
-        // out). The panel CSS caps max-height + scrolls internally, so a panel
+        // out); the panel CSS caps max-height + scrolls internally, so a panel
         // taller than the viewport pins to the top margin.
         var r = el.getBoundingClientRect(), off = frameOffset(), win = doc.defaultView || window;
-        var margin = 8;
+        var margin = 8, gap = 10;
         var winW = win.innerWidth, winH = win.innerHeight;
         var pw = _el.offsetWidth || 300, ph = _el.offsetHeight || 380;
-        var anchorLeft = r.left + off.x;
-        var top = r.top + off.y;
-        var left = Math.min(Math.max(anchorLeft, margin), Math.max(margin, winW - pw - margin));
-        top = Math.min(Math.max(top, margin), Math.max(margin, winH - ph - margin));
+        // Module box in top-window coordinates.
+        var ex = r.left + off.x, ey = r.top + off.y, ew = r.width, eh = r.height;
+        var clampX = function (x) { return Math.min(Math.max(x, margin), Math.max(margin, winW - pw - margin)); };
+        var clampY = function (y) { return Math.min(Math.max(y, margin), Math.max(margin, winH - ph - margin)); };
+        var left, top;
+
+        // Only SMALL modules need the smart placement: if the module is narrower
+        // OR shorter than the panel, anchoring at its top-left would bury it (like
+        // the Logo). A BIG module (full-width hero / tall section) is larger than
+        // the panel in both dimensions, so the clamped top-left anchor only clips
+        // a corner and the rest stays visible — no beside-dance, no off-screen
+        // risk.
+        var isSmall = (ew < pw + gap) || (eh < ph + gap);
+
+        if (isSmall) {
+            // Collision-aware: try right → left → below → above of the module's
+            // on-screen box, and take the first side the panel fully fits in (so
+            // the module itself stays visible next to the panel). Each candidate
+            // is only chosen when it genuinely fits, so the final clamp never has
+            // to drag it back over the module.
+            var spaceR = winW - (ex + ew), spaceL = ex, spaceB = winH - (ey + eh), spaceA = ey;
+            if (spaceR >= pw + gap + margin) {            // right of the module (preferred)
+                left = ex + ew + gap; top = clampY(ey);
+            } else if (spaceL >= pw + gap + margin) {     // left of the module
+                left = ex - pw - gap; top = clampY(ey);
+            } else if (spaceB >= ph + gap + margin) {     // below the module
+                left = clampX(ex); top = ey + eh + gap;
+            } else if (spaceA >= ph + gap + margin) {     // above the module
+                left = clampX(ex); top = ey - ph - gap;
+            } else {
+                // Tiny viewport with no room on any side: fall back to the anchor.
+                left = clampX(ex); top = clampY(ey);
+            }
+        } else {
+            // Big module: anchor at its top-left (next to the handle toolbar),
+            // clamped on-screen.
+            left = clampX(ex); top = clampY(ey);
+        }
+
+        left = clampX(left); top = clampY(top);
         _el.style.left = Math.round(left) + 'px';
         _el.style.top = Math.round(top) + 'px';
 
@@ -720,8 +753,20 @@
                     saveOption(el, inp.dataset.enableKey, inp.value.trim() ? '1' : '0');
                 }
             };
-            inp.addEventListener('change', save);
-            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+            // Live-update the canvas AS THE USER TYPES (debounced), not only on
+            // blur/Enter — otherwise editing a text field (e.g. the Logo text)
+            // reads as "nothing happens, it's not changing". change/Enter still
+            // flush immediately (and cancel any pending debounce). saveOption
+            // keys off el's id, which survives the reload_module DOM swap, so
+            // repeated live saves stay correct.
+            var _t = null;
+            var flush = function () { if (_t) { clearTimeout(_t); _t = null; } save(); };
+            inp.addEventListener('input', function () {
+                if (_t) { clearTimeout(_t); }
+                _t = setTimeout(function () { _t = null; save(); }, 350);
+            });
+            inp.addEventListener('change', flush);
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); flush(); } });
         });
         _el.querySelectorAll('[data-ctl="toggle"]').forEach(function (tg) {
             var flip = function () {
@@ -885,7 +930,7 @@
                         if (open) { row.classList.add('open'); row.querySelector('.mw-qs-item__body').style.display = ''; }
                     });
                     row.querySelectorAll('[data-field]').forEach(function (inp) {
-                        inp.addEventListener('change', function () {
+                        var commit = function () {
                             // rel_id is redundant for DB-keyed controllers (global
                             // id) but REQUIRED for JSON-option ones where the id is
                             // an array index scoped to the module.
@@ -899,7 +944,17 @@
                                 }
                                 reload();
                             });
+                        };
+                        // Live-update the canvas as the user types (debounced) so
+                        // editing a list item (FAQ Q/A, tab title, team member …)
+                        // reflects immediately, not only on blur. change flushes
+                        // at once and cancels any pending debounce.
+                        var _t = null;
+                        inp.addEventListener('input', function () {
+                            if (_t) { clearTimeout(_t); }
+                            _t = setTimeout(function () { _t = null; commit(); }, 400);
                         });
+                        inp.addEventListener('change', function () { if (_t) { clearTimeout(_t); _t = null; } commit(); });
                     });
                     row.querySelector('[data-act="del"]').addEventListener('click', function () {
                         qsHttp('DELETE', 'api/' + endpoint + '/' + id + '?rel_id=' + encodeURIComponent(relId)).then(function () { load(); reload(); });
