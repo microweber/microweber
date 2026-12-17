@@ -133,3 +133,23 @@
         flex-wrap: wrap;
     }
 }
+
+/* Footer skins set section-class="footer-background" and drop the default
+   `section` class, so a container-less footer row never matches
+   `section.section > .row`. Bootstrap's negative row margin then pulls the
+   logo and nav to the viewport edge. Every child template loads this parent
+   file, so the gutter is inherited here. A row inside a real .container is
+   not a direct child of the section and is not matched. The same selector
+   also lives in the shared framework's mw-sections.css. */
+section.footer-background > .row {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+@media (min-width: 576px)  { section.footer-background > .row { max-width: 540px; } }
+@media (min-width: 768px)  { section.footer-background > .row { max-width: 720px; } }
+@media (min-width: 992px)  { section.footer-background > .row { max-width: 960px; } }
+@media (min-width: 1200px) { section.footer-background > .row { max-width: 1140px; } }
+@media (min-width: 1400px) { section.footer-background > .row { max-width: 1320px; } }
