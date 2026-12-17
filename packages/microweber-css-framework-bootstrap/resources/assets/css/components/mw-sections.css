@@ -1261,44 +1261,48 @@ body.Base a:not(.btn):not(.navbar-brand):not([class*="btn-"]) {
 
 /* ---- Container-less layout rows (safety net) ----
    Layout skins wrap their row in a `.container .mw-layout-container`, but some
-   saved/seed layout content stores a bare `.row` directly inside
-   `section.section` (the container wrapper was lost when the content was first
-   saved in Live Edit). Without a container, Bootstrap's negative row gutters
-   push the columns flush to the viewport edge. Give such a row the SAME
-   responsive max-width, centering and gutter as `.container`, so the content
-   keeps its margins. A `.row` placed inside a real `.container` is a child of
-   the container (not a direct child of the section), so it is never matched. */
-section.section > .row {
+   saved/seed layout content stores a bare `.row` directly inside the section
+   (the container wrapper was lost when the content was first saved in Live
+   Edit). Footer skins set section-class to `footer-background` and drop the
+   default `section` class, so they need the same net. Without a container,
+   Bootstrap's negative row gutters push the columns flush to the viewport
+   edge. Give such a row the SAME responsive max-width, centering and gutter
+   as `.container`, so the content keeps its margins. A `.row` placed inside a
+   real `.container` is a child of the container (not a direct child of the
+   section), so it is never matched. */
+section.section > .row,
+section.footer-background > .row {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
     padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
     padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
 }
-@media (min-width: 576px)  { section.section > .row { max-width: 540px; } }
-@media (min-width: 768px)  { section.section > .row { max-width: 720px; } }
-@media (min-width: 992px)  { section.section > .row { max-width: 960px; } }
-@media (min-width: 1200px) { section.section > .row { max-width: 1140px; } }
-@media (min-width: 1400px) { section.section > .row { max-width: 1320px; } }
+@media (min-width: 576px)  { section.section > .row, section.footer-background > .row { max-width: 540px; } }
+@media (min-width: 768px)  { section.section > .row, section.footer-background > .row { max-width: 720px; } }
+@media (min-width: 992px)  { section.section > .row, section.footer-background > .row { max-width: 960px; } }
+@media (min-width: 1200px) { section.section > .row, section.footer-background > .row { max-width: 1140px; } }
+@media (min-width: 1400px) { section.section > .row, section.footer-background > .row { max-width: 1320px; } }
 
 /* Same safety net for bare heading/text/module content stored as a DIRECT
-   child of `section.section` (the container wrapper was lost on save), e.g. a
+   child of the section (the container wrapper was lost on save), e.g. a
    seed "Our values" <h1> that sits beside — not inside — the row. Without this
    the sibling heading/text spans full width and sticks out past the row. Use
    :where() for zero specificity so a real container or template rule always
    wins. .module-background is excluded (it is the absolute-positioned bg). */
-section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) {
+section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)),
+section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
     padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
     padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
 }
-@media (min-width: 576px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 540px; } }
-@media (min-width: 768px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 720px; } }
-@media (min-width: 992px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 960px; } }
-@media (min-width: 1200px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1140px; } }
-@media (min-width: 1400px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1320px; } }
+@media (min-width: 576px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)), section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 540px; } }
+@media (min-width: 768px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)), section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 720px; } }
+@media (min-width: 992px)  { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)), section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 960px; } }
+@media (min-width: 1200px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)), section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1140px; } }
+@media (min-width: 1400px) { section.section > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)), section.footer-background > :where(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,.module:not(.module-background):not(.module-layouts)) { max-width: 1320px; } }
 
 /* The default header skin (menus/skin-1) puts its logo+nav row in a full-width
    `.container-fluid`, so on wide screens the logo sits hard against the left
