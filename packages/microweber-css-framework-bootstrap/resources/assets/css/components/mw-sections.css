@@ -1276,6 +1276,20 @@ body.Base a:not(.btn):not(.navbar-brand):not([class*="btn-"]) {
    as `.container`, so the content keeps its margins. A `.row` placed inside a
    real `.container` is a child of the container (not a direct child of the
    section), so it is never matched. */
+/* py-0 is !important on the vertical axis, so only the horizontal sides
+   are set. The row rule below stays. Up to 1365px, .container is 90% of
+   this content box. Add the padding back so that percentage keeps the
+   same used width it had when the section padding was 0. */
+section.footer-background {
+    padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+@media (min-width: 992px) and (max-width: 1365px) {
+    section.footer-background > .container:not(.container-fluid) {
+        width: calc(90% + 0.9 * var(--bs-gutter-x, 1.5rem));
+        max-width: calc(90% + 0.9 * var(--bs-gutter-x, 1.5rem));
+    }
+}
 section.section > .row,
 section.footer-background > .row {
     width: 100%;

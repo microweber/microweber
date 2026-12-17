@@ -141,6 +141,20 @@
    file, so the gutter is inherited here. A row inside a real .container is
    not a direct child of the section and is not matched. The same selector
    also lives in the shared framework's mw-sections.css. */
+/* py-0 is !important on the vertical axis, so only the horizontal sides
+   are set. The row rule below stays. Up to 1365px, .container is 90% of
+   this content box. Add the padding back so that percentage keeps the
+   same used width it had when the section padding was 0. */
+section.footer-background {
+    padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+@media (min-width: 992px) and (max-width: 1365px) {
+    section.footer-background > .container:not(.container-fluid) {
+        width: calc(90% + 0.9 * var(--bs-gutter-x, 1.5rem));
+        max-width: calc(90% + 0.9 * var(--bs-gutter-x, 1.5rem));
+    }
+}
 section.footer-background > .row {
     width: 100%;
     margin-left: auto;
