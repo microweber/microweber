@@ -30,6 +30,23 @@ categories: Content
             width: 100% !important;
         }
     }
+
+    /* Below the sm breakpoint these two fixed-width images sit in one row
+       (250px + 150px plus the gap). That row is wider than a 390px viewport.
+       Stack them and cap every fixed image to the column. */
+    @media (max-width: 575.98px) {
+        #{{ $params['id'] }} .m-4.d-flex {
+            display: block !important;
+            max-width: 100%;
+        }
+
+        #{{ $params['id'] }} .content-13-images {
+            width: min(250px, calc(100vw - 4rem)) !important;
+            max-width: 100%;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
 </style>
 
 <x-layout-section
