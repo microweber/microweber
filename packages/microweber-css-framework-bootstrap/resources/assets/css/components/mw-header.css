@@ -10,6 +10,22 @@
     padding-block: var(--mw-header-padding-block);
 }
 
+/* Header skins set `px-0` on the section and on the logo column, so the
+   column gutter is gone. Below 706px `.container-fluid` padding is only
+   --mw-container-fluid-padding-sm (10px), which is less than the row's
+   negative margin (half of --bs-gutter-x, 12px). A px-0 logo then starts
+   2px past the viewport edge. Give the header container enough padding to
+   cover that pull and leave 12px of inset. The section background stays
+   full-bleed. Above this breakpoint the container padding already exceeds
+   the row pull, and `px-md-5` insets it further. */
+@media screen and (max-width: 705px) {
+    .header-background > .container-fluid,
+    .mw-header-background > .container-fluid {
+        padding-left: max(var(--mw-container-fluid-padding-sm, 10px), calc(var(--bs-gutter-x, 1.5rem) * 0.5 + 12px));
+        padding-right: max(var(--mw-container-fluid-padding-sm, 10px), calc(var(--bs-gutter-x, 1.5rem) * 0.5 + 12px));
+    }
+}
+
 .mw-header-background .dropdown-menu,
 .header-background .dropdown-menu,
 .mw-vhmbgr-active-popup .dropdown-menu {
