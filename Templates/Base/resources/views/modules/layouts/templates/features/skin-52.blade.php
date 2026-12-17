@@ -6,7 +6,11 @@
 --}}
 
 <style>
-    .feature-52 {
+    /* White stats were written for the primary-colored background module.
+       `section.section` paints white at (0,1,1), so name the section here.
+       The module attribute is the same default the background overlay reads. */
+    section.section.feature-52 {
+        background-color: var(--mw-primary-color);
         border-top-right-radius: 500px;
         border-bottom-right-radius: 500px;
     }
@@ -38,6 +42,7 @@
     :layout-classes="$layout_classes ?? ''"
     section-class="section feature-52"
     field-name="layout-feature-skin-52"
+    background-attrs='data-background-color="var(--mw-primary-color)"'
     container-class="mw-layout-container container no-element container edit"
 >
     <x-row>
