@@ -8,6 +8,15 @@ position: 2
 categories: Titles
 --}}
 
+<style>
+    /* section.section paints this band white at (0,1,1). Saved element
+       colors and inline spans can still be white, and an id rule beats a
+       class, so the heading color has to win here. */
+    section.section[field^="layout-titles-skin-2"] :is(h1, h2, h3, h4, h5, h6, p, span, font) {
+        color: var(--mw-heading-color, #000000) !important;
+    }
+</style>
+
 <x-layout-section
     :params="$params"
     :classes="$classes"
