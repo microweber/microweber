@@ -114,7 +114,13 @@ a i::before {
     height: 100%;
 }
 
-/* ---- Dark background ---- */
+/* ---- Dark background ----
+   `section.section` sets background-color at specificity (0,1,1). A single
+   class cannot beat that, so a section that also carries this class stays
+   white while its text is painted white. Name the section in the selector
+   so the dark color wins. A background image or video still paints above it.
+   Elements that are not sections keep the single-class rule. */
+section.section.mw-layout-dark-background,
 .mw-layout-dark-background {
     background-color: rgb(31, 41, 55);
 }
