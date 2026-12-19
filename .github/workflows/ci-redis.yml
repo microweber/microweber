@@ -1,0 +1,138 @@
+name: PHP Tests (PHPUnit · Redis cache)
+
+# Same PHPUnit suite as ci.yml, but with Redis as the cache backend
+# (CACHE_STORE=redis) and a Redis service container. Proves the app — and the
+# multisite per-site cache isolation — work on Redis, not just file/array cache.
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit_redis:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_ALLOW_SUPERUSER: 1
+      # The app reads these from the environment / .env; set here too so every
+      # per-process suite spawned by run-tests.sh inherits the redis backend.
+      CACHE_STORE: redis
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+      REDIS_CACHE_CONNECTION: cache
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-versions: ['8.4']
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup PHP, with composer and extensions
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-versions }}
+        # phpredis (redis) + igbinary added on top of ci.yml's list so the app
+        # can talk to the Redis service container.
+        extensions: mbstring, dom, fileinfo, mysql, gd, curl, zip, sqlite, xml, intl, bcmath, json, zlib, openssl, iconv, redis, igbinary
+        coverage: none
+
+    - name: Get composer cache directory
+      id: composer-cache
+      run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+    - name: Cache composer downloads
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-php${{ matrix.php-versions }}-composer-downloads-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-php${{ matrix.php-versions }}-composer-downloads-
+    - name: Cache vendor directory
+      id: vendor-cache
+      uses: actions/cache@v4
+      with:
+        path: vendor
+        key: ${{ runner.os }}-php${{ matrix.php-versions }}-vendor-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-php${{ matrix.php-versions }}-vendor-
+    - name: Install Composer dependencies
+      if: steps.vendor-cache.outputs.cache-hit != 'true'
+      run: composer install --no-progress --prefer-dist --optimize-autoloader --no-interaction
+    - name: Regenerate autoload (on cache hit)
+      if: steps.vendor-cache.outputs.cache-hit == 'true'
+      run: composer dump-autoload --optimize
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: 'npm'
+        cache-dependency-path: ./package-lock.json
+    - run: npm ci
+    - run: npm run build
+
+    - name: Copy env (redis cache backend)
+      run: |
+        rm -f .env
+        cp .env.dusk .env
+        rm -f .env.testing
+        rm -f .env.dusk
+        sed -i 's/APP_ENV=local/APP_ENV=testing/g' .env
+        sed -i 's/APP_ENV=production/APP_ENV=testing/g' .env
+        # Point the app's cache at the Redis service container.
+        {
+          echo ''
+          echo '# --- Redis cache backend (ci-redis.yml) ---'
+          echo 'CACHE_STORE=redis'
+          echo 'REDIS_CLIENT=phpredis'
+          echo 'REDIS_HOST=127.0.0.1'
+          echo 'REDIS_PORT=6379'
+          echo 'REDIS_CACHE_CONNECTION=cache'
+        } >> .env
+
+    - name: Redis sanity check (connectivity + round-trip)
+      run: |
+        php -r '$r=new Redis();$r->connect("127.0.0.1",6379,2.0);$r->set("ci_probe","ok");if($r->get("ci_probe")!=="ok"){fwrite(STDERR,"redis round-trip failed\n");exit(1);}echo "redis OK\n";'
+
+    - name: List all artisan commands
+      run: php artisan list
+
+    # Fast, explicit signal that the app actually uses Redis and that multisite
+    # per-site cache isolation holds on a shared Redis backend. Fails loudly
+    # (does not silently skip) if Redis is somehow unreachable in CI.
+    - name: Multisite Redis cache isolation
+      run: php vendor/bin/phpunit tests/Feature/Multisite/RedisCacheIsolationTest.php --fail-on-skipped
+
+    # Full suite, per-process (OOM-safe), now backed by Redis cache.
+    - name: Run PHPUnit suites (per-process, Redis-backed)
+      run: bash run-tests.sh
+
+    - name: Upload Laravel Storage Logs
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: storage-logs-redis
+        path: storage/logs
+    - name: Upload Laravel config
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: config-redis
+        path: config
