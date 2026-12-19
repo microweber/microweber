@@ -87,8 +87,13 @@ class SiteStats321ef4UnknownNormalizationContractTest extends TestCase
     #[Test]
     public function recent_visitors_widget_coerces_unknown_country_name(): void
     {
+        // Accept getStateUsing OR formatStateUsing: RecentVisitorsWidget legitimately
+        // uses ->getStateUsing() here because the display value is MERGED from two
+        // record fields (ip_country_name ?: country_name) — formatStateUsing only
+        // sees the single 'country_name' column state and cannot do that merge. What
+        // the contract pins is the behavior: coerce the literal "unknown" to "Unknown".
         $this->assertMatchesRegularExpression(
-            "/TextColumn::make\('country_name'\)[\s\S]*?->placeholder\('Unknown'\)[\s\S]*?->formatStateUsing\([\s\S]*?strtolower[\s\S]*?'unknown'[\s\S]*?'Unknown'/",
+            "/TextColumn::make\('country_name'\)[\s\S]*?->placeholder\('Unknown'\)[\s\S]*?->(?:format|get)StateUsing\([\s\S]*?strtolower[\s\S]*?'unknown'[\s\S]*?'Unknown'/",
             $this->recentVisitors,
             'RecentVisitorsWidget country_name must coerce literal "unknown" to "Unknown" display alongside null-placeholder.'
         );
