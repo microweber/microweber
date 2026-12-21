@@ -3,6 +3,20 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [2.0.22] - 2026-12-21
+- Security release
+- Fixed the same-site Referer check accepting other hosts that start with the site host (for example `example.com.attacker.tld`), which let a cross-site page call admin API functions with the admin's session. Reported by Mustafa Rabbah Sabbar (@MustafaRabbah)
+- `/api/user/logout` no longer logs the user out for cross-site requests: it needs a request from the site itself or a valid CSRF token
+- Fixed path traversal in `media/upload`: the file name can no longer contain folders or start with a dot, and only image files are accepted. Reported by Mustafa Rabbah Sabbar (@MustafaRabbah)
+- Fixed formula injection in Excel and CSV exports (contact form entries, users, orders, content, backups); values starting with `=` are exported as text and are no longer evaluated (#1190). Reported by @sinistery0uth
+- Fixed reflected XSS in the module settings screen (`live_edit.module_settings?id=`) and the admin page editor (`admin/page/create?layout=`) (#1162, CVE-2025-51501, CVE-2025-51502). Reported by Pranav Jayan (@progprnv)
+- Fixed PHP object injection: `unserialize()` no longer creates objects in custom field values, the `custom_fields_criteria` URL parameter and option field values (#1176, by @XananasX7)
+- `Format::decrypt()` no longer unserializes objects, so a leaked `APP_KEY` cannot be used for object injection (#1189)
+- Fixed the shop listing crashing when a product has a non-numeric price
+- If you upgrade from 2.0.20 or older, rotate `APP_KEY` in `config/app.php` and clear the cache, because earlier versions could expose it (see #1189). A new key logs out all users and invalidates two-factor authentication setups and unused email verification links
+- [See all changes...](https://github.com/microweber/microweber/compare/v2.0.21...v2.0.22 "")
+
+
 ## [2.0.21] - 2026-11-19
 - Security release
 - Requires PHP 8.4 or newer (PHP 8.4 and 8.5 are supported)
