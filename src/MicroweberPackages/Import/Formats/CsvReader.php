@@ -56,6 +56,8 @@ class CsvReader extends DefaultReader
 
 			if (! isset($hashes[$hash])) {
 				$hashes[$hash] = true;
+				// Undo the formula escaping added by CsvExport
+				$data = \MicroweberPackages\Export\Formats\Helpers\SpreadsheetFormula::unescapeCsvRecord($data);
 				$values[] = array_combine($headerUnique, $data);
 			}
 		}

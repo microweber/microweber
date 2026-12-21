@@ -137,17 +137,27 @@ class MediaManager
 
         if ((!isset($_FILES) or empty($_FILES)) and isset($data['file'])) {
             if (isset($data['name'])) {
-                $data['name'] = mw()->url_manager->clean_url_wrappers($data['name']);
+                // Only a plain image file name is accepted: no folders, no "..", no hidden files
+                // like ".user.ini", and only image extensions. The editor sends "<random>.<type>".
+                $data['name'] = $this->_safe_upload_file_name($data['name']);
+                if ($data['name'] === null) {
+                    return;
+                }
 
                 $is_dangerous_file = $files_utils->is_dangerous_file($data['name']);
                 if ($is_dangerous_file) {
                     return;
                 }
 
-
                 $f = $target_path . $data['name'];
                 if (is_file($f)) {
                     $f = $target_path . date('YmdHis') . $data['name'];
+                }
+
+                $real_target_dir = realpath(dirname($f));
+                $real_upload_dir = realpath($target_path);
+                if ($real_target_dir === false or $real_upload_dir === false or $real_target_dir !== $real_upload_dir) {
+                    return;
                 }
 
                 $df = strpos($data['file'], 'base64,');
@@ -170,10 +180,16 @@ class MediaManager
 
             //$upl = $this->app->cache_manager->save($_FILES, $cache_id, $cache_group);
             foreach ($_FILES as $item) {
-                $item['name'] = mw()->url_manager->clean_url_wrappers($item['name']);
-                $extension = get_file_extension($item['name']);
+                if (!is_array($item) or !isset($item['name'])) {
+                    continue;
+                }
+                $item['name'] = $this->_safe_upload_file_name($item['name']);
+                if ($item['name'] === null) {
+                    mw_error('Invalid file name');
+                }
+                $extension = strtolower(get_file_extension($item['name']));
 
-                $is_dangerous_file = $files_utils->is_dangerous_file($data['name']);
+                $is_dangerous_file = $files_utils->is_dangerous_file($item['name']);
                 if ($is_dangerous_file) {
                     return;
                 }
@@ -222,6 +238,37 @@ class MediaManager
         }
 
         exit(json_encode($rerturn));
+    }
+
+    /**
+     * Returns a safe file name for media/upload, or null if the name is not acceptable.
+     * Any folder part is dropped; the name must not start with a dot and must end with an
+     * image extension.
+     */
+    private function _safe_upload_file_name($name)
+    {
+        if (!is_string($name)) {
+            return null;
+        }
+
+        $name = mw()->url_manager->clean_url_wrappers($name);
+        $name = str_replace('\\', '/', $name);
+        $name = basename($name);
+        $name = trim($name);
+
+        if ($name === '' or $name[0] === '.' or str_contains($name, "\0") or str_contains($name, ':')) {
+            return null;
+        }
+
+        if (!preg_match('/^[\pL\pN _().+-]+\.([A-Za-z0-9]+)$/u', $name, $m)) {
+            return null;
+        }
+
+        if (!in_array(strtolower($m[1]), $this->thumbnail_raster_extensions, true)) {
+            return null;
+        }
+
+        return $name;
     }
 
     private function base64_to_file($data, $target)

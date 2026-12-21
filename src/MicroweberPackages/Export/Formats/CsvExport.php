@@ -38,7 +38,7 @@ class CsvExport extends DefaultExport
 				//$csv->setEncodingFrom('UTF-8');
 				$csv->setOutputBOM(\League\Csv\Writer::BOM_UTF8);
 				$csv->insertOne(array_keys(reset($exportData)));
-				$csv->insertAll($exportData);
+				$csv->insertAll(array_map([\MicroweberPackages\Export\Formats\Helpers\SpreadsheetFormula::class, 'escapeCsvRecord'], $exportData));
 
 				$exportedFiles[] = $generateFileName;
 			}
@@ -52,7 +52,7 @@ class CsvExport extends DefaultExport
 
 		$f = fopen('php://memory', 'r+');
 		foreach ($data as $item) {
-			fputcsv($f, $item, $delimiter, $enclosure, $escape_char);
+			fputcsv($f, \MicroweberPackages\Export\Formats\Helpers\SpreadsheetFormula::escapeCsvRecord((array) $item), $delimiter, $enclosure, $escape_char);
 		}
 		rewind($f);
 		return stream_get_contents($f);

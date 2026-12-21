@@ -8,11 +8,11 @@ must_have_access();
             if (typeof mw !== 'undefined' && mw.top().app && mw.top().app.editor) {
 
                 <?php if (isset($params['id'])): ?>
-                mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': '<?php print $params['id']  ?>'} || {}));
+                mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': <?php print json_encode((string)($params['id'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>} || {}));
                 <?php endif; ?>
 
                 <?php if (isset($params['for-id'])): ?>
-                mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': '<?php print $params['for-id']  ?>'} || {}));
+                mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': <?php print json_encode((string)($params['for-id'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>} || {}));
                 <?php endif; ?>
 
                 if (self !== top) {

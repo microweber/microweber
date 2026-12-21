@@ -187,7 +187,7 @@ if ($screenshots) {
                                         key: 'data-template',
                                         value: '<?php print $item['layout_file'] ?>'
                                     });
-                                    mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': '<?php print $params['for-module-id'] ?>'} || {}));
+                                    mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': <?php print json_encode((string)($params['for-module-id'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>} || {}));
                                     showSkinDropdown = false;
                                     selectedSkin = {'screenshot': '<?php print $item['screenshot'] ?>', 'name': '<?php print $item['name'] ?>', 'file': '<?php print $item['layout_file'] ?>' };
                                 }"

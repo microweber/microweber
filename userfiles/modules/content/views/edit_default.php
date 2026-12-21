@@ -305,18 +305,18 @@ if (isset($params['quick_edit'])) {
             <input name="_method" type="hidden" value="PATCH">
         <?php endif; ?>
 
-        <input type="hidden" name="id" id="mw-content-id-value" value="<?php print $data['id']; ?>"/>
-        <input type="hidden" name="subtype" id="mw-content-subtype" value="<?php print $data['subtype']; ?>"/>
+        <input type="hidden" name="id" id="mw-content-id-value" value="<?php print htmlspecialchars((string)$data['id'], ENT_QUOTES); ?>"/>
+        <input type="hidden" name="subtype" id="mw-content-subtype" value="<?php print htmlspecialchars((string)$data['subtype'], ENT_QUOTES); ?>"/>
         <input type="hidden" name="subtype_value" id="mw-content-subtype-value-<?php print $rand; ?>"
-               value="<?php print $data['subtype_value']; ?>"/>
+               value="<?php print htmlspecialchars((string)$data['subtype_value'], ENT_QUOTES); ?>"/>
         <input type="hidden" name="content_type" id="mw-content-type mw-content-type-value-<?php print $rand; ?>"
-               value="<?php print $data['content_type']; ?>"/>
+               value="<?php print htmlspecialchars((string)$data['content_type'], ENT_QUOTES); ?>"/>
         <input type="hidden" name="parent" id="mw-parent-page-value-<?php print $rand; ?>"
-               value="<?php print $data['parent']; ?>" class=""/>
+               value="<?php print htmlspecialchars((string)$data['parent'], ENT_QUOTES); ?>" class=""/>
         <input type="hidden" name="layout_file" id="mw-layout-file-value-<?php print $rand; ?>"
-               value="<?php print $data['layout_file']; ?>"/>
+               value="<?php print htmlspecialchars((string)$data['layout_file'], ENT_QUOTES); ?>"/>
         <input type="hidden" name="active_site_template" id="mw-active-template-value-<?php print $rand; ?>"
-               value="<?php print $data['active_site_template']; ?>"/>
+               value="<?php print htmlspecialchars((string)$data['active_site_template'], ENT_QUOTES); ?>"/>
 
 
         <?php if(isset($_GET['quickContentAdd']) and $_GET['quickContentAdd']): ?>
@@ -524,14 +524,14 @@ if (isset($params['quick_edit'])) {
                                                       id="slug-base-url"><?php print $site_prefix_url; ?></span>
                                                 <span class="contenteditable js-slug-base-url" data-bs-toggle="tooltip"
                                                       data-title="edit" data-placement="right"
-                                                      contenteditable="true"><?php print $data['url']; ?></span>
+                                                      contenteditable="true"><?php print htmlspecialchars((string)$data['url'], ENT_QUOTES); ?></span>
                                             </span>
                                                             </div>
 
                                                             <div class="d-none">
                                                                 <input autocomplete="off" name="url" id="edit-content-url"
                                                                        class="js-slug-base-url-changed edit-post-slug"
-                                                                       type="text" value="<?php print $data['url']; ?>"/>
+                                                                       type="text" value="<?php print htmlspecialchars((string)$data['url'], ENT_QUOTES); ?>"/>
 
                                                                 <script>
 

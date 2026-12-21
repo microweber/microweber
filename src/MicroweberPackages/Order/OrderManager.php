@@ -308,7 +308,7 @@ class OrderManager
         //we insert the CSV header
         $csv->insertOne(array_keys(reset($export)));
 
-        $csv->insertAll($export);
+        $csv->insertAll(array_map([\MicroweberPackages\Export\Formats\Helpers\SpreadsheetFormula::class, 'escapeCsvRecord'], $export));
 
         return response()->download($filename_path_full);
     }
