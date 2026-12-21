@@ -76,7 +76,19 @@ trait EncodesData
      */
     public function decrypt(string $string)
     {
-        return Crypt::decrypt($string);
+        // Never let Laravel unserialize the payload: if APP_KEY ever leaks, a crafted payload
+        // would otherwise be able to create arbitrary PHP objects. Values encrypted by
+        // encrypt() above are serialized scalars/arrays, so they are decoded without classes.
+        $value = Crypt::decrypt($string, false);
+
+        if (is_string($value) and preg_match('/^(?:[ibdsa]:|N;)/', $value)) {
+            $decoded = @unserialize($value, ['allowed_classes' => false]);
+            if ($decoded !== false or $value === 'b:0;') {
+                return $decoded;
+            }
+        }
+
+        return $value;
     }
 
     /**

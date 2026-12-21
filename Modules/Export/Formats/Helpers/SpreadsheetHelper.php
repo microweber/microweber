@@ -280,6 +280,19 @@ class SpreadsheetHelper
         return new static();
     }
     /**
+     * Sets a cell value. Strings that start with "=" are stored as text, so data from
+     * visitors (contact forms, profiles, orders) is never written or evaluated as a formula.
+     */
+    private static function setCellValueSafe($sheetObj, $coordinate, $value)
+    {
+        if (is_string($value) and str_starts_with($value, '=')) {
+            $sheetObj->setCellValueExplicit($coordinate, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            return;
+        }
+
+        $sheetObj->setCellValue($coordinate, $value);
+    }
+    /**
      * Add a row to the actived sheet of PhpSpreadsheet
      *
      * @param array $rowData
@@ -342,7 +355,7 @@ class SpreadsheetHelper
                 $colAlpha = self::num2alpha($posCol);
                 // Set value
                 $coordinate = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($posCol) . self::$_offsetRow;
-                $sheetObj->setCellValue($coordinate, $value);
+                self::setCellValueSafe($sheetObj, $coordinate, $value);
                 // Setting the column's width
                 if ($width) {
 
@@ -396,7 +409,7 @@ class SpreadsheetHelper
             } else {
                 // New PhpSpreadsheet 2.0+ compatible cell setting
                 $coordinate = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($posCol) . self::$_offsetRow;
-                $sheetObj->setCellValue($coordinate, $cell);
+                self::setCellValueSafe($sheetObj, $coordinate, $cell);
                 $posCol++;
             }
         }

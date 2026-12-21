@@ -109,7 +109,7 @@
                              <?php if (isset($params['id'])) : ?>
 
                                 if (typeof mw !== 'undefined' && mw.top().app && mw.top().app.editor) {
-                                    mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': '<?php print $params['id']  ?>'} || {}))
+                                    mw.top().app.editor.dispatch('onModuleSettingsChanged', ({'moduleId': <?php print json_encode((string)($params['id'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>} || {}))
                                 }
 
                             <?php endif; ?>

@@ -317,8 +317,20 @@ class UserLoginController extends Controller
         return $request;
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
+        // This route accepts GET and has no CSRF middleware, so a cross-site link could log the
+        // user out. Only log out for requests from this site or with a valid CSRF token.
+        $isSameSite = app()->make(\MicroweberPackages\App\Http\Middleware\SameSiteRefererMiddleware::class)
+            ->isSameSite($request->headers->get('referer'));
+
+        if (!$isSameSite) {
+            $validator = app()->make(\MicroweberPackages\App\Managers\Helpers\VerifyCsrfTokenHelper::class);
+            if (!$validator->isValid($request)) {
+                return response()->json(['error' => 'Invalid request. Please log out from the site.'], 403);
+            }
+        }
+
         return Auth::logout();
     }
 

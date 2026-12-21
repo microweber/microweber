@@ -267,7 +267,7 @@ class OrderService
             $csv = \League\Csv\Writer::createFromPath($filename_path_full, 'w');
             $csv->setOutputBOM(\League\Csv\Writer::BOM_UTF8);
             $csv->insertOne(array_keys(reset($export)));
-            $csv->insertAll($export);
+            $csv->insertAll(array_map([\Modules\Export\Formats\Helpers\SpreadsheetFormula::class, 'escapeCsvRecord'], $export));
 
             return response()->download($filename_path_full);
         } catch (\Exception $e) {
