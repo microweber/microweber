@@ -7593,9 +7593,9 @@
             },
             "dist": {
                 "type": "zip",
-                "url": "https://packages.microweberapi.com/dist/microweber-templates/big-free/microweber-templates-big-free-16.8-1d124a.zip",
+                "url": "https://codeload.github.com/microweber-templates/big-free/legacy.zip/d84d22e60f7e45bc69ddedc8e65ae1962be91f8e",
                 "reference": "d84d22e60f7e45bc69ddedc8e65ae1962be91f8e",
-                "shasum": "fd42a72671619c19dc13891f3ef5126cc51ca325"
+                "shasum": ""
             },
             "type": "microweber-template",
             "extra": {
