@@ -30,11 +30,42 @@ use Illuminate\Database\Eloquent\Collection;
  */
 trait TaggableTrait
 {
-    use _Taggable;
+    use _Taggable {
+        addTags as _taggableAddTags;
+        retag as _taggableRetag;
+    }
 
 
     private $_addTagsToContent = [];
     private $_toSaveTags = false;
+
+    /**
+     * Tag names are plain text: markup is stripped before tags are stored, so a
+     * stored tag name can never run script where a template prints it (stored XSS #1180).
+     * @see \Modules\Tag\TagName
+     */
+    public function addTags($tagNames)
+    {
+        return $this->_taggableAddTags(
+            \Modules\Tag\TagName::cleanList(\Conner\Tagging\TaggingUtility::makeTagArray($tagNames))
+        );
+    }
+
+    public function retag($tagNames)
+    {
+        return $this->_taggableRetag(
+            \Modules\Tag\TagName::cleanList(\Conner\Tagging\TaggingUtility::makeTagArray($tagNames))
+        );
+    }
+
+    public function setTagNamesAttribute($value)
+    {
+        if ($value !== null and $value !== '') {
+            $value = \Modules\Tag\TagName::cleanList(\Conner\Tagging\TaggingUtility::makeTagArray($value));
+        }
+        $this->autoTagValue = $value;
+        $this->autoTagSet = true;
+    }
 
     public function initializeTaggableTrait()
     {
@@ -89,12 +120,15 @@ trait TaggableTrait
                     }
 
                     $model->_toSaveTags = true;
-                    $model->_addTagsToContent = $tags;
+                    // Tag names are plain text: strip any markup before storing (stored XSS #1180)
+                    $model->_addTagsToContent = \Modules\Tag\TagName::cleanList($tags);
                 }
 
             } else if (isset($model->tag_names)) {
                 $model->_toSaveTags = true;
-                $model->_addTagsToContent = $model->tag_names;
+                $model->_addTagsToContent = \Modules\Tag\TagName::cleanList(
+                    is_string($model->tag_names) ? explode(',', $model->tag_names) : $model->tag_names
+                );
                 unset($model->tag_names);
             }
 

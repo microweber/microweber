@@ -501,6 +501,8 @@ trait ExtendedSave
                     $tags_modified = true;
                     $tags = $data_to_save['tag_names'];
                     if (is_array($tags)) {
+                        // Tag names are plain text: strip markup before storing (stored XSS #1180)
+                        $tags = \Modules\Tag\TagName::cleanList($tags);
                         $tags = array_unique($tags);
                         $tags = array_filter($tags);
 

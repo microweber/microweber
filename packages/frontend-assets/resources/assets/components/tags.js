@@ -242,8 +242,11 @@ mw.tags = function(options){
 
              }
 
-            // Create the main tag content with close button inside
-            var tagContent = this.dataTitle(config);
+            // Create the main tag content with close button inside.
+            // Escape < and > so a stored tag title cannot inject elements (stored XSS #1180);
+            // entities like &amp; still render as before.
+            var tagContent = String(this.dataTitle(config) == null ? '' : this.dataTitle(config))
+                .replace(/</g, '&lt;').replace(/>/g, '&gt;');
             var closeIcon = '';
 
             if(config.close){

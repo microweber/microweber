@@ -27,7 +27,7 @@
                             wire:click="appendTag('{{$tagName}}')"
                             x-on:click="openTags = false"
                             class="dropdown-item tblr-body-color">
-                        {!! $tagName !!}
+                        {{ $tagName }}
                     </button>
                 @endforeach
             @endif
