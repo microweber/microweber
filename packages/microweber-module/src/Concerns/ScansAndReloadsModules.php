@@ -167,8 +167,15 @@ trait ScansAndReloadsModules
                 $output->setDecorated(false);
 
                 $this->log('Publishing template: ' . $name);
-                Artisan::call('template:publish', ['module' => $name], $output);
-                $this->log($output->fetch());
+                // Isolate per template: a publish failure (e.g. a read-only
+                // shared/SaaS public asset tree) must not abort the loop and
+                // skip every template after it, nor crash the template install.
+                try {
+                    Artisan::call('template:publish', ['module' => $name], $output);
+                    $this->log($output->fetch());
+                } catch (\Throwable $templatePublishError) {
+                    $this->log('Template publish skipped (' . $name . '): ' . $templatePublishError->getMessage());
+                }
 
             }
         }
@@ -282,8 +289,16 @@ trait ScansAndReloadsModules
                 $output->setDecorated(false);
 
                 $this->log('Publishing module: ' . $name);
-                Artisan::call('module:publish', ['module' => $name], $output);
-                $this->log($output->fetch());
+                // Isolate per module: a publish failure (e.g. a read-only
+                // shared/SaaS public asset tree where assets are already
+                // published upstream) must not abort the loop and skip every
+                // module after it, nor crash a template install / reload.
+                try {
+                    Artisan::call('module:publish', ['module' => $name], $output);
+                    $this->log($output->fetch());
+                } catch (\Throwable $modulePublishError) {
+                    $this->log('Module publish skipped (' . $name . '): ' . $modulePublishError->getMessage());
+                }
 
                 $moduleToSave = [];
                 $moduleToSave['module'] = $module->getLowerName();

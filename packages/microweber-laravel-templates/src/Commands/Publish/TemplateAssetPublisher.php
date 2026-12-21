@@ -41,8 +41,27 @@ class TemplateAssetPublisher extends AssetPublisher
             return;
         }
 
-
-        if (!$this->getFilesystem()->isDirectory($destinationPath = $this->getDestinationPath())) {
+        // On shared/SaaS deployments the public template tree can be a
+        // read-only mount (e.g. public/templates symlinked into a shared,
+        // root-owned deploy). The assets are already published there, so a
+        // copy would fatal with "Read-only file system". Detect an
+        // unwritable destination and skip gracefully instead of crashing the
+        // whole template install.
+        if ($this->getFilesystem()->isDirectory($destinationPath)) {
+            if (!is_writable($destinationPath)) {
+                if ($this->showMessage === true) {
+                    $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                }
+                return;
+            }
+        } else {
+            $parentPath = dirname($destinationPath);
+            if (!is_writable($parentPath)) {
+                if ($this->showMessage === true) {
+                    $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                }
+                return;
+            }
             $this->getFilesystem()->makeDirectory($destinationPath, 0775, true);
         }
 
