@@ -3,6 +3,12 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [2.0.23] - 2026-12-21
+- Re-release of 2.0.22 with a working build: the build of 2.0.22 failed because the `microweber-templates/big-free` 16.8 download was removed from the package mirror, so no 2.0.22 package was published. The template is now downloaded from GitHub (same version)
+- Includes all security fixes from 2.0.22 below
+- [See all changes...](https://github.com/microweber/microweber/compare/v2.0.22...v2.0.23 "")
+
+
 ## [2.0.22] - 2026-12-21
 - Security release
 - Fixed the same-site Referer check accepting other hosts that start with the site host (for example `example.com.attacker.tld`), which let a cross-site page call admin API functions with the admin's session. Reported by Mustafa Rabbah Sabbar (@MustafaRabbah)
