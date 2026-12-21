@@ -110,7 +110,7 @@ if(self !== top){
         }
     });
     <?php if (!empty($tag['id'])) : ?>
-    tagsSelect.value({id:<?php echo $tag['id']; ?>, title: '<?php echo $tag['tag_name']; ?>'});
+    tagsSelect.value({id:<?php echo $tag['id']; ?>, title: <?php echo json_encode((string)$tag['tag_name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>});
     <?php endif; ?>
 
     $(tagsSelect).on("change", function (event, tag) {

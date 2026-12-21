@@ -82,7 +82,7 @@ if ($columns_xl != null OR $columns_xl != false OR $columns_xl != '') {
                                         <div class="tags">
                                             <?php foreach ($itemTags as $tag): ?>
                                                 <?php if ($key < 3): ?>
-                                                    <span class="badge badge-primary"><?php echo $tag; ?></span>
+                                                    <span class="badge badge-primary"><?php echo htmlspecialchars((string)$tag, ENT_QUOTES); ?></span>
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
                                         </div>

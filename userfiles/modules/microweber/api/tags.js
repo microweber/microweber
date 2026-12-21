@@ -250,7 +250,8 @@ mw.tags = mw.chips = function(options){
 
              }
 
-            tag_holder.innerHTML = '<span class="' + config.tagBtnClass + '">' + this.dataTitle(config) + '</span>';
+            // Escape < and > so stored titles cannot create elements; entities like &amp; still render as before
+            tag_holder.innerHTML = '<span class="' + config.tagBtnClass + '">' + String(this.dataTitle(config) == null ? '' : this.dataTitle(config)).replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
 
              if(typeof this.options.disableItem === 'function') {
                  if(this.options.disableItem(config)){

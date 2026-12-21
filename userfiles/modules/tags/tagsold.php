@@ -51,7 +51,7 @@
 
             ?>
             <tr>
-                <td><?php echo $tag['name']; ?></td>
+                <td><?php echo htmlspecialchars((string)$tag['name'], ENT_QUOTES); ?></td>
                 <td><?php echo $tag['slug']; ?></td>
 
                 <td><a href="javascript:void();" onclick="showPostsWithTags('<?php echo $tag['slug']; ?>')"><?php echo $tag['content_count']; ?></a></td>

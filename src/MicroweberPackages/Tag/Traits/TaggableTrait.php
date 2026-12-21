@@ -30,6 +30,42 @@ trait TaggableTrait
     private $_addTagsToContent = [];
     private $_toSaveTags = false;
 
+    /**
+     * Tag names are plain text: markup is removed before tags are stored.
+     * @see \MicroweberPackages\Tag\TagName
+     */
+    public function addTags($tagNames, $locale = 'en')
+    {
+        $tagNames = \MicroweberPackages\Tag\TagName::cleanList(TaggingUtility::makeTagArray($tagNames));
+        foreach ($tagNames as $tagName) {
+            $this->addSingleTag($tagName, $locale);
+        }
+    }
+
+    public function retag($tagNames)
+    {
+        $tagNames = \MicroweberPackages\Tag\TagName::cleanList(TaggingUtility::makeTagArray($tagNames));
+        $currentTagNames = $this->tagNames();
+
+        $deletions = array_diff($currentTagNames, $tagNames);
+        $additions = array_diff($tagNames, $currentTagNames);
+
+        $this->untag($deletions);
+
+        foreach ($additions as $tagName) {
+            $this->addSingleTag($tagName);
+        }
+    }
+
+    public function setTagNamesAttribute($value)
+    {
+        if ($value) {
+            $value = \MicroweberPackages\Tag\TagName::cleanList(TaggingUtility::makeTagArray($value));
+        }
+        $this->autoTagValue = $value;
+        $this->autoTagSet = true;
+    }
+
     public function initializeTaggableTrait()
     {
       //  $this->appends[] = 'tags';
@@ -62,7 +98,7 @@ trait TaggableTrait
             // append tags to content
             if (isset($model->tag_names)) {
                 $model->_toSaveTags = true;
-                $model->_addTagsToContent = $model->tag_names;
+                $model->_addTagsToContent = \MicroweberPackages\Tag\TagName::cleanList(is_string($model->tag_names) ? explode(',', $model->tag_names) : $model->tag_names);
                 unset($model->tag_names);
             }
         });

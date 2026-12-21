@@ -43,6 +43,7 @@ function tagging_tagged_add($params) {
         $taggableIds[] = intval($params['taggable_id']);
     }
 
+    $params['tag_name'] = \MicroweberPackages\Tag\TagName::clean($params['tag_name'] ?? '');
     if (empty(trim($params['tag_name']))) {
         return ['status'=>false, 'message'=>_e('Please, fill the tag name.', true)];
     }

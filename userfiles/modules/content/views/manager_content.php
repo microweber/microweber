@@ -109,7 +109,7 @@
                                             <?php if ($tags): ?>
                                                 <br/>
                                                 <?php foreach ($tags as $tag): ?>
-                                                    <small class="bg-secondary rounded-lg px-2">#<?php echo $tag; ?></small>
+                                                    <small class="bg-secondary rounded-lg px-2">#<?php echo htmlspecialchars((string)$tag, ENT_QUOTES); ?></small>
                                                 <?php endforeach; ?>
                                             <?php endif; ?>
 

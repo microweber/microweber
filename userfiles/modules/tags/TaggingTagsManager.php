@@ -47,6 +47,7 @@ function tagging_tag_autocomplete($params) {
 api_expose_admin('tagging_tag/edit', 'tagging_tag_edit');
 function tagging_tag_edit($params) {
 
+    $params['name'] = \MicroweberPackages\Tag\TagName::clean($params['name'] ?? '');
     if (empty(trim($params['name']))) {
         return ['status'=>false];
     }
