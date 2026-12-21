@@ -177,7 +177,12 @@ class SetupWizardController extends AdminController
 
         save_option('current_template', $template,'template');
 
-
+        // Mark the setup wizard as completed so first-run gates (e.g. the SaaS
+        // connector) stop forcing the wizard. Without this an explicit choice
+        // of the default "Bootstrap" template looks identical to a brand-new,
+        // un-set-up site and the user is redirected back into the wizard in a
+        // loop.
+        save_option('setup_wizard_completed', 1, 'template');
 
         return ['success' => 'Template is installed successfully.'];
     }
