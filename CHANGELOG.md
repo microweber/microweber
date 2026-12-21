@@ -5,6 +5,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [2.0.23] - 2026-12-21
 - Re-release of 2.0.22 with a working build: the build of 2.0.22 failed because the `microweber-templates/big-free` 16.8 download was removed from the package mirror, so no 2.0.22 package was published. The template is now downloaded from GitHub (same version)
+- Fixed stored XSS via content tag names: tag names are saved as plain text and escaped in the posts template, content manager and tags widget (#1180). Reported by Theodosis Paidakis (@theopaid)
 - Includes all security fixes from 2.0.22 below
 - [See all changes...](https://github.com/microweber/microweber/compare/v2.0.22...v2.0.23 "")
 
@@ -12,7 +13,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## [2.0.22] - 2026-12-21
 - Security release
 - Fixed the same-site Referer check accepting other hosts that start with the site host (for example `example.com.attacker.tld`), which let a cross-site page call admin API functions with the admin's session. Reported by Mustafa Rabbah Sabbar (@MustafaRabbah)
-- `/api/user/logout` no longer logs the user out for cross-site requests: it needs a request from the site itself or a valid CSRF token
+- `/api/user/logout` no longer logs the user out for cross-site requests: it needs a request from the site itself or a valid CSRF token. Reported by Praneeth Bala (UCSB, @praneeth-bala) and Artiphishell, Inc. (@Artiphishell)
 - Fixed path traversal in `media/upload`: the file name can no longer contain folders or start with a dot, and only image files are accepted. Reported by Mustafa Rabbah Sabbar (@MustafaRabbah)
 - Fixed formula injection in Excel and CSV exports (contact form entries, users, orders, content, backups); values starting with `=` are exported as text and are no longer evaluated (#1190). Reported by @sinistery0uth
 - Fixed reflected XSS in the module settings screen (`live_edit.module_settings?id=`) and the admin page editor (`admin/page/create?layout=`) (#1162, CVE-2025-51501, CVE-2025-51502). Reported by Pranav Jayan (@progprnv)
