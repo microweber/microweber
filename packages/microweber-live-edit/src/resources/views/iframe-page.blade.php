@@ -1862,4 +1862,36 @@
 
     @include('microweber-live-edit::partials.filament-mw-dialog-scripts')
 
+    {{-- ai_build hand-off (SaaS): a freshly-provisioned SaaS site is handed
+         ?ai_build=<prompt>; once the Live-Edit canvas is ready, open the Setup
+         Wizard pre-seeded with the prompt so the per-site AI agent builds the
+         page. Server-rendered (survives JS bundle rebuilds). Strips the param so
+         a reload does not refire. --}}
+    <script>
+    (function () {
+        try {
+            var sp = new URLSearchParams(window.location.search);
+            var ai = sp.get('ai_build');
+            if (!ai) { return; }
+            var prompt = ai;
+            sp.delete('ai_build');
+            var qs = sp.toString();
+            try { window.history.replaceState(null, null, window.location.pathname + (qs ? ('?' + qs) : '')); } catch (e) {}
+            var n = 0;
+            var iv = setInterval(function () {
+                n++;
+                try {
+                    if (window.mw && mw.top && mw.top().app && mw.top().app._ready) {
+                        clearInterval(iv);
+                        setTimeout(function () {
+                            try { mw.top().app.dispatch('showSetupWizard', { prompt: prompt }); } catch (e) {}
+                        }, 1200);
+                    }
+                } catch (e) {}
+                if (n > 80) { clearInterval(iv); }
+            }, 500);
+        } catch (e) { if (window.console && console.warn) { console.warn('ai_build hook', e); } }
+    })();
+    </script>
+
 </div>
