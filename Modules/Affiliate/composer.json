@@ -1,0 +1,33 @@
+{
+    "name": "modules/affiliate",
+    "description": "Referral/affiliate tracking for Microweber — capture referrers, attribute registrations, and give affiliates a dashboard.",
+    "authors": [
+        {
+            "name": "Microweber Team",
+            "email": "info@microweber.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Affiliate\\Providers\\AffiliateServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Affiliate\\": "",
+            "Modules\\Affiliate\\Database\\Factories\\": "database/factories/",
+            "Modules\\Affiliate\\Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "Support/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Affiliate\\Tests\\": "Tests/"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "name": "Affiliate",
+    "alias": "affiliate",
+    "description": "Referral tracking: capture ?affiliate= visits, attribute new registrations to a referrer, and show affiliates their link, stats and referred users.",
+    "keywords": ["affiliate", "referral", "refer a friend", "partner program"],
+    "priority": 0,
+    "providers": [
+        "Modules\\Affiliate\\Providers\\AffiliateServiceProvider",
+        "Modules\\Affiliate\\Providers\\AffiliateEventServiceProvider"
+    ],
+    "files": ["Support/helpers.php"]
+}
