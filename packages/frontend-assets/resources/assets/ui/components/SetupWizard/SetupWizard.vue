@@ -16,31 +16,39 @@
              class=" mw-setup-wizard-modal active"
              style="animation-duration: .3s;"
              id="mw-setup-wizard-dialog"
-        >            <!-- Close Button -->
-            <button
-                type="button"
-                class="mw-le-dialog-close-btn"
-                @click="hideModal"
-                aria-label="Close"
-                style="position:absolute;top:16px;right:16px;z-index:10;background:none;border:none;font-size:2rem;line-height:1;cursor:pointer;"
-            >
-                &times;
-            </button>
-
+             role="dialog"
+             aria-labelledby="mw-setup-wizard-title"
+        >
             <!-- Wizard Header -->
             <div class="mw-setup-wizard-header">
-                <h3 class="text-center mb-4">
-                    <Lang>Setup Wizard</Lang>
-                </h3>                <!-- Progress Bar -->
-                <div class="mw-progress-container mb-4">
-                    <!-- Progress Bar Track -->
-                    <div class="mw-progress-track">
-                        <div
-                            class="mw-progress-fill"
-                            :style="{ width: progressPercentage + '%' }"
-                        ></div>
+                <div class="mw-setup-wizard-titlebar">
+                    <div class="mw-setup-wizard-heading">
+                        <h3 id="mw-setup-wizard-title" class="mw-setup-wizard-title">
+                            <Lang>Setup Wizard</Lang>
+                        </h3>
+                        <span class="mw-setup-wizard-step-count">
+                            Step {{ currentStep + 1 }} of {{ steps.length }}
+                        </span>
                     </div>
 
+                    <!-- Close Button -->
+                    <button
+                        type="button"
+                        class="mw-le-dialog-close-btn mw-setup-wizard-close"
+                        @click="hideModal"
+                        aria-label="Close"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Progress -->
+                <div class="mw-progress-container">
                     <!-- Step Indicators -->
                     <div class="mw-step-indicators">
                         <div
@@ -51,7 +59,12 @@
                                 'active': currentStep === index,
                                 'completed': completedSteps.has(index) && currentStep !== index
                             }"
+                            role="button"
+                            tabindex="0"
+                            :aria-current="currentStep === index ? 'step' : null"
                             @click="navigateToStep(index)"
+                            @keydown.enter.prevent="navigateToStep(index)"
+                            @keydown.space.prevent="navigateToStep(index)"
                         >
                             <div class="step-circle">
                                 <span v-if="completedSteps.has(index) && currentStep !== index" class="step-check">✓</span>
@@ -67,38 +80,47 @@
                         <span class="step-name">{{ steps[currentStep].title }}</span>
                     </div>
                 </div>
-            </div>            <!-- Wizard Content -->
-            <div class="mw-setup-wizard-content p-4">                <!-- Website Info Step -->
+
+                <!-- Progress Bar Track (slim bar pinned to the header's bottom edge) -->
+                <div class="mw-progress-track">
+                    <div
+                        class="mw-progress-fill"
+                        :style="{ width: progressPercentage + '%' }"
+                    ></div>
+                </div>
+            </div>
+
+            <!-- Wizard Content -->
+            <div class="mw-setup-wizard-content">
+                <!-- Website Info Step -->
                 <div v-show="currentStep === 0" class="wizard-step-content">
-                    <h4>Website Information</h4>
-                    <div class="bg-light text-center">
+                    <h4 class="wizard-step-title">Website Information</h4>
+                    <p class="wizard-step-description">Tell us about your website. You can change this later.</p>
+                    <div class="wizard-step-body">
                         <SetupWizardSiteInfo
                             @ai-request-start="handleAIRequestStart"
                             @ai-request-end="handleAIRequestEnd"
                             @form-submit-result="handleFormSubmitResult"
                             @exposeQuickEdit="getQuickEdit"
                         ></SetupWizardSiteInfo>
-
-
-
                     </div>
                 </div>
 
                 <!-- Full Styles Step -->
                 <div v-show="currentStep === 1" class="wizard-step-content">
-                    <h4>Styles</h4>
-                    <div class="bg-light text-center">
+                    <h4 class="wizard-step-title">Styles</h4>
+                    <p class="wizard-step-description">Pick an overall look. It applies to the preview right away.</p>
+                    <div class="wizard-step-body">
                         <TemplateSettings setting="predefined-styles/full-styles"></TemplateSettings>
                     </div>
                 </div>
 
                 <!-- Colors Step -->
                 <div v-show="currentStep === 2" class="wizard-step-content">
-                    <h4>Colors</h4>
-                    <div class="bg-light text-center">
-
+                    <h4 class="wizard-step-title">Colors</h4>
+                    <p class="wizard-step-description">Choose a color palette for your website.</p>
+                    <div class="wizard-step-body">
                         <TemplateSettings setting="predefined-styles/website-colors"></TemplateSettings>
-
                     </div>
                 </div>
 
@@ -107,62 +129,61 @@
 
                     <!-- This in on v-if because if colors change -->
 
-                    <h4>Buttons</h4>
-                    <div class="bg-light text-center">
-
+                    <h4 class="wizard-step-title">Buttons</h4>
+                    <p class="wizard-step-description">Choose how buttons look across your website.</p>
+                    <div class="wizard-step-body">
                         <TemplateSettings setting="predefined-styles/button-styles"></TemplateSettings>
-
                     </div>
                 </div>
 
                 <!-- Fonts Step -->
                 <div v-show="currentStep === 4" class="wizard-step-content">
-                    <h4>Fonts</h4>
-                    <div class="bg-light text-center">
-
+                    <h4 class="wizard-step-title">Fonts</h4>
+                    <p class="wizard-step-description">Choose the typography for headings and text.</p>
+                    <div class="wizard-step-body">
                         <TemplateSettings setting="predefined-styles/text-styles"></TemplateSettings>
-
                     </div>
                 </div>
 
             </div>
 
-            <!-- Wizard Navigation -->
-            <div class="wizard-navigation d-flex justify-content-between p-3 border-top">
-                <button
-                    @click="completeWizard"
-                    :class="['btn', 'w-100', completedSteps.size > 0 ? 'btn-outline-success' : 'btn-outline-secondary']"
-                >
-                    {{ completedSteps.size > 0 ? 'Complete Setup' : 'Skip Setup' }}
-                </button>
-            </div>
-            <div class="wizard-navigation d-flex justify-content-between p-3 border-top">
-
-
-
-
-
-
+            <!-- Wizard Navigation: one sticky footer.
+                 Previous (secondary) on the left; Skip/Complete (quiet) + Next (primary)
+                 on the right. On the last step Complete Setup becomes the primary CTA. -->
+            <div class="wizard-navigation">
                 <button
                     v-if="currentStep > 0"
+                    type="button"
                     @click="previousStep"
-                    class="btn btn-outline-secondary"
+                    class="mw-wizard-btn mw-wizard-btn--secondary wizard-navigation-previous"
                 >
                     Previous
                 </button>
-                <div v-else></div>
 
+                <div class="wizard-navigation-end">
+                    <button
+                        type="button"
+                        @click="completeWizard"
+                        :class="[
+                            'mw-wizard-btn',
+                            'wizard-navigation-complete',
+                            currentStep < steps.length - 1 ? 'mw-wizard-btn--quiet' : 'mw-wizard-btn--primary'
+                        ]"
+                    >
+                        {{ (completedSteps.size > 0 || currentStep === steps.length - 1) ? 'Complete Setup' : 'Skip Setup' }}
+                    </button>
 
-                <button
-                    v-if="currentStep < steps.length - 1"
-                    @click="nextStep"
-                    class="btn btn-primary"
-                    :disabled="isAIProcessing"
-                >
-                    <span v-if="isAIProcessing">AI Processing...</span>
-                    <span v-else> {{ getNextButtonText() }}</span>
-                </button>
-
+                    <button
+                        v-if="currentStep < steps.length - 1"
+                        type="button"
+                        @click="nextStep"
+                        class="mw-wizard-btn mw-wizard-btn--primary wizard-navigation-next"
+                        :disabled="isAIProcessing"
+                    >
+                        <span v-if="isAIProcessing">AI Processing...</span>
+                        <span v-else> {{ getNextButtonText() }}</span>
+                    </button>
+                </div>
             </div>
         </div>
     </Transition>
@@ -171,16 +192,43 @@
 </template>
 
 <style>
+/* ==========================================================================
+   Setup Wizard — right-docked panel (Live Edit)
+   Layout: header (title + stepper) / scrolling content / sticky footer.
+   This block is intentionally unscoped, so html.dark ancestors match as-is.
+   ========================================================================== */
 
+/* Panel width token. Declared on <html> so the canvas holder can clear the
+   panel through the shared --sidebar-end-size contract (desktop only; the
+   mobile :root rule keeps its own 100vw value). */
+html.mw-setup-wizard-document {
+    --mw-setup-wizard-width: clamp(420px, 34vw, 520px);
+}
 
-/* Setup Wizard Modal */
+@media (min-width: 768px) {
+    html.mw-setup-wizard-document {
+        --sidebar-end-size: var(--mw-setup-wizard-width);
+    }
+}
+
 .mw-setup-wizard-modal {
-    --dark-bg:  rgb(var(--gray-900));
-    max-width: 30vw !important;
-    height: 100vh;
-    min-height: 100vh;
-    width: 400px;
-    min-width: 310px;
+    --mw-wiz-primary: #0d6efd;
+    --mw-wiz-primary-hover: #0b5ed7;
+    --mw-wiz-primary-soft: rgba(13, 110, 253, 0.12);
+    --mw-wiz-bg: #ffffff;
+    --mw-wiz-surface: #f8fafc;
+    --mw-wiz-raised: #ffffff;
+    --mw-wiz-border: #e5e7eb;
+    --mw-wiz-text: #182433;
+    --mw-wiz-muted: #667085;
+    --mw-wiz-track: #e9ecef;
+    --mw-wiz-pad-x: 24px;
+    --dark-bg: #18181b;
+
+    width: var(--mw-setup-wizard-width, 440px);
+    max-width: 100vw !important;
+    height: 100vh; /* dvh is not supported in older firefox */
+    height: 100dvh;
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
@@ -189,175 +237,287 @@
     display: flex;
     flex-direction: column;
     z-index: 1050;
-    background-color: white;
-    box-shadow: -10px 0 20px #00000040;
+    box-sizing: border-box;
+    background-color: var(--mw-wiz-bg);
+    color: var(--mw-wiz-text);
+    border-left: 1px solid var(--mw-wiz-border);
+    box-shadow: -12px 0 32px rgba(16, 24, 40, 0.12);
 }
 
 html.dark .mw-setup-wizard-modal {
-    background: var(--dark-bg)
+    --mw-wiz-primary-soft: rgba(13, 110, 253, 0.24);
+    --mw-wiz-bg: #18181b;
+    --mw-wiz-surface: #202024;
+    --mw-wiz-raised: rgba(255, 255, 255, 0.12);
+    --mw-wiz-border: rgba(255, 255, 255, 0.12);
+    --mw-wiz-text: #f4f4f5;
+    --mw-wiz-muted: #a1a1aa;
+    --mw-wiz-track: rgba(255, 255, 255, 0.14);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
 }
 
 /* Wizard Header */
 .mw-setup-wizard-header {
-    padding: 20px 20px 10px;
-    border-bottom: 1px solid #e9ecef;
-    background: #f8f9fa;
-}
-html.dark .mw-setup-wizard-header {
-    border-bottom: 1px solid #e9ecef44;
-    background: var(--dark-bg)
-}
-
-/* Progress Bar Styles */
-.mw-progress-container {
-    width: 100%;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-
-.mw-progress-track {
-    width: 100%;
-    height: 6px;
-    background-color: #e9ecef;
-    border-radius: 3px;
-    overflow: hidden;
-    margin-bottom: 20px;
+    flex: 0 0 auto;
     position: relative;
+    padding: 12px var(--mw-wiz-pad-x) 0;
+    background: var(--mw-wiz-bg);
+    border-bottom: 1px solid var(--mw-wiz-border);
 }
 
-html.dark .mw-progress-track {
-    background: var(--dark-bg)
-}
-
-.mw-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #0d6efd 0%, #0a58ca 100%);
-    border-radius: 3px;
-    transition: width 0.4s ease;
-    position: relative;
-}
-
-.mw-progress-fill::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 10px;
-    height: 100%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 100%);
-}
-
-/* Step Indicators */
-.mw-step-indicators {
+.mw-setup-wizard-titlebar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
-    padding: 0 4px;
-    position: relative;
-    overflow: visible;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
 }
 
-.mw-step-indicator {
+.mw-setup-wizard-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    min-width: 0;
+}
+
+.mw-setup-wizard-modal .mw-setup-wizard-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--mw-wiz-text);
+}
+
+.mw-setup-wizard-step-count {
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--mw-wiz-muted);
+    white-space: nowrap;
+}
+
+.mw-setup-wizard-modal .mw-setup-wizard-close {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--mw-wiz-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mw-setup-wizard-modal .mw-setup-wizard-close:hover {
+    background: var(--mw-wiz-surface);
+    color: var(--mw-wiz-text);
+}
+
+.mw-setup-wizard-modal .mw-setup-wizard-close:focus-visible,
+.mw-setup-wizard-modal .mw-step-indicator:focus-visible,
+.mw-setup-wizard-modal .mw-wizard-btn:focus-visible {
+    outline: 2px solid var(--mw-wiz-primary);
+    outline-offset: 2px;
+}
+
+/* Progress */
+.mw-setup-wizard-modal .mw-progress-container {
+    width: 100%;
+    margin: 0;
+    padding: 12px 0 16px;
+}
+
+.mw-setup-wizard-modal .mw-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    margin: 0;
+    background-color: var(--mw-wiz-track);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.mw-setup-wizard-modal .mw-progress-fill {
+    height: 100%;
+    background: var(--mw-wiz-primary);
+    border-radius: 0 3px 3px 0;
+    transition: width 0.4s ease;
+}
+
+/* Step Indicators — numbered circles joined by a connector line */
+.mw-setup-wizard-modal .mw-step-indicators {
+    display: flex;
+    align-items: flex-start;
+    margin: 0 -8px;
+    padding: 0;
+}
+
+.mw-setup-wizard-modal .mw-step-indicator {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
+    padding: 2px 2px 0;
+    border-radius: 8px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    z-index: 2;
 }
 
-.step-circle {
-    width: 32px;
-    height: 32px;
+/* connector from the previous circle to this one */
+.mw-setup-wizard-modal .mw-step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 16px; /* 2px padding + half of the 30px circle - 1px */
+    left: calc(-50% + 21px);
+    right: calc(50% + 21px);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--mw-wiz-track);
+    transition: background-color 0.3s ease;
+}
+
+.mw-setup-wizard-modal .mw-step-indicator:first-child::before {
+    display: none;
+}
+
+.mw-setup-wizard-modal .mw-step-indicator.active::before,
+.mw-setup-wizard-modal .mw-step-indicator.completed::before {
+    background: var(--mw-wiz-primary);
+}
+
+.mw-setup-wizard-modal .step-circle {
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    margin: 0;
     border-radius: 50%;
-    background: #e9ecef;
-    color: #6c757d;
+    border: 2px solid var(--mw-wiz-track);
+    background: var(--mw-wiz-bg);
+    color: var(--mw-wiz-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
     font-size: 13px;
-    transition: all 0.3s ease;
-    margin-bottom: 8px;
-    border: 2px solid transparent;
+    line-height: 1;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-
-.step-label {
+.mw-setup-wizard-modal .step-label {
+    max-width: 100%;
+    padding: 0 2px;
     font-size: 12px;
+    line-height: 1.3;
     font-weight: 500;
-    color: #6c757d;
+    color: var(--mw-wiz-muted);
     text-align: center;
-    transition: all 0.3s ease;
     white-space: nowrap;
-    max-width: 80px;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color 0.2s ease;
 }
 
-/* Active and Completed States */
-.mw-step-indicator.active .step-circle {
-    background: #0d6efd;
-    color: white;
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+.mw-setup-wizard-modal .mw-step-indicator.active .step-circle {
+    background: var(--mw-wiz-primary);
+    border-color: var(--mw-wiz-primary);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--mw-wiz-primary-soft);
 }
 
-.mw-step-indicator.active .step-label {
-    color: #0d6efd;
+.mw-setup-wizard-modal .mw-step-indicator.active .step-label {
+    color: var(--mw-wiz-text);
     font-weight: 600;
 }
 
-.mw-step-indicator.completed .step-circle {
-    background: #28a745;
-    color: white;
-    border-color: #28a745;
+.mw-setup-wizard-modal .mw-step-indicator.completed .step-circle {
+    background: var(--mw-wiz-primary-soft);
+    border-color: var(--mw-wiz-primary);
+    color: var(--mw-wiz-primary);
 }
 
-.mw-step-indicator.completed .step-label {
-    color: #28a745;
+html.dark .mw-setup-wizard-modal .mw-step-indicator.completed .step-circle {
+    color: #9ec5fe;
 }
 
-.mw-step-indicator:hover:not(.active) .step-circle {
-    background: #dee2e6;
-    transform: scale(1.05);
+.mw-setup-wizard-modal .mw-step-indicator.completed .step-label {
+    color: var(--mw-wiz-text);
 }
 
-/* Current Step Info (Hidden on Desktop) */
-.mw-current-step-info {
+.mw-setup-wizard-modal .mw-step-indicator:hover:not(.active) .step-circle {
+    border-color: var(--mw-wiz-primary);
+    color: var(--mw-wiz-primary);
+}
+
+html.dark .mw-setup-wizard-modal .mw-step-indicator:hover:not(.active) .step-circle {
+    color: #9ec5fe;
+}
+
+/* Current Step Info (only when the step labels are hidden, see below) */
+.mw-setup-wizard-modal .mw-current-step-info {
     display: none;
+    margin-top: 12px;
+    padding: 0;
+    background: none;
     text-align: center;
-    padding: 12px 16px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    margin-top: 15px;
 }
 
-.step-counter {
-    font-size: 14px;
-    color: #6c757d;
-    margin-right: 10px;
+.mw-setup-wizard-modal .step-counter {
+    margin-right: 8px;
+    font-size: 13px;
+    color: var(--mw-wiz-muted);
 }
 
-.step-name {
-    font-size: 16px;
+.mw-setup-wizard-modal .step-name {
+    font-size: 15px;
     font-weight: 600;
-    color: #495057;
+    color: var(--mw-wiz-text);
 }
 
-/* Wizard Content */
+/* Wizard Content — the only scrolling region */
 .mw-setup-wizard-content {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
-    min-height: 400px;
-    max-height: calc(100vh - 190px); /* dvh is not supported in firefox (142) */
-    max-height: calc(100dvh - 190px);
+    overscroll-behavior: contain;
+    padding: 24px var(--mw-wiz-pad-x) 32px;
 }
 
 .wizard-step-content {
     padding: 0;
+}
+
+.mw-setup-wizard-modal .wizard-step-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--mw-wiz-text);
+}
+
+.mw-setup-wizard-modal .wizard-step-description {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--mw-wiz-muted);
+}
+
+.mw-setup-wizard-modal .wizard-step-body {
+    text-align: start;
+}
+
+/* Preset lists render inside an auto-height iframe: keep it flush and let the
+   wizard content own the scrolling. */
+.mw-setup-wizard-modal .wizard-step-body iframe.preview-iframe {
+    display: block;
 }
 
 /* Color Preview */
@@ -373,15 +533,86 @@ html.dark .mw-progress-track {
     transform: scale(1.1);
 }
 
-/* Wizard Navigation */
-.wizard-navigation {
-    margin-top: auto;
-    background: #f8f9fa;
-    border-top: 1px solid #e9ecef5b;
+/* Wizard Navigation — single sticky footer, never overlaps the content */
+.mw-setup-wizard-modal .wizard-navigation {
+    flex: 0 0 auto;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px var(--mw-wiz-pad-x);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--mw-wiz-bg);
+    border-top: 1px solid var(--mw-wiz-border);
 }
 
-html.dark .wizard-navigation{
-    background-color: var(--dark-bg);
+.mw-setup-wizard-modal .wizard-navigation-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+    margin-left: auto;
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn {
+    flex: 0 1 auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--primary {
+    background: var(--mw-wiz-primary);
+    border-color: var(--mw-wiz-primary);
+    color: #ffffff;
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--primary:hover:not(:disabled) {
+    background: var(--mw-wiz-primary-hover);
+    border-color: var(--mw-wiz-primary-hover);
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--secondary {
+    background: var(--mw-wiz-bg);
+    border-color: var(--mw-wiz-border);
+    color: var(--mw-wiz-text);
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--secondary:hover:not(:disabled) {
+    background: var(--mw-wiz-surface);
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--quiet {
+    padding-left: 12px;
+    padding-right: 12px;
+    background: transparent;
+    color: var(--mw-wiz-muted);
+    font-weight: 500;
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn--quiet:hover:not(:disabled) {
+    background: var(--mw-wiz-surface);
+    color: var(--mw-wiz-text);
+}
+
+.mw-setup-wizard-modal .mw-wizard-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Font Section (adapted from original) */
@@ -411,76 +642,42 @@ html.dark .wizard-navigation{
 }
 
 /* Responsive adjustments */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
+    /* Full-screen sheet on phones */
     .mw-setup-wizard-modal {
-        width: 95% !important;
-        max-height: 85vh !important;
+        --mw-wiz-pad-x: 16px;
+        width: 100vw;
+        border-left: none;
     }
 
-    /* Mobile Progress Bar Adjustments */
-    .mw-progress-container {
-        max-width: 100%;
-        padding: 0 10px;
-    }
-
-    .mw-step-indicators {
-        margin-bottom: 10px;
-    }
-
-    .mw-step-indicator {
-        flex: 1;
-        max-width: none;
-    }
-
-    .step-circle {
-        width: 28px;
-        height: 28px;
-        font-size: 12px;
-        margin-bottom: 6px;
-    }
-
-    .step-label {
-        font-size: 10px;
-        max-width: 60px;
-        line-height: 1.2;
-    }
-
-    /* Show current step info on mobile */
-    .mw-current-step-info {
-        display: block;
+    .mw-setup-wizard-content {
+        padding-top: 20px;
+        padding-bottom: 24px;
     }
 }
 
 @media (max-width: 480px) {
-    /* Extra small screens - minimize step labels */
-    .step-label {
+    /* Extra small screens — circles only, the current step is named below */
+    .mw-setup-wizard-modal .step-label {
         display: none;
     }
 
-    .mw-current-step-info {
-        margin-top: 20px;
-        padding: 15px;
-    }
-
-    .step-counter {
+    .mw-setup-wizard-modal .mw-current-step-info {
         display: block;
-        margin-bottom: 5px;
-        margin-right: 0;
     }
 
-    .step-name {
-        font-size: 18px;
+    .mw-setup-wizard-step-count {
+        display: none;
     }
 
-    .mw-progress-track {
-        height: 8px;
-        margin-bottom: 25px;
+    /* Keep one row: Previous | Skip | Next, each sharing the width */
+    .mw-setup-wizard-modal .wizard-navigation {
+        gap: 8px;
     }
 
-    .step-circle {
-        width: 24px;
-        height: 24px;
-        font-size: 11px;
+    .mw-setup-wizard-modal .mw-wizard-btn {
+        padding-left: 12px;
+        padding-right: 12px;
     }
 }
 
@@ -523,8 +720,6 @@ html.mw-setup-wizard-document #live-editor-frame {
     transform: translateY(-1px);
     box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
 }
-
-
 </style>
 
 <script>

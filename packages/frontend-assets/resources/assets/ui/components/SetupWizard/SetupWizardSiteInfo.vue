@@ -479,22 +479,40 @@ onBeforeUnmount(() => {
 }
 
 .form-label {
+    display: block;
+    font-size: 14px;
     font-weight: 600;
-    color: #333;
-    margin-bottom: 0.5rem;
+    color: var(--mw-wiz-text, #182433);
+    margin-bottom: 4px;
 }
 
 .form-control {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    padding: 12px;
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    border: 1px solid var(--mw-wiz-border, #e5e7eb);
+    border-radius: 8px;
+    padding: 10px 12px;
     font-size: 14px;
-    transition: border-color 0.2s ease;
+    line-height: 1.5;
+    color: var(--mw-wiz-text, #182433);
+    background: var(--mw-wiz-bg, #ffffff);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* room for the character counter pinned to the bottom-right corner */
+input.form-control {
+    padding-right: 64px;
+}
+
+textarea.form-control {
+    padding-bottom: 28px;
 }
 
 .form-control:focus {
     border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
     outline: none;
 }
 
@@ -504,12 +522,15 @@ onBeforeUnmount(() => {
 
 .character-count {
     position: absolute;
-    bottom: 8px;
-    right: 12px;
+    bottom: 10px;
+    right: 10px;
     font-size: 12px;
-    color: #666;
-    background: white;
-    padding: 2px 4px;
+    line-height: 1.5;
+    color: var(--mw-wiz-muted, #667085);
+    background: var(--mw-wiz-bg, #ffffff);
+    padding: 1px 4px;
+    border-radius: 4px;
+    pointer-events: none;
 }
 
 textarea.form-control {
@@ -553,55 +574,83 @@ textarea.form-control {
 }
 
 .text-muted {
-    color: #6c757d !important;
+    color: var(--mw-wiz-muted, #6c757d) !important;
 }
 
 .small {
     font-size: 0.875rem;
 }
 
-/* Tab Navigation */
+/* Tab Navigation — segmented control (Manual Setup / AI Generator) */
 .tab-navigation {
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: none;
+    margin-bottom: 24px;
 }
 
 .nav-tabs {
     display: flex;
-    border-bottom: none;
+    gap: 4px;
+    padding: 4px;
     margin-bottom: 0;
+    border: none;
+    border-radius: 10px;
+    background: var(--mw-wiz-surface, #f1f5f9);
+    box-shadow: inset 0 0 0 1px var(--mw-wiz-border, #e5e7eb);
 }
 
 .nav-link {
-    padding: 12px 20px;
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 8px 12px;
     border: none;
-    border-bottom: 2px solid transparent;
+    border-radius: 7px;
     background: none;
-    color: #6c757d;
+    color: var(--mw-wiz-muted, #667085);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    font-size: 14px;
     font-weight: 500;
-    margin-right: 8px;
+    margin: 0;
 }
 
 .nav-link:hover {
-    color: #0d6efd;
-    border-bottom-color: #0d6efd;
+    color: var(--mw-wiz-text, #182433);
+}
+
+.nav-link:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
 }
 
 .nav-link.active {
-    color: #0d6efd;
-    border-bottom-color: #0d6efd;
-    background: none;
+    color: var(--mw-wiz-text, #182433);
+    font-weight: 600;
+    /* dark values come from the --mw-wiz-* tokens set on the wizard panel,
+       so no ancestor (html.dark) selector is needed in this scoped block */
+    background: var(--mw-wiz-raised, #ffffff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
 }
 
 /* AI Tab Content */
 .ai-tab-content {
-    padding: 20px 0;
+    padding: 0;
 }
 
 .ai-generator-section h5 {
-    color: #333;
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: var(--mw-wiz-text, #182433);
     font-weight: 600;
+}
+
+.ai-generator-section p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ai-prompt-container small {
+    margin-left: 0 !important;
+    font-size: 12px;
 }
 
 .ai-prompt-container textarea {

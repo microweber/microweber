@@ -1349,6 +1349,15 @@ export default {
                     loadingEl.parentNode.removeChild(loadingEl);
                 }
 
+                // Presentation-only hook: when this picker is hosted by the Setup
+                // Wizard panel, tag the iframe document so the roomier wizard card
+                // rules in getIframeStyles() apply. The sidebar picker is untouched.
+                try {
+                    if (this.iframe.closest('.mw-setup-wizard-modal')) {
+                        this.iframe.contentDocument.documentElement.classList.add('mw-in-setup-wizard');
+                    }
+                } catch (e) {}
+
                 this.injectCanvasStyles();
                 this.updateIframeContent();
                 this.injectFontsIntoIframe();
@@ -1710,6 +1719,67 @@ export default {
                 @keyframes spin {
                     0% { transform: translate(-50%, -50%) rotate(0deg); }
                     100% { transform: translate(-50%, -50%) rotate(360deg); }
+                }
+
+                /* Setup Wizard host (html.mw-in-setup-wizard, set in the iframe
+                   onload): full-size preset cards with even spacing, a readable
+                   name pill and a brand-blue selected ring. Rows stay well above
+                   the 44px touch-target floor. */
+                html.mw-in-setup-wizard .style-pack-container {
+                    gap: 24px;
+                    padding: 4px 4px 16px;
+                }
+
+                html.mw-in-setup-wizard .style-pack-item {
+                    zoom: 1;
+                    box-sizing: border-box;
+                    min-height: 64px;
+                    margin-bottom: 0;
+                    padding: 22px 20px 26px;
+                    border-radius: 12px;
+                    border: 2px solid transparent;
+                    box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.1),
+                                0 1px 2px rgba(16, 24, 40, 0.06) !important;
+                }
+
+                html.mw-in-setup-wizard .style-pack-item:hover,
+                html.mw-in-setup-wizard .style-pack-item:focus {
+                    border: 2px solid rgba(13, 110, 253, 0.45);
+                    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12) !important;
+                }
+
+                html.mw-in-setup-wizard .style-pack-item:active,
+                html.mw-in-setup-wizard .style-pack-item.active {
+                    border: 2px solid #0d6efd;
+                    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2) !important;
+                }
+
+                html.mw-in-setup-wizard .mw-sp-row {
+                    gap: 16px;
+                }
+
+                html.mw-in-setup-wizard .mw-sp-dot {
+                    width: 20px;
+                    height: 20px;
+                }
+
+                html.mw-in-setup-wizard .live-edit-label {
+                    font-size: 11px;
+                    line-height: 1.4;
+                    font-weight: 600;
+                    letter-spacing: 0.4px;
+                    color: #182433;
+                }
+
+                html.mw-in-setup-wizard .predefined-styles-names {
+                    bottom: -12px;
+                    left: 16px;
+                    max-width: calc(100% - 32px);
+                    box-sizing: border-box;
+                    padding: 3px 10px;
+                    border: 1px solid #d0d5dd;
+                    border-radius: 999px;
+                    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
                 }
             `;
         },
