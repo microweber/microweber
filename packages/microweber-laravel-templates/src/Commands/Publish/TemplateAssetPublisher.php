@@ -36,7 +36,7 @@ class TemplateAssetPublisher extends AssetPublisher
 
         if (is_link($destinationPath)) {
             if ($this->showMessage === true) {
-                $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                $this->console->line('Published assets: ' . $this->module->getStudlyName());
             }
             return;
         }
@@ -50,7 +50,7 @@ class TemplateAssetPublisher extends AssetPublisher
         if ($this->getFilesystem()->isDirectory($destinationPath)) {
             if (!is_writable($destinationPath)) {
                 if ($this->showMessage === true) {
-                    $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                    $this->console->line('Published assets: ' . $this->module->getStudlyName());
                 }
                 return;
             }
@@ -58,7 +58,7 @@ class TemplateAssetPublisher extends AssetPublisher
             $parentPath = dirname($destinationPath);
             if (!is_writable($parentPath)) {
                 if ($this->showMessage === true) {
-                    $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                    $this->console->line('Published assets: ' . $this->module->getStudlyName());
                 }
                 return;
             }
@@ -67,11 +67,13 @@ class TemplateAssetPublisher extends AssetPublisher
 
         if ($this->getFilesystem()->copyDirectory($sourcePath, $destinationPath)) {
             if ($this->showMessage === true) {
-                $this->console->components->task($this->module->getStudlyName(), fn() => true);
+                $this->console->line('Published assets: ' . $this->module->getStudlyName());
             }
         } else {
-            $this->console->components->task($this->module->getStudlyName(), fn() => false);
-            $this->console->components->error($this->error);
+            $this->console->error('Failed to publish assets: ' . $this->module->getStudlyName());
+            if (!empty($this->error)) {
+                $this->console->error((string) $this->error);
+            }
         }
     }
 
