@@ -19,10 +19,12 @@
     @endif
 
 
+@script
 <script>
     window.captchaCallbackProfilePage = function (value) {
         $wire.$set('captcha', value)
     }
 </script>
+@endscript
 
 </x-dynamic-component>
