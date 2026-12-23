@@ -48,11 +48,27 @@ class UserSocialiteServiceProvider extends AuthServiceProvider
         });
 
         foreach ($this->providerMap as $provider => [$enableKey, $idKey, $secretKey]) {
-            $enabled = get_option($enableKey, 'users');
+            // Credentials may come from two places: the Microweber options table
+            // (admin UI, 'users' group) or the package config — which itself
+            // reads from the environment (GOOGLE_CLIENT_ID, …). Stored options
+            // win when set; otherwise fall back to the config/env value so a
+            // deployment can configure social login purely through .env.
+            $optId     = (string) get_option($idKey, 'users');
+            $optSecret = (string) get_option($secretKey, 'users');
+            $optEnable = get_option($enableKey, 'users');
 
-            Config::set("social-login.providers.{$provider}.enabled", (bool) $enabled);
-            Config::set("social-login.providers.{$provider}.client_id", (string) get_option($idKey, 'users'));
-            Config::set("social-login.providers.{$provider}.client_secret", (string) get_option($secretKey, 'users'));
+            $clientId     = $optId !== '' ? $optId : (string) config("social-login.providers.{$provider}.client_id", '');
+            $clientSecret = $optSecret !== '' ? $optSecret : (string) config("social-login.providers.{$provider}.client_secret", '');
+
+            // An explicit stored on/off preference wins; with none, fall back to
+            // the config/env 'enabled' flag (which defaults to "keys present").
+            $enabled = ($optEnable !== null && $optEnable !== '' && $optEnable !== false)
+                ? (bool) $optEnable
+                : (bool) config("social-login.providers.{$provider}.enabled", false);
+
+            Config::set("social-login.providers.{$provider}.enabled", $enabled);
+            Config::set("social-login.providers.{$provider}.client_id", $clientId);
+            Config::set("social-login.providers.{$provider}.client_secret", $clientSecret);
 
             if ($provider === 'microweber') {
                 $serverUrl = get_option('microweber_app_url', 'users');
