@@ -32,10 +32,16 @@ class FilamentProfilePanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset(ForgotPassword::class)
             ->colors(\MicroweberPackages\MicroweberFilamentTheme\MicroweberFilamentTheme::getColors())
-//            ->renderHook(
-//                'panels::auth.login.form.after',
-//                fn() => view('modules.profile::auth.social-login')
-//            )
+            // filament-socialite registers the provider buttons on the login
+            // form only; mirror them onto the registration form so visitors can
+            // sign up with Google/etc. too. The buttons component renders
+            // nothing when no provider is enabled, so this is a no-op otherwise.
+            ->renderHook(
+                'panels::auth.register.form.after',
+                fn (): string => \Illuminate\Support\Facades\Blade::render(
+                    '<x-filament-socialite::buttons :show-divider="true" />'
+                ),
+            )
             ->discoverResources(
                 in: __DIR__ . '/../Filament/Resources',
                 for: 'Modules\\Profile\\Filament\\Resources')
