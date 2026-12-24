@@ -350,6 +350,15 @@ export default {
         this._mwContentChangedListener = function () { saveButtonInstance.markDirty(); };
         try { window.addEventListener('liveEditContentChanged', this._mwContentChangedListener); } catch (_) { /* no-op */ }
 
+        // task-2026-12-24-aisilentsave — the AI assistant auto-saves the canvas
+        // after every turn. Route that through the SAME full publish a manual
+        // Save does, but in SILENT mode so the user isn't hit with a
+        // "Saved & published" toast on every AI edit (they're editing
+        // continuously; the toast is noise). mw-ai.js dispatches this on
+        // window.top when a SaveButton is present.
+        this._mwSilentSaveListener = function () { saveButtonInstance.save({ silent: true }); };
+        try { window.addEventListener('liveEditSilentSave', this._mwSilentSaveListener); } catch (_) { /* no-op */ }
+
         mw.app.canvas.on('liveEditCanvasLoaded', () => {
             mw.app.editor.on('Ctrl+S', function (event) {
                 event.preventDefault();
@@ -397,6 +406,7 @@ export default {
         this.stopAutoSave();
         try { window.removeEventListener('liveEditUndoLastPublish', this._mwUndoListener); } catch (_) { /* no-op */ }
         try { window.removeEventListener('liveEditContentChanged', this._mwContentChangedListener); } catch (_) { /* no-op */ }
+        try { window.removeEventListener('liveEditSilentSave', this._mwSilentSaveListener); } catch (_) { /* no-op */ }
         try { if (this._mwSaveKeydownListener) document.removeEventListener('keydown', this._mwSaveKeydownListener); } catch (_) { /* no-op */ }
     },
     beforeDestroy() {
@@ -404,6 +414,7 @@ export default {
         this.stopAutoSave();
         try { window.removeEventListener('liveEditUndoLastPublish', this._mwUndoListener); } catch (_) { /* no-op */ }
         try { window.removeEventListener('liveEditContentChanged', this._mwContentChangedListener); } catch (_) { /* no-op */ }
+        try { window.removeEventListener('liveEditSilentSave', this._mwSilentSaveListener); } catch (_) { /* no-op */ }
         try { if (this._mwSaveKeydownListener) document.removeEventListener('keydown', this._mwSaveKeydownListener); } catch (_) { /* no-op */ }
     }
 }

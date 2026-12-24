@@ -10,6 +10,42 @@ if(window.self !== window.top) {
 
    // TinyMCE removed (task-2026-09-27).
 
+    // --- {SITE_URL} placeholder resolver scheduler (task-2026-12-24-siteurl) ---
+    // Registered at the TOP of the canvas block (guaranteed to execute) because
+    // the file tail does not reliably run in this context. The runner guards on
+    // mw.liveEditSaveService existing, so it is safe to register before the
+    // service literal below is assigned. Live Edit serves content with the raw
+    // {SITE_URL} placeholder in the canvas (the parser only resolves it for
+    // public render), so testimonial/template images 404 in the editor. We
+    // resolve them in-place (stashing the original in data-mwsu-* so save
+    // restores the placeholder via parseContent). Self-terminating interval +
+    // observer backstop handle late re-injection and DOM churn.
+    (function () {
+        var SEL = '[src*="{SITE_URL}"],[srcset*="{SITE_URL}"],[style*="{SITE_URL}"],[href*="{SITE_URL}"]';
+        var run = function () {
+            try {
+                if (window.mw && mw.liveEditSaveService && mw.liveEditSaveService.resolveSiteUrlPlaceholders) {
+                    mw.liveEditSaveService.resolveSiteUrlPlaceholders();
+                }
+            } catch (e) {}
+        };
+        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+        try { window.addEventListener('load', run); } catch (e) {}
+        var passes = 0, cleanStreak = 0, everSaw = false;
+        var iv = setInterval(function () {
+            run();
+            passes++;
+            if (document.querySelectorAll(SEL).length > 0) { everSaw = true; cleanStreak = 0; }
+            else { cleanStreak++; }
+            if ((everSaw && cleanStreak >= 3) || passes >= 75) { clearInterval(iv); }
+        }, 400);
+        try {
+            var t = null;
+            var deb = function () { if (t) { clearTimeout(t); } t = setTimeout(run, 250); };
+            new MutationObserver(deb).observe(document.documentElement, { childList: true, subtree: true });
+        } catch (e) {}
+    })();
+
     mw.liveEditSaveService = {
         grammarlyFix: function (data) {
 
@@ -135,7 +171,53 @@ if(window.self !== window.top) {
                     all[i].innerHTML = '';
                 }
             }
+            // Restore the {SITE_URL} placeholders that resolveSiteUrlPlaceholders()
+            // resolved to absolute URLs for DISPLAY in the editor. We stashed the
+            // original placeholder form in data-mwsu-<attr>; put it back and drop the
+            // marker so SAVED content keeps the portable {SITE_URL} placeholder (the
+            // parser resolves it on the public page) rather than a domain-locked
+            // absolute URL. Scoped to only the elements we touched. task-2026-12-24-siteurl.
+            try {
+                var mwsuEls = doc.querySelectorAll('[data-mwsu-src],[data-mwsu-srcset],[data-mwsu-style],[data-mwsu-href]');
+                var mwsuAttrs = ['src', 'srcset', 'style', 'href'];
+                for (var mi = 0; mi < mwsuEls.length; mi++) {
+                    var mel = mwsuEls[mi];
+                    for (var ma = 0; ma < mwsuAttrs.length; ma++) {
+                        var dkey = 'data-mwsu-' + mwsuAttrs[ma];
+                        if (mel.hasAttribute(dkey)) {
+                            mel.setAttribute(mwsuAttrs[ma], mel.getAttribute(dkey));
+                            mel.removeAttribute(dkey);
+                        }
+                    }
+                }
+            } catch (e) {}
             return doc;
+        },
+        // Resolve {SITE_URL} placeholders in the live-edit canvas for DISPLAY only.
+        // The public page runs content through the parser (which replaces {SITE_URL}
+        // with the site URL), but the editable regions in live-edit keep the raw
+        // placeholder so edits re-save it — which left demo images with a literal
+        // "{SITE_URL}templates/…" src that 404s in the editor. Resolve it in place for
+        // viewing, stashing the original in data-mwsu-<attr> so parseContent() can put
+        // the placeholder back at save time. Idempotent. task-2026-12-24-siteurl.
+        resolveSiteUrlPlaceholders: function () {
+            try {
+                var surl = (window.mw && mw.settings && mw.settings.site_url) ? mw.settings.site_url : (location.protocol + '//' + location.host + '/');
+                surl = surl.replace(/\/+$/, '') + '/';
+                var attrs = ['src', 'srcset', 'style', 'href'];
+                var els = document.querySelectorAll('[src*="{SITE_URL}"],[srcset*="{SITE_URL}"],[style*="{SITE_URL}"],[href*="{SITE_URL}"]');
+                for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    for (var j = 0; j < attrs.length; j++) {
+                        var a = attrs[j];
+                        var v = el.getAttribute(a);
+                        if (v && v.indexOf('{SITE_URL}') !== -1) {
+                            if (!el.hasAttribute('data-mwsu-' + a)) { el.setAttribute('data-mwsu-' + a, v); }
+                            el.setAttribute(a, v.split('{SITE_URL}').join(surl));
+                        }
+                    }
+                }
+            } catch (e) {}
         },
         htmlAttrValidate: function (edits) {
             var final = [];
@@ -773,4 +855,14 @@ if (self === top) {
         });
 
     });
+
+    // Resolve {SITE_URL} placeholders in the canvas for DISPLAY. The live-edit
+    // framework RE-INJECTS the editable content (with the raw placeholder) after
+    // load — editor wrapping, drag clones, re-renders — so a one-shot pass isn't
+    // enough. Run on load + a few timed passes + a debounced MutationObserver that
+    // re-resolves whenever placeholder-bearing content is (re)added. Resolving is
+    // idempotent and self-terminating (once resolved, src no longer matches
+    // {SITE_URL}, so it won't re-fire). parseContent() restores the placeholder at
+    // save time. task-2026-12-24-siteurl.
+    // ({SITE_URL} resolver scheduler moved to the top of this block — see above.)
 }

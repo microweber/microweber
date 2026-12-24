@@ -705,6 +705,18 @@ export class MwAiConversation extends MicroweberBaseClass {
         }
     }
 
+    // True for the AI's own INTERNAL instruction prompts (not user-typed): the
+    // self-review critique and the recreation-loop compare prompt. These are sent
+    // via agentChatStream() and persisted, so on history reload they'd otherwise
+    // render as giant user bubbles. Matched by their fixed opening sentences.
+    _isInternalPrompt(text) {
+        if (typeof text !== "string") { return false; }
+        const t = text.replace(/^\s+/, "");
+        return /^CRITIQUE your last change\b/.test(t)
+            || /^You are recreating the target design\b/.test(t)
+            || /^You are a (?:design|senior) [A-Za-z ]*reviewer\b/.test(t);
+    }
+
     addMessage(role, text, images) {
         // Clear the empty state on first real message.
         const empty = this.thread.querySelector(".mw-ai-conv-empty");
@@ -723,16 +735,31 @@ export class MwAiConversation extends MicroweberBaseClass {
         const sysMatch = (typeof text === "string")
             ? text.match(/^\s*<system(?:-reminder)?>([\s\S]*?)<\/system(?:-reminder)?>\s*$/i)
             : null;
+        // task-2026-12-24 — the AI also sends INTERNAL instruction prompts that
+        // aren't wrapped in <system> tags: the self-review QA critique and the
+        // recreation-loop compare prompt. The user never typed these; when the chat
+        // history reloads they were rendered as full user bubbles and clogged the
+        // thread (e.g. the "CRITIQUE your last change…" wall of text). Detect them
+        // and collapse to the same one-line "⚙ Automatic review ▸" pill.
+        let collapsedBody = null;
+        let collapsedLabel = null;
         if (sysMatch) {
+            collapsedBody = sysMatch[1].trim();
+            collapsedLabel = mw.lang("System prompt");
+        } else if (role === "user" && this._isInternalPrompt(text)) {
+            collapsedBody = text.trim();
+            collapsedLabel = mw.lang("Automatic review");
+        }
+        if (collapsedBody !== null) {
             msg.classList.add("mw-ai-conv-msg-system");
             const details = document.createElement("details");
             details.className = "mw-ai-conv-system";
             const summary = document.createElement("summary");
             summary.className = "mw-ai-conv-system-summary";
-            summary.textContent = mw.lang("System prompt");
+            summary.textContent = collapsedLabel;
             const body = document.createElement("div");
             body.className = "mw-ai-conv-system-body mw-ai-md";
-            body.innerHTML = this.renderMarkdown(sysMatch[1].trim());
+            body.innerHTML = this.renderMarkdown(collapsedBody);
             details.appendChild(summary);
             details.appendChild(body);
             msg.appendChild(details);
@@ -1395,6 +1422,12 @@ export class MwAiConversation extends MicroweberBaseClass {
         } catch (e) {
             try { typing.remove(); } catch (_e) {}
             self.addEdit(editsWrap, { tool: "error" }, { ok: false, message: String((e && e.message) || e) });
+            // A swarm build that errored part-way can leave canvas edits applied but
+            // the unsaved flag armed. Persist the open-page canvas + clear the flag so
+            // a failed swarm turn doesn't strand work behind the browser's "stay"
+            // beforeunload dialog, mirroring the single-agent path. task-2026-12-24.
+            try { MwAi().saveCanvas(); } catch (_e) {}
+            self._dirty = false;
         } finally {
             this.setPending(false);
         }
@@ -1545,6 +1578,17 @@ export class MwAiConversation extends MicroweberBaseClass {
             bubble.className = "mw-ai-conv-msg-bubble";
             bubble.textContent = mw.lang("Sorry, something went wrong. Please try again.");
             turn.appendChild(bubble);
+            // A tool call (or the stream) failed PART-WAY through the turn. Any edits
+            // the AI already applied to the live canvas before the failure are still
+            // on the page but were never persisted — and _dirty / mw.askusertostay
+            // stay set, so the browser pops its "Leave site? Changes may not be
+            // saved" (ask-user-to-stay) dialog. Persist the partial edits and clear
+            // the unsaved flag here too, exactly like the success path, so a failed
+            // turn never strands unsaved work behind a stay dialog. task-2026-12-24.
+            if (anyEdit && !navigated && this.settings.canvas !== false) {
+                try { MwAi().saveCanvas(); } catch (_e) {}
+            }
+            self._dirty = false;
         } finally {
             this.setPending(false);
             this.input.focus();

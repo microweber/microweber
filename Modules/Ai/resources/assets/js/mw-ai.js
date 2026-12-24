@@ -124,12 +124,31 @@ function MwAi() {
         // save_page tool and by the conversation's auto-save after each AI turn.
         saveCanvas() {
             let done = false;
+            // Preferred path: fire the toolbar SaveButton's SILENT save via a
+            // window event. It runs the SAME full publish a manual Save does
+            // (content + CSS + mounted actions) but WITHOUT the "Saved &
+            // published" success toast — AI edits auto-save after every turn, so
+            // a toast per turn is noise, not information. The AI sidebar runs in
+            // the top window where mw.liveEditSaveService (a canvas-window
+            // object) is undefined, which is why the old fallback below clicked
+            // #save-button directly and tripped the non-silent toast.
+            // task-2026-12-24-aisilentsave.
             try {
-                if (mw.liveEditSaveService && typeof mw.liveEditSaveService.save === 'function') {
-                    mw.liveEditSaveService.save();
+                const topWin = (typeof window !== 'undefined' && window.top) ? window.top : null;
+                const topDoc = topWin ? topWin.document : null;
+                if (topWin && topDoc && topDoc.querySelector('#save-button') && topWin.dispatchEvent) {
+                    topWin.dispatchEvent(new topWin.CustomEvent('liveEditSilentSave'));
                     done = true;
                 }
             } catch (e) {}
+            if (!done) {
+                try {
+                    if (mw.liveEditSaveService && typeof mw.liveEditSaveService.save === 'function') {
+                        mw.liveEditSaveService.save();
+                        done = true;
+                    }
+                } catch (e) {}
+            }
             if (!done) {
                 try {
                     const btn = mw.top().doc.querySelector('#save-button');
