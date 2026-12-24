@@ -80,24 +80,23 @@ class WebmasterHeadTags implements TagInterface, \Stringable
 
     private function _render_webmasters_tags()
     {
-        $websiteOptions = app()->option_repository->getWebsiteOptions();
-
+        // Admin option wins; falls back to env (config/microweber.seo.*) when empty.
         $configs = [];
 
-        if (isset($websiteOptions['google-site-verification-code']) && $websiteOptions['google-site-verification-code'] != false) {
-            $configs['google'] = $websiteOptions['google-site-verification-code'];
+        if (($google = mw_seo_option('google-site-verification-code')) != false) {
+            $configs['google'] = $google;
         }
-        if (isset($websiteOptions['bing-site-verification-code']) && $websiteOptions['bing-site-verification-code'] != false) {
-            $configs['bing'] = $websiteOptions['bing-site-verification-code'];
+        if (($bing = mw_seo_option('bing-site-verification-code')) != false) {
+            $configs['bing'] = $bing;
         }
-        if (isset($websiteOptions['alexa-site-verification-code']) && $websiteOptions['alexa-site-verification-code'] != false) {
-            $configs['alexa'] = $websiteOptions['alexa-site-verification-code'];
+        if (($alexa = mw_seo_option('alexa-site-verification-code')) != false) {
+            $configs['alexa'] = $alexa;
         }
-        if (isset($websiteOptions['pinterest-site-verification-code']) && $websiteOptions['pinterest-site-verification-code'] != false) {
-            $configs['pinterest'] = $websiteOptions['pinterest-site-verification-code'];
+        if (($pinterest = mw_seo_option('pinterest-site-verification-code')) != false) {
+            $configs['pinterest'] = $pinterest;
         }
-        if (isset($websiteOptions['yandex-site-verification-code']) && $websiteOptions['yandex-site-verification-code'] != false) {
-            $configs['yandex'] = $websiteOptions['yandex-site-verification-code'];
+        if (($yandex = mw_seo_option('yandex-site-verification-code')) != false) {
+            $configs['yandex'] = $yandex;
         }
         $webmasters = Webmasters::make($configs);
 
@@ -106,8 +105,8 @@ class WebmasterHeadTags implements TagInterface, \Stringable
 
     private function _render_fb_pixel_tags()
     {
-        $websiteOptions = app()->option_repository->getWebsiteOptions();
-        $code = $websiteOptions['facebook-pixel-id'];
+        // Admin option wins; falls back to env (config/microweber.seo.*) when empty.
+        $code = mw_seo_option('facebook-pixel-id');
 
         if ($code) {
             $pixel = PHP_EOL;
@@ -138,9 +137,8 @@ EOT;
 
     private function _render_analytics_tags()
     {
-        $websiteOptions = app()->option_repository->getWebsiteOptions();
-
-        $code = $websiteOptions['google-analytics-id'];
+        // Admin option wins; falls back to env (config/microweber.seo.*) when empty.
+        $code = mw_seo_option('google-analytics-id');
 
         if ($code) {
             $analytics = new Analytics;

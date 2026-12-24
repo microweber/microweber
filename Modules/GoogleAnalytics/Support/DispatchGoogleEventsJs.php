@@ -30,11 +30,12 @@ class DispatchGoogleEventsJs
             $visitorId = $getUtmVisitorData['utm_visitor_id'];
         }
 
-        $measurementId = get_option('google-measurement-id', 'website');
-        $apiSecret = get_option('google-measurement-api-secret', 'website');
-        $isGoogleEnhancedConversions = get_option('google-enhanced-conversions-enabled', 'website');
-        $googleEnhancedConversionId = get_option('google-enhanced-conversion-id', 'website');
-        $googleEnhancedConversionLabel = get_option('google-enhanced-conversion-label', 'website');
+        // Admin option wins; falls back to env (config/microweber.seo.*) when empty.
+        $measurementId = mw_seo_option('google-measurement-id');
+        $apiSecret = mw_seo_option('google-measurement-api-secret');
+        $isGoogleEnhancedConversions = mw_seo_option('google-enhanced-conversions-enabled');
+        $googleEnhancedConversionId = mw_seo_option('google-enhanced-conversion-id');
+        $googleEnhancedConversionLabel = mw_seo_option('google-enhanced-conversion-label');
 
         $getStatsEvents = StatsEvent::where('is_sent', null)
             ->whereNotNull('event_action')

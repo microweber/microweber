@@ -1,0 +1,11 @@
+{
+    "name": "ExternalIntegrations",
+    "alias": "external_integrations",
+    "description": "Third-party integration snippets (Microsoft Clarity, tawk.to, Hotjar, TikTok pixel, LinkedIn Insight) and custom head/body code — configurable from the admin and the environment.",
+    "keywords": ["clarity", "tawk.to", "hotjar", "tiktok", "linkedin", "analytics", "integrations", "tracking"],
+    "priority": 0,
+    "providers": [
+        "Modules\\ExternalIntegrations\\Providers\\ExternalIntegrationsServiceProvider"
+    ],
+    "files": []
+}

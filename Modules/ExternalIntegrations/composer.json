@@ -1,0 +1,26 @@
+{
+    "name": "microweber-modules/external-integrations",
+    "description": "Third-party integration snippets (Microsoft Clarity, tawk.to, Hotjar, TikTok, LinkedIn) for Microweber CMS",
+    "authors": [
+        {
+            "name": "Microweber Team",
+            "email": "info@microweber.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\ExternalIntegrations\\": ""
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\ExternalIntegrations\\Tests\\": "Tests/"
+        }
+    }
+}

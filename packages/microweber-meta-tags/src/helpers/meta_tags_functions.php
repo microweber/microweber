@@ -1,5 +1,30 @@
 <?php
 
+if (!function_exists('mw_seo_option')) {
+    /**
+     * Resolve an SEO / analytics / webmaster `website` option with an env
+     * fallback. The admin-saved option wins; when it is empty, the value from
+     * config('microweber.seo.<key>') (env-backed, see config/microweber.php) is
+     * used. Keeps analytics + verification configurable from BOTH the admin and
+     * the environment (deploy / SaaS) without duplicating the DB value per site.
+     *
+     * @param string $key   the website option key, e.g. 'google-analytics-id'
+     * @param string $group the option group (defaults to 'website')
+     * @return mixed the option value, the env fallback, or false when neither is set
+     */
+    function mw_seo_option($key, $group = 'website')
+    {
+        $value = get_option($key, $group);
+        if ($value === false || $value === null || $value === '') {
+            $fallback = config('microweber.seo.' . $key);
+            if ($fallback !== null && $fallback !== '') {
+                return $fallback;
+            }
+        }
+        return $value;
+    }
+}
+
 if (!function_exists('meta_tags_head')) {
     function meta_tags_head(): string
     {

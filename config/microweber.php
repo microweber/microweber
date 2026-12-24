@@ -125,4 +125,42 @@ return [
      */
     'use_legacy_parser' => env('MW_USE_LEGACY_PARSER', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | SEO / Analytics / Webmaster verification (env fallback)
+    |--------------------------------------------------------------------------
+    |
+    | Google Analytics, webmaster site-verification codes, the Facebook pixel
+    | and server-side (Measurement Protocol) / enhanced-conversion settings are
+    | configurable from the admin ("Website Settings → Google Analytics" and
+    | "SEO") as `website` options. These env values are a FALLBACK: when the
+    | corresponding admin option is empty, the env value is used instead. This
+    | lets a deploy / SaaS tenant ship analytics + verification without writing
+    | them into every site's DB. Resolve via mw_seo_option('<option-key>').
+    | The array is keyed by the exact website option key.
+    |
+    */
+    'seo' => [
+        'google-analytics-id'                 => env('MW_GOOGLE_ANALYTICS_ID'),
+        'google-site-verification-code'       => env('MW_GOOGLE_SITE_VERIFICATION'),
+        'bing-site-verification-code'         => env('MW_BING_SITE_VERIFICATION'),
+        'yandex-site-verification-code'       => env('MW_YANDEX_SITE_VERIFICATION'),
+        'pinterest-site-verification-code'    => env('MW_PINTEREST_SITE_VERIFICATION'),
+        'alexa-site-verification-code'        => env('MW_ALEXA_SITE_VERIFICATION'),
+        'facebook-pixel-id'                   => env('MW_FACEBOOK_PIXEL_ID'),
+        'google-measurement-enabled'          => env('MW_GOOGLE_MEASUREMENT_ENABLED'),
+        'google-measurement-id'               => env('MW_GOOGLE_MEASUREMENT_ID'),
+        'google-measurement-api-secret'       => env('MW_GOOGLE_MEASUREMENT_API_SECRET'),
+        'google-enhanced-conversions-enabled' => env('MW_GOOGLE_ENHANCED_CONVERSIONS_ENABLED'),
+        'google-enhanced-conversion-id'       => env('MW_GOOGLE_ENHANCED_CONVERSION_ID'),
+        'google-enhanced-conversion-label'    => env('MW_GOOGLE_ENHANCED_CONVERSION_LABEL'),
+
+        // External integrations (ExternalIntegrations module) — public client IDs.
+        'ms-clarity-id'                       => env('MW_MS_CLARITY_ID'),
+        'tawkto-id'                           => env('MW_TAWKTO_ID'),
+        'hotjar-id'                           => env('MW_HOTJAR_ID'),
+        'tiktok-pixel-id'                     => env('MW_TIKTOK_PIXEL_ID'),
+        'linkedin-partner-id'                 => env('MW_LINKEDIN_PARTNER_ID'),
+    ],
+
 ];

@@ -33,7 +33,7 @@ class GoogleAnalyticsServiceProvider extends BaseModuleServiceProvider
         );
 
 
-        $isGoogleMeasurementEnabled = get_option('google-measurement-enabled', 'website') == 1;
+        $isGoogleMeasurementEnabled = mw_seo_option('google-measurement-enabled') == 1;
         if ($isGoogleMeasurementEnabled) {
             event_bind('mw.pingstats.response', function () {
                 //    @todo
