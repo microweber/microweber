@@ -1,0 +1,89 @@
+/*
+ * Payment Provider wizard — RadioDeck "Select Provider" cards.
+ *
+ * The provider picker uses jaocero/radio-deck, which ships ONLY an Alpine JS
+ * component and NO CSS. Its blade styles the cards purely with Tailwind utilities
+ * (ring-1, rounded-lg, p-4, peer-checked:ring-custom-600, …). The admin theme's
+ * Tailwind pass does not scan the plugin's vendor views, so those utilities are
+ * never compiled and every card — plus its selected state and the sr-only radio —
+ * renders as bare text. Style the stable .fi-fo-radio-deck-* hooks here so the
+ * cards + a visible radio read correctly in the Microweber admin theme.
+ *
+ * Accent is brand ink (#182433), matching the admin's active-control convention.
+ */
+
+.fi-fo-radio-deck-options {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.fi-fo-radio-deck-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    border: 1px solid rgba(24, 36, 51, 0.12);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+    cursor: pointer;
+}
+
+.fi-fo-radio-deck-card:hover {
+    background: #f8fafc;
+    border-color: rgba(24, 36, 51, 0.3);
+}
+
+/* The real <input> is `.peer sr-only`; draw a visible radio dot on each card. */
+.fi-fo-radio-deck-card::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 9999px;
+    border: 2px solid rgba(24, 36, 51, 0.4);
+    background: #fff;
+    transition: all 0.12s;
+}
+
+.fi-fo-radio-deck-input:checked ~ .fi-fo-radio-deck-card {
+    border-color: #182433;
+    box-shadow: 0 0 0 2px #182433;
+    background: #f4f6f8;
+}
+
+.fi-fo-radio-deck-input:checked ~ .fi-fo-radio-deck-card::before {
+    border-color: #182433;
+    box-shadow: inset 0 0 0 4px #182433;
+}
+
+.fi-fo-radio-deck-input:focus-visible ~ .fi-fo-radio-deck-card {
+    box-shadow: 0 0 0 2px #182433;
+}
+
+/* Dark mode. */
+.dark .fi-fo-radio-deck-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.dark .fi-fo-radio-deck-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dark .fi-fo-radio-deck-card::before {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.dark .fi-fo-radio-deck-input:checked ~ .fi-fo-radio-deck-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.dark .fi-fo-radio-deck-input:checked ~ .fi-fo-radio-deck-card::before {
+    border-color: #fff;
+    box-shadow: inset 0 0 0 4px #fff;
+}

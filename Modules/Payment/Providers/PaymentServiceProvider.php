@@ -62,9 +62,36 @@ $this->loadRoutesFrom(module_path($this->moduleName, 'routes/webhooks.php'));
                 return new \Modules\Payment\Drivers\Mollie();
             });
 
-            $paymentManager->extend('momomtn', function () {
-                return new \Modules\Payment\Drivers\MomoMtn();
-            });
+            // Redirect-style Omnipay gateways, wired through the generic
+            // OmnipayGateway driver. Each builds its admin settings form from the
+            // gateway's own default parameters, so no per-gateway form code is
+            // needed. Only gateways whose purchase() redirects + that support
+            // completePurchase() are registered here; direct/card + drop-in
+            // gateways (Authorize.Net, Braintree) need a dedicated PCI-aware
+            // driver and are intentionally NOT wired through this path.
+            $omnipayGateways = [
+                // key          => [Omnipay name,            Title,                       currencies,                                         extraPurchaseParams]
+                'przelewy24'     => ['Przelewy24',            'Przelewy24',                ['PLN', 'EUR']],
+                // SagePay "Form" is the hosted-redirect integration (Server is a
+                // direct server-to-server flow needing full card data on our side).
+                // Its Form Encryption Password isn't an Omnipay default param, so
+                // we expose it as an extra settings field.
+                'sagepay'        => ['SagePay\\Form',         'Opayo / SagePay',           ['GBP', 'EUR', 'USD'], [], [['name' => 'encryptionKey', 'label' => 'Form Encryption Password', 'secret' => true]]],
+                'worldpay'       => ['WorldPay',              'WorldPay',                  ['GBP', 'EUR', 'USD', 'AUD']],
+                'eway'           => ['Eway\\RapidShared',     'eWAY',                      ['AUD', 'NZD', 'GBP', 'EUR', 'USD', 'SGD', 'HKD']],
+                // MultiSafepay's REST gateway needs type=redirect to pick its hosted page.
+                'multisafepay'   => ['MultiSafepay\\Rest',    'MultiSafepay',              ['EUR', 'GBP', 'USD'], ['type' => 'redirect']],
+                'payfast'        => ['PayFast',               'PayFast',                   ['ZAR']],
+                'paymentexpress' => ['PaymentExpress\\PxPay', 'Windcave (PaymentExpress)', ['NZD', 'AUD', 'USD', 'GBP', 'EUR']],
+            ];
+            foreach ($omnipayGateways as $key => $cfg) {
+                [$omnipayName, $title, $currencies] = $cfg;
+                $extra = $cfg[3] ?? [];
+                $extraFields = $cfg[4] ?? [];
+                $paymentManager->extend($key, function () use ($omnipayName, $title, $currencies, $extra, $extraFields) {
+                    return new \Modules\Payment\Drivers\OmnipayGateway($omnipayName, $title, $currencies, null, $extra, $extraFields);
+                });
+            }
         });
 
 

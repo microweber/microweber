@@ -19,6 +19,95 @@ use Filament\Forms\Form;
 
 class MwSelectTemplateForPage
 {
+    /**
+     * Master layout source. Every template's Layout picker is merged with THIS
+     * template's page layouts so a layout-poor marketing template (Pricing,
+     * Office, …) that ships only "Clean page" still offers the full library.
+     *
+     * Single named source of truth — change it here (or override globally via
+     * the `microweber.install_default_template` config, which wins when set) to
+     * swap the master template later. Kept in step with
+     * MicroweberTemplate::getFallbackTemplateFolderName() so the render-time
+     * resolver falls back to the same template that the picker merged from.
+     */
+    const MASTER_LAYOUT_TEMPLATE = 'Bootstrap';
+
+    protected static function masterLayoutTemplate(): string
+    {
+        $configured = config('microweber.install_default_template');
+
+        return (is_string($configured) && $configured !== '') ? $configured : self::MASTER_LAYOUT_TEMPLATE;
+    }
+
+    /**
+     * Build the merged [layout_file => name] option map for the Layout select:
+     * the active template's own layouts first, then the master (Bootstrap)
+     * template's layouts the active template does NOT already provide (deduped
+     * by the layout_file key — own template wins on collision, e.g. both ship
+     * clean.blade.php). Each master-sourced entry is labelled " (Bootstrap)" so
+     * operators can tell them apart. "Clean page" stays first because the own
+     * template's layouts are listed first.
+     *
+     * Master layouts are merged ONLY for PAGE layout pickers (the Template
+     * select is shown, or content_type is 'page'); single post/product skin
+     * lists ($showTemplateSelect === false, content_type post|product) are left
+     * untouched so page layouts never pollute them.
+     */
+    protected static function mergedLayoutOptions(string $activeSiteTemplate, ?string $contentType, bool $showTemplateSelect): array
+    {
+        $ownOptions = [
+            'site_template' => $activeSiteTemplate,
+            'no_cache' => true,
+            'no_folder_sort' => true,
+        ];
+        if ($contentType) {
+            $ownOptions['content_type'] = $contentType;
+        }
+
+        $ownLayouts = app()->layouts_manager->get_all($ownOptions);
+        $ownLayouts = is_array($ownLayouts) ? $ownLayouts : [];
+
+        $options = [];
+        foreach ($ownLayouts as $layout) {
+            if (isset($layout['layout_file'])) {
+                $options[$layout['layout_file']] = $layout['name'] ?? $layout['layout_file'];
+            }
+        }
+
+        $isSingleItem = in_array((string) $contentType, ['post', 'product'], true);
+        $allowMasterMerge = ($showTemplateSelect || (string) $contentType === 'page') && !$isSingleItem;
+
+        $master = static::masterLayoutTemplate();
+        if ($allowMasterMerge && strcasecmp($activeSiteTemplate, $master) !== 0) {
+            $masterOptions = [
+                'site_template' => $master,
+                'no_cache' => true,
+                'no_folder_sort' => true,
+            ];
+            if ($contentType) {
+                $masterOptions['content_type'] = $contentType;
+            }
+
+            $masterLayouts = app()->layouts_manager->get_all($masterOptions);
+            $masterLayouts = is_array($masterLayouts) ? $masterLayouts : [];
+
+            foreach ($masterLayouts as $layout) {
+                if (!isset($layout['layout_file'])) {
+                    continue;
+                }
+                $key = $layout['layout_file'];
+                // Own template already provides this layout_file — own wins.
+                if (array_key_exists($key, $options)) {
+                    continue;
+                }
+                $name = $layout['name'] ?? $key;
+                $options[$key] = $name . ' (' . $master . ')';
+            }
+        }
+
+        return $options;
+    }
+
     public static function make(
 
         // Models fields
@@ -139,7 +228,7 @@ class MwSelectTemplateForPage
 
         $selectLayoutInputInput = Forms\Components\Select::make($layoutFileInputName)
             ->label('Layout')
-            ->default(function (Get $get) use ($activeSiteTemplateInputName, $active_site_template_default) {
+            ->default(function (Get $get) use ($activeSiteTemplateInputName, $active_site_template_default, $showTemplateSelect) {
 
                 $activeSiteTemplate = $get($activeSiteTemplateInputName);
 
@@ -151,25 +240,18 @@ class MwSelectTemplateForPage
                     return [];
                 }
 
-                $layoutOptions = [];
-                $layoutOptions['site_template'] = $activeSiteTemplate;
-                $layoutOptions['no_cache'] = true;
-                $layoutOptions['no_folder_sort'] = true;
-                // Scope the list to this content's type so a single post/product
-                // only ever defaults to one of ITS skins (see LayoutsManager::scan).
-                $contentTypeFilter = $get('content_type');
-                if ($contentTypeFilter) {
-                    $layoutOptions['content_type'] = $contentTypeFilter;
-                }
-
-                $layouts = app()->layouts_manager->get_all($layoutOptions);
-                if (isset($layouts[0])) {
-                    return $layouts[0]['layout_file'];
+                // Default to the first available layout from the SAME merged
+                // (own + master) list the options() closure builds, so the
+                // default resolves to a real option. The own template's layouts
+                // are listed first, so this stays the own "Clean page".
+                $options = self::mergedLayoutOptions($activeSiteTemplate, $get('content_type'), $showTemplateSelect);
+                if (!empty($options)) {
+                    return array_key_first($options);
                 }
 
             })
                         ->live(condition: $reactive)
-             ->options(function (Get $get, Set $set) use ($layoutFileInputName, $activeSiteTemplateInputName, $active_site_template_default) {
+             ->options(function (Get $get, Set $set) use ($activeSiteTemplateInputName, $active_site_template_default, $showTemplateSelect) {
                 $activeSiteTemplate = $get($activeSiteTemplateInputName);
 
                 if (!$activeSiteTemplate || $activeSiteTemplate === 'default') {
@@ -180,23 +262,13 @@ class MwSelectTemplateForPage
                     return [];
                 }
 
-                $layoutOptions = [];
-                $layoutOptions['site_template'] = $activeSiteTemplate;
-                $layoutOptions['no_cache'] = true;
-                $layoutOptions['no_folder_sort'] = true;
-                // Scope the Layout options to this content's type: a page sees the
-                // template's page layouts (single post/product skins filtered out),
-                // a post/product sees only its own single-item skins.
-                $contentTypeFilter = $get('content_type');
-                if ($contentTypeFilter) {
-                    $layoutOptions['content_type'] = $contentTypeFilter;
-                }
-
-                $layouts = app()->layouts_manager->get_all($layoutOptions);
-
-                return collect($layouts)->mapWithKeys(function ($layout) use ($layoutFileInputName) {
-                    return [$layout[$layoutFileInputName] => $layout['name']];
-                });
+                // The active template's own layouts PLUS the master (Bootstrap)
+                // template's layouts merged in — so layout-poor templates still
+                // get the full library. content_type scoping and the page vs
+                // post/product gating live in mergedLayoutOptions(): a page sees
+                // page layouts (single skins filtered out) merged with master,
+                // a post/product sees only its own single-item skins (no merge).
+                return self::mergedLayoutOptions($activeSiteTemplate, $get('content_type'), $showTemplateSelect);
 
             })
             ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state, Component $livewire) use ($layoutFileInputName, $activeSiteTemplateInputName, $active_site_template_default, $withPreview) {

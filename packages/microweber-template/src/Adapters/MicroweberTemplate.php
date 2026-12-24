@@ -762,6 +762,16 @@ class MicroweberTemplate
                     // chain (ultimately Base) instead of downgrading to clean. Lets
                     // a child ship only the views it overrides (e.g. index + clean).
                     $render_file = $parent_template_view;
+                } elseif ($master_template_view = $this->resolveMasterTemplateViewFile($template_d, $page['layout_file'])) {
+                    // Layout merged from the master (Bootstrap) library onto a
+                    // layout-poor template: the layout_file exists neither in the
+                    // active template nor its parent chain, but it DOES exist in
+                    // the master template. Resolve it from the master's views
+                    // WITHOUT changing active_site_template, so the site keeps its
+                    // own header / footer / CSS while still rendering the chosen
+                    // master layout body. Mirrors the merge in
+                    // MwSelectTemplateForPage::mergedLayoutOptions().
+                    $render_file = $master_template_view;
                 } elseif (is_file($laravel_template_view_clean)) {
                     $render_file = $laravel_template_view_clean;
                 } elseif ($parent_clean_view = $this->resolveParentTemplateViewFile($template_d, 'clean.blade.php')) {
@@ -1742,6 +1752,51 @@ class MicroweberTemplate
             }
 
             $current = $parent;
+        }
+
+        return false;
+    }
+
+    /**
+     * Resolve a layout_file from the MASTER (Bootstrap) template's views dir.
+     *
+     * This is the render-time counterpart of the "merge master into every
+     * template" Layout picker (MwSelectTemplateForPage::mergedLayoutOptions):
+     * a page built on a layout-poor template can carry a layout_file that only
+     * the master template ships. When the active template and its parent chain
+     * cannot resolve the file, fall back to the master template's views so the
+     * chosen layout actually renders — WITHOUT swapping active_site_template
+     * (header / footer / CSS stay the active template's).
+     *
+     * The master is getFallbackTemplateFolderName() (config
+     * `microweber.install_default_template`, else 'Bootstrap') — the same
+     * canonical default the picker merges from. Returns false when the active
+     * template already IS the master, or the file isn't in the master either.
+     *
+     * @param string $templateName active (child) template folder name
+     * @param string $layoutFile   e.g. "layouts/sections.blade.php"
+     * @return string|false absolute view path
+     */
+    public function resolveMasterTemplateViewFile($templateName, $layoutFile)
+    {
+        if (!$layoutFile) {
+            return false;
+        }
+
+        $master = $this->getFallbackTemplateFolderName();
+        if (!$master) {
+            return false;
+        }
+
+        // Active template already is the master — nothing extra to resolve.
+        if (strcasecmp((string) $templateName, (string) $master) === 0) {
+            return false;
+        }
+
+        $masterViewsDir = template_full_dir($this->resolveTemplateFolderName($master)) . 'resources/views/';
+        $candidate = normalize_path($masterViewsDir . $layoutFile, false);
+        if (is_file($candidate)) {
+            return $candidate;
         }
 
         return false;

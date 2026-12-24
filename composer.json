@@ -210,7 +210,14 @@
         "microweber-packages/microweber-role": "*",
         "microweber-packages/microweber-user": "*",
         "microweber-packages/microweber-microweber-ui": "*",
-        "doctrine/annotations": "^2.0"
+        "doctrine/annotations": "^2.0",
+        "omnipay/braintree": "^2.0@beta",
+        "omnipay/sagepay": "^4.1",
+        "omnipay/worldpay": "^3.0",
+        "omnipay/eway": "^3.0",
+        "omnipay/multisafepay": "^3.0",
+        "omnipay/payfast": "^3.1",
+        "omnipay/paymentexpress": "^3.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
