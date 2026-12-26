@@ -65,6 +65,18 @@ $editorSpacing: 5px;
         .mw-bar-row{
             border: none !important;
             white-space: nowrap;
+
+            // Keep every control at its natural width. Without this the
+            // flex children shrink when the pill is width-capped (e.g. the
+            // AI chat panel narrows the canvas, or a small viewport), so
+            // the "Rewrite" label + icon and the neighbouring icon buttons
+            // get squeezed into each other and visually overlap. Pinning
+            // them to flex:0 0 auto makes the row keep its size and scroll
+            // horizontally (the .mw-bar overflow-x:auto on narrow screens)
+            // instead of collapsing controls on top of one another.
+            > * {
+                flex: 0 0 auto;
+            }
         }
     }
 }
