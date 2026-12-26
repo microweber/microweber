@@ -332,19 +332,18 @@ body {
     border-color: transparent !important;
 }
 
-/* task-2026-11-29: active rail button = BLUE pill + WHITE glyph + WHITE label,
-   identical in LIGHT and dark. Earlier attempts (ink pill / light pill + ink
-   glyph) kept colliding with other rules: a `.dark …template-sidebar .btn-icon`
-   rule (same specificity) painted the pill dark so an ink glyph went
-   dark-on-dark; in light mode the ::after label stayed white on a near-white
-   pill. A solid brand-blue pill with white content reads on BOTH panels and
-   needs no theme split. `.mw-live-edit-page` prefix lifts specificity above the
+/* task-2026-11-29 (ink revert 2026-12-23): active rail button = INK pill +
+   WHITE glyph + WHITE label, identical in LIGHT and dark. Per the standing
+   brand decision active tabs/controls are INK #182433, not blue (blue is
+   reserved for links) — the earlier solid brand-blue pill was a primary-blue
+   leak. A solid ink pill with white content reads on BOTH panels and needs no
+   theme split. `.mw-live-edit-page` prefix lifts specificity above the
    competing 0,4,0 rules. */
 .mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons,
 .mw-live-edit-page .mw-live-edit-right-sidebar-wrapper .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons,
 .mw-admin-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
+    background-color: #182433 !important;
+    border-color: #182433 !important;
     color: #ffffff !important;
 }
 .mw-live-edit-page .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active.btn-icon.live-edit-toolbar-buttons svg,
@@ -360,7 +359,7 @@ body {
     color: #ffffff !important;
 }
 .mw-live-edit-right-sidebar-template-sidebar .live-edit-right-sidebar-active {
-    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.35) !important;
+    box-shadow: 0 0 0 2px rgba(24, 36, 51, 0.35) !important;
 }
 
 .mw-live-edit-right-sidebar-template-sidebar {
