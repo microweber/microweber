@@ -154,6 +154,14 @@ final class LiveEditDesignSystemContractTest extends TestCase
                 'LIST MODULES (faq, tabs, accordion, teamcard, testimonials, skills)',
                 'List modules hold items, not flat options; the agent must fill them with add_list_item, not set_module_option or static HTML.',
             ],
+            'edit existing template sections in place' => [
+                'ON A PAGE THAT ALREADY HAS TEMPLATE SECTIONS, EDIT THEM IN PLACE',
+                'On a non-blank template page the agent must transform the existing starter sections (hero/about/contact) in place, not stack new sections on top of the boilerplate.',
+            ],
+            'text over a photo needs a contrast scrim' => [
+                'TEXT OVER A PHOTO / IMAGE BACKGROUND ALWAYS NEEDS A CONTRAST SCRIM',
+                'Text over a background image must get an overlay scrim + explicit high-contrast colour so a dark headline never ends up invisible over a dark photo.',
+            ],
         ];
     }
 
