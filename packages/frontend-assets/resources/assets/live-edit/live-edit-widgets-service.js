@@ -462,9 +462,54 @@ export class LiveEditWidgetsService extends BaseComponent{
         // the labels + left-aligns the icons.
         this.#setFilamentSidebarOpen(true);
         this.#bindAdminOverlayClose();
+        this.#bindAdminOutsideClickClose();
         this.dispatch('adminSidebarOpen');
         return this;
 
+    }
+
+    // task-2026-12-26 — DESKTOP outside-click close. On desktop Filament's dim
+    // backdrop (.fi-sidebar-close-overlay) is `lg:hidden`, so #bindAdminOverlayClose
+    // is a no-op and the ONLY close paths were the × button or re-clicking Admin —
+    // users reported "still can't close the sidebar on click outside of it". Bind a
+    // capture-phase pointerdown on BOTH the top document AND the canvas iframe
+    // document (clicks inside the iframe never bubble to the top window): any
+    // pointer press outside the drawer (and not on the Admin toggle, which does its
+    // own toggle) closes it. Bound once per open; torn down in closeAdminSidebar.
+    #bindAdminOutsideClickClose() {
+        // Already bound for this open — avoid stacking duplicate listeners.
+        if (this._adminOutsideClose) { return; }
+        const handler = (ev) => {
+            try {
+                if (!this.status.adminSidebarOpened) { return; }
+                const t = ev.target;
+                if (t && typeof t.closest === 'function') {
+                    // Click inside the drawer itself — keep it open.
+                    if (t.closest('.fi-main-sidebar')) { return; }
+                    // The Admin toolbar button toggles on its own; let it, so the
+                    // outside-close + the toggle don't race into a re-open.
+                    if (t.closest('.mw-toolbar-admin-btn, .live-edit-toolbar-button-admin')) { return; }
+                }
+                this.closeAdminSidebar();
+            } catch (e) { /* no-op */ }
+        };
+        const docs = [];
+        try { const td = mw.top().doc; if (td) { docs.push(td); } } catch (e) {}
+        try {
+            const cd = mw.top().app.canvas.getDocument();
+            if (cd && cd !== docs[0]) { docs.push(cd); }
+        } catch (e) { /* canvas may not be ready — top doc still catches most clicks */ }
+        docs.forEach((d) => { try { d.addEventListener('pointerdown', handler, true); } catch (e) {} });
+        this._adminOutsideClose = { handler, docs };
+    }
+
+    #unbindAdminOutsideClickClose() {
+        const bound = this._adminOutsideClose;
+        if (!bound) { return; }
+        this._adminOutsideClose = null;
+        (bound.docs || []).forEach((d) => {
+            try { d.removeEventListener('pointerdown', bound.handler, true); } catch (e) {}
+        });
     }
 
     // task-2026-09-05-adminrail — mobile/tablet outside-tap close.
@@ -575,6 +620,7 @@ export class LiveEditWidgetsService extends BaseComponent{
         // Restore Filament's collapsed state so we don't leave its own mobile
         // sidebar overlay flagged open after the live-edit panel closes.
         this.#setFilamentSidebarOpen(false);
+        this.#unbindAdminOutsideClickClose();
         mw.top().doc.documentElement.classList.remove('mw-live-edit-admin-open');
         if(!this.#hasOpened()) {
             mw.top().doc.documentElement.classList.remove('mw-live-edit-sidebar-start');
