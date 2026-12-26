@@ -835,8 +835,12 @@ if (self === top) {
                         padding: 8px 14px 8px 18px;
                         gap: 6px;
                         border-radius: 0 0 12px 12px;
-                        left: 20px;
-                        transform: none;
+                        /* Stay horizontally centered on mobile too (match desktop).
+                           The pill is compact, so centering never overflows a narrow
+                           viewport, and left:50% + translateX(-50%) reads cleaner than
+                           a left-tucked button. */
+                        left: 50%;
+                        transform: translateX(-50%);
                     }
                     @keyframes back-to-live-slide-down {
                         from { top: -50px; }
