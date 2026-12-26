@@ -1,8 +1,19 @@
 <script>
 
-    var wroot = window.opener || mw.top().win;
-    if (mw.top().app.canvas) {
-        wroot = mw.top().app.canvas.getWindow();
+    // `wroot` points at the Live-Edit canvas window. It MUST be resolved lazily:
+    // this settings panel now renders inside a Filament iframe where the
+    // microweber `mw` library (and `mw.top`) load asynchronously, so calling
+    // `mw.top()` at parse time threw "mw.top is not a function", aborted this
+    // whole script, and left `mw.html_editor` undefined — which is why the
+    // Reset button did nothing. Resolve it only once mw is ready (see the
+    // readiness gate in the $(document).ready block below).
+    var wroot;
+    function __resetResolveWroot() {
+        wroot = window.opener || mw.top().win;
+        if (mw.top().app && mw.top().app.canvas) {
+            wroot = mw.top().app.canvas.getWindow();
+        }
+        return wroot;
     }
 
 
@@ -562,25 +573,54 @@
 
 </script>
 <script>
-    function reset() {
+    // NOTE: this must NOT be named `reset`. This panel now renders inside a
+    // Filament `<form class="fi-sc-form">`, and an inline `onclick="reset()"`
+    // resolves `reset` against the form's scope FIRST — hitting the native
+    // HTMLFormElement.reset() method instead of this global function. The
+    // button then just cleared form fields and never ran the reset logic,
+    // so the content never reset. Use a uniquely-named global instead.
+    function mwResetContentAction() {
         var also = $('#also_reset_modules').is(':checked');
-        var txt = "@lang('Are you sure you want to reset the content?')";
-        if (also) {
-            txt = "@lang('Are you sure you want to reset the content and modules?')";
-        }
-        mw.confirm(txt, function () {
-            mw.html_editor.reset_content(also);
-        });
+        // This panel already IS the confirmation: it shows a Warning header,
+        // "This will reset the content of the selected element!", and a red
+        // danger button opened deliberately from the dropdown. The previous
+        // extra mw.confirm() rendered its dialog in mw.top() BEHIND this
+        // editor's own dialog iframe (z-index 1200), so clicking "Reset
+        // content" produced no visible prompt and nothing happened — the
+        // "clicked a few times but the text does not reset" bug. Reset
+        // directly from the explicit danger button instead.
+        mw.html_editor.reset_content(also);
     }
 
     $(document).ready(function () {
-        var fields = mw.html_editor.get_edit_fields(true);
-        @isset($params['root_element_id'])
-            fields = mw.html_editor.get_edit_fields(true, '#{{ $params['root_element_id'] }}');
-        @endisset
+        // Readiness gate: inside the Filament iframe `mw` (and `mw.top`) load
+        // asynchronously. Running the init before mw.top() is callable threw
+        // "mw.top is not a function" and "Cannot read properties of undefined
+        // (reading 'get_edit_fields')", which is why Reset never cleared the
+        // text. Poll until mw + mw.top() + the canvas are ready, resolve wroot,
+        // then build the editor.
+        var __resetTries = 0;
+        (function __resetInit() {
+            var ready = (typeof mw !== 'undefined')
+                && (typeof mw.top === 'function')
+                && mw.top()
+                && mw.top().app
+                && (typeof mw.html_editor !== 'undefined');
+            if (!ready) {
+                if (++__resetTries > 200) { return; } // ~20s safety cap
+                return setTimeout(__resetInit, 100);
+            }
 
-        mw.html_editor.build_dropdown(fields, false);
-        mw.html_editor.populate_editor();
+            __resetResolveWroot();
+
+            var fields = mw.html_editor.get_edit_fields(true);
+            @isset($params['root_element_id'])
+                fields = mw.html_editor.get_edit_fields(true, '#{{ $params['root_element_id'] }}');
+            @endisset
+
+            mw.html_editor.build_dropdown(fields, false);
+            mw.html_editor.populate_editor();
+        })();
     });
 
 
@@ -681,7 +721,7 @@
     </div>
 
     <div id="save-toolbar">
-        <button onclick="reset();" class="btn btn-danger">@lang('Reset content')</button>
+        <button type="button" onclick="mwResetContentAction();" class="btn btn-danger">@lang('Reset content')</button>
     </div>
 
 
