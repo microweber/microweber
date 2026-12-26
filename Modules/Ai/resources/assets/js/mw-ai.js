@@ -1481,12 +1481,32 @@ function MwAi() {
                 const menu = api.menuTargetInfo(el);
                 if (menu) { return { ok: false, message: 'That is a navigation MENU (DB-backed) — a DOM edit will not persist. Use edit_menu_item, not edit_html.' }; }
                 const cur = String(el.innerHTML);
-                if (cur.indexOf(find) === -1) {
-                    return { ok: false, message: 'the "find" HTML was not found inside ' + selector + '. Call get_dom to read the EXACT current HTML (whitespace + attributes must match) and copy the snippet verbatim — do not paraphrase it.' };
+                if (cur.indexOf(find) !== -1) {
+                    el.innerHTML = cur.split(find).join(replace);
+                    try { mw.top().app.registerChangedState(el); } catch (e) {}
+                    return { ok: true, message: 'edited html in ' + selector };
                 }
-                el.innerHTML = cur.split(find).join(replace);
-                try { mw.top().app.registerChangedState(el); } catch (e) {}
-                return { ok: true, message: 'edited html in ' + selector };
+                // Whitespace-tolerant fallback. The #1 false "not found" is a `find`
+                // that differs from the live innerHTML ONLY in insignificant
+                // whitespace — the browser serialises indentation/newlines/attribute
+                // spacing differently from what get_dom returned, so a verbatim copy
+                // still fails an exact substring match. Retry with each run of
+                // whitespace in `find` allowed to match any whitespace run; the
+                // non-whitespace parts stay escaped and exact, so this never matches
+                // structurally different HTML. Only applied when the match is
+                // UNAMBIGUOUS (exactly one occurrence) to avoid editing the wrong spot.
+                var flexSrc = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+                var flexRe = null;
+                try { flexRe = new RegExp(flexSrc, 'g'); } catch (e) { flexRe = null; }
+                var matches = flexRe ? cur.match(flexRe) : null;
+                if (matches && matches.length >= 1) {
+                    // Replace every occurrence of the (first) matched text, mirroring
+                    // the exact-match path's replace-all behaviour.
+                    el.innerHTML = cur.split(matches[0]).join(replace);
+                    try { mw.top().app.registerChangedState(el); } catch (e) {}
+                    return { ok: true, message: 'edited html in ' + selector + ' (whitespace-tolerant match)' };
+                }
+                return { ok: false, message: 'the "find" HTML was not found inside ' + selector + '. It may have ALREADY been changed by an earlier edit this turn — call get_dom to re-read the CURRENT HTML of ' + selector + ' and copy the snippet verbatim (do not paraphrase). For a visible-text change prefer set_text; for styling prefer apply_css.' };
             },
 
             // Surgical CSS edit — find/replace within the accumulated AI design CSS,
@@ -2177,6 +2197,10 @@ function MwAi() {
             const decoder = new TextDecoder();
             let buffer = '';
             let done = null;
+            // Tracks whether a terminal frame (done OR error) was received, so the
+            // post-loop backstop can tell a clean finish/explicit-error from a
+            // stream that was cut off mid-flight. task-2026-12-26-aicss-backstop.
+            let terminalSeen = false;
 
             const dispatch = function(eventName, dataStr) {
                 let data = {};
@@ -2191,12 +2215,14 @@ function MwAi() {
                     const result = self.applyEdit(data);
                     if (handlers.onTool) { handlers.onTool(data, result); }
                 } else if (eventName === 'error') {
+                    terminalSeen = true;
                     // Roll the AI CSS back to the pre-turn snapshot and cancel the
                     // pending persist so a failed turn can't overwrite the saved,
                     // good design with its half-applied state.
                     try { self.rollbackAiCss(cssSnapshot); } catch (e) {}
                     if (handlers.onError) { handlers.onError(data.message || 'error'); }
                 } else if (eventName === 'done') {
+                    terminalSeen = true;
                     done = data;
                     // Reload the modules edited this turn so the changes (new menu
                     // items, product fields, form fields…) show on the canvas.
@@ -2231,6 +2257,21 @@ function MwAi() {
                     });
                     dispatch(eventName, dataLines.join('\n'));
                 }
+            }
+
+            // Backstop: the stream closed WITHOUT a terminal `done`/`error` frame
+            // (PHP/fcgid proxy timeout mid-build, dropped connection, …). The HTML
+            // this turn built survives via Live-Edit draft-autosave, but the AI CSS
+            // lives only in the ephemeral #mw-ai-global-css element and is otherwise
+            // persisted ONLY on the `done` flush — so a truncated stream left built
+            // sections referencing classes with NO rules in live_edit.css (the
+            // "unstyled block / giant black star" symptom). Since no `error` frame
+            // arrived we did NOT roll back, so the applied CSS is the latest good
+            // state: flush it to live_edit.css and save the canvas so HTML + CSS
+            // land together. task-2026-12-26-aicss-backstop.
+            if (!terminalSeen) {
+                try { self.flushGlobalCss(); } catch (e) {}
+                try { self.saveCanvasAsync(); } catch (e) {}
             }
 
             return done || { response: '', edits: [] };

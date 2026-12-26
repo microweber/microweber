@@ -440,8 +440,9 @@ export class LiveEditWidgetsService extends BaseComponent{
         // redundant here.
         const _hdr = adminSidebarEl.querySelector('.fi-sidebar-header-ctn') || adminSidebarEl.querySelector('.fi-sidebar-header');
         if (_hdr) { _hdr.style.setProperty('display', 'none', 'important'); }
-        // "Back to admin" affordance at the top of the drawer.
+        // "Back to admin" affordance + explicit close (×) at the top of the drawer.
         this.#injectAdminBackButton(adminSidebarEl);
+        this.#injectAdminCloseButton(adminSidebarEl);
         // `mw-live-edit-sidebar-start` drives the admin sidebar's expanded
         // label styling (live-edit-mobile.css). `mw-live-edit-admin-open`
         // (task-2026-09-06-darkaudit) additionally marks that the drawer is the
@@ -524,6 +525,34 @@ export class LiveEditWidgetsService extends BaseComponent{
             a.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z"/></svg><span>Back to admin</span>';
             sidebarEl.insertBefore(a, sidebarEl.firstChild);
         } catch (e) { /* non-blocking — sidebar still usable without the shortcut */ }
+    }
+
+    // task-2026-12-26 — explicit close (×) affordance pinned to the top-right of
+    // the admin drawer. On desktop the ONLY close paths were re-clicking the
+    // toolbar Admin button (not discoverable) or the Filament dim overlay (which
+    // is lg:hidden on desktop, so absent) — users reported "I can't close the
+    // sidebar". This always-visible × calls closeAdminSidebar() directly.
+    // Injected once per element (guarded on the class).
+    #injectAdminCloseButton(sidebarEl) {
+        try {
+            if (!sidebarEl || sidebarEl.querySelector('.mw-le-admin-close')) { return; }
+            const doc = sidebarEl.ownerDocument;
+            const btn = doc.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mw-le-admin-close';
+            btn.setAttribute('aria-label', 'Close admin menu');
+            btn.setAttribute('title', 'Close');
+            btn.style.cssText = 'position:absolute;top:8px;right:8px;z-index:5;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(128,128,128,.14);color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0;';
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+            btn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                this.closeAdminSidebar();
+            });
+            // `position:absolute` resolves against the drawer, which we set to
+            // position:fixed on open — so the × sits inside the drawer's top-right.
+            sidebarEl.appendChild(btn);
+        } catch (e) { /* non-blocking — toggle via Admin button still closes it */ }
     }
 
     closeAdminSidebar() {
