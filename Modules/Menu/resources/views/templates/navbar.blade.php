@@ -72,6 +72,24 @@ if ($mt && is_string($mt)) {
     {!! $mt !!}
 
     <style>
+        /* Baseline horizontal layout for the navbar skin's own marker class.
+           Low specificity (single class) so any template that styles its menu
+           wrapper (e.g. .mw-vhmbgr--navigation .navbar-nav, .navigation .navbar-nav)
+           overrides it; it only takes effect on templates that ship no menu CSS,
+           preventing the Bootstrap default (flex-direction: column) from stacking
+           the items vertically. */
+        ul.navbar--big-default {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: 1rem;
+            row-gap: .25rem;
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        ul.navbar--big-default > li { list-style: none; }
         .navbar--big-default li.nav-item:hover > ul {
             display: block !important;
             position: absolute !important;
