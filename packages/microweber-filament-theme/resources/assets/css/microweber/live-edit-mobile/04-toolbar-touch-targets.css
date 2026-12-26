@@ -17,6 +17,22 @@
  * Filament admin chrome is untouched.
  * ------------------------------------------------------------------ */
 @media (max-width: 768px), (pointer: coarse) {
+    /* Uniform toolbar height. The VIEW / SAVE / hamburger buttons below
+       are each bumped to the 44px WCAG floor, but the text buttons
+       (Admin, +ADD, AI) kept Bootstrap's 36px, so the bar showed TWO
+       heights on mobile (the "buttons not same size" report). Pin every
+       toolbar .btn/.btn-icon to the same 44px so the row reads as one
+       consistent control strip — and every target clears WCAG 2.5.5.
+       Higher specificity (page scope) + !important beats the 36px
+       `#toolbar .btn.live-edit-toolbar-buttons` desktop rule. */
+    .mw-admin-live-edit-page #toolbar .live-edit-toolbar-buttons:not(.mw-segmented__cell),
+    .mw-live-edit-page #toolbar .live-edit-toolbar-buttons:not(.mw-segmented__cell) {
+        min-height: 44px !important;
+        height: 44px !important;
+        display: inline-flex !important;
+        align-items: center;
+    }
+
     /* VIEW button. Cover both the id and the class so the fix
        binds whichever selector future refactors keep. */
     .mw-admin-live-edit-page #mw-page-set-preview-mode,

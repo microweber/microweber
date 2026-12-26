@@ -184,11 +184,13 @@ export const  SystemDialogsService = {
         attrsForSettings.from_url = mw.app.canvas.getWindow().location.href;
 
 
-        var src = route('live_edit.module_settings') + "?" + json2url(attrsForSettings);
-
-
-
-       // var src = mw.settings.site_url + 'api/module?id=mw_global_reset_content_editor&live_edit=true&module_settings=true&type=editor/reset_content&autosize=true';
+        // Use the same URL builder the toolbar/right-rail dropdowns use
+        // (getModuleSettingsUrl), so this resolves to the registered Filament
+        // ResetContentModuleSettingsPage when available. Hardcoding the legacy
+        // `route('live_edit.module_settings')` sent every call to the deprecated
+        // module-settings.blade.php stub ("This file is deprecated"), which
+        // cannot render the Filament reset-content page.
+        var src = mw.app.adminModules.getModuleSettingsUrl(moduleType, attrsForSettings);
 
         if(typeof(root_element_id) != 'undefined') {
             var src = src + '&root_element_id='+root_element_id;
