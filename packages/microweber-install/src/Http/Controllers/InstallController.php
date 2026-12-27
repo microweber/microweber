@@ -560,7 +560,18 @@ class InstallController extends Controller
                     }
 
                     $this->log('Publishing vendor assets');
-                    app()->module_manager->publish_vendor_assets();
+                    try {
+                        app()->module_manager->publish_vendor_assets();
+                    } catch (\Throwable $e) {
+                        // In symlink-install mode public/vendor points at the
+                        // root-owned shared tree, so vendor:publish/filament:assets
+                        // can trigger a tempnam() warning that Laravel promotes to
+                        // a fatal ErrorException. The assets already exist in the
+                        // shared tree, so this step is non-essential here — never
+                        // let it abort the install before the template + default
+                        // content are seeded further below.
+                        $this->log('Vendor asset publish warning (non-fatal): ' . $e->getMessage());
+                    }
 
                     if (!is_link(public_path('storage'))) {
                         //make sure the storage is linked
