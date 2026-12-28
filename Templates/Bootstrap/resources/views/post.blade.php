@@ -163,7 +163,7 @@ if (isset($post['created_by']) && (int) $post['created_by'] > 0) {
                             <h2 id="post-comments-heading-<?php print CONTENT_ID; ?>" class="h4 mb-3">
                                 {{ __('Comments') }}
                             </h2>
-                            <module type="comments" id="post-comments-<?php print CONTENT_ID; ?>"/>
+                            <module type="comments" id="post-comments"/>
                         </section>
                     @endif
 
@@ -177,8 +177,7 @@ if (isset($post['created_by']) && (int) $post['created_by'] > 0) {
                                 limit="3"
                                 hide_paging="true"
                                 related="true"
-                                exclude_ids="<?php print CONTENT_ID; ?>"
-                                id="post-bottom-related-<?php print CONTENT_ID; ?>"/>
+                                id="post-bottom-related"/>
                     </aside>
                 </x-col>
             </x-row>
