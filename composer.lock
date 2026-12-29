@@ -6629,16 +6629,16 @@
         },
         {
             "name": "laravel/prompts",
-            "version": "v0.3.28",
+            "version": "v0.3.29",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/prompts.git",
-                "reference": "72247703c4d4ac1d6122955c90433aa9429bd236"
+                "reference": "2620e1a43526a13e9e22a55fc5d3a681718e9ff2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/prompts/zipball/72247703c4d4ac1d6122955c90433aa9429bd236",
-                "reference": "72247703c4d4ac1d6122955c90433aa9429bd236",
+                "url": "https://api.github.com/repos/laravel/prompts/zipball/2620e1a43526a13e9e22a55fc5d3a681718e9ff2",
+                "reference": "2620e1a43526a13e9e22a55fc5d3a681718e9ff2",
                 "shasum": ""
             },
             "require": {
@@ -6681,9 +6681,9 @@
             ],
             "description": "Add beautiful and user-friendly forms to your command-line applications.",
             "support": {
-                "source": "https://github.com/laravel/prompts/tree/v0.3.28"
+                "source": "https://github.com/laravel/prompts/tree/v0.3.29"
             },
-            "time": "2026-11-23T14:41:10+00:00"
+            "time": "2026-12-07T15:51:45+00:00"
         },
         {
             "name": "laravel/sanctum",
@@ -8186,16 +8186,16 @@
         },
         {
             "name": "livewire/livewire",
-            "version": "v4.4.10",
+            "version": "v4.4.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/livewire/livewire.git",
-                "reference": "33bd7d18b52d787b107bb7da9911be3c392b88c3"
+                "reference": "bc405ddd36eea5f08a60113ea79d3030ba3b9911"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/livewire/livewire/zipball/33bd7d18b52d787b107bb7da9911be3c392b88c3",
-                "reference": "33bd7d18b52d787b107bb7da9911be3c392b88c3",
+                "url": "https://api.github.com/repos/livewire/livewire/zipball/bc405ddd36eea5f08a60113ea79d3030ba3b9911",
+                "reference": "bc405ddd36eea5f08a60113ea79d3030ba3b9911",
                 "shasum": ""
             },
             "require": {
@@ -8250,7 +8250,7 @@
             "description": "A front-end framework for Laravel.",
             "support": {
                 "issues": "https://github.com/livewire/livewire/issues",
-                "source": "https://github.com/livewire/livewire/tree/v4.4.10"
+                "source": "https://github.com/livewire/livewire/tree/v4.4.14"
             },
             "funding": [
                 {
@@ -8258,7 +8258,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-24T13:59:35+00:00"
+            "time": "2026-12-29T02:38:59+00:00"
         },
         {
             "name": "maennchen/zipstream-php",
