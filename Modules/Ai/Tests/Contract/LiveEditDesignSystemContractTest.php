@@ -162,6 +162,10 @@ final class LiveEditDesignSystemContractTest extends TestCase
                 'TEXT OVER A PHOTO / IMAGE BACKGROUND ALWAYS NEEDS A CONTRAST SCRIM',
                 'Text over a background image must get an overlay scrim + explicit high-contrast colour so a dark headline never ends up invisible over a dark photo.',
             ],
+            'restyling existing component preserves responsive + box constraints' => [
+                'RESTYLING AN EXISTING TEMPLATE COMPONENT',
+                'When recolouring/reshaping a shipped template component the agent must re-add the mobile grid collapse, reset min-width + cap button max-width so controls do not overflow their cell, and keep indicators square (aspect-ratio/flex) so yes/no dots never render as ellipses.',
+            ],
         ];
     }
 
