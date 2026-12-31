@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Backup\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
 use MicroweberPackages\Install\TemplateInstaller;
 use Modules\Content\Models\Content;
 
@@ -115,6 +116,18 @@ class InstallTemplateContentCommand extends Command
         if ($this->option('activate')) {
             $installer->setDefaultTemplate($template);
             $this->info("Set {$template} as the current template.");
+
+            // Flush caches in-process so the freshly-imported content and the
+            // newly-activated template render immediately (options, content and
+            // menus are cached). Folding this in lets callers such as the SaaS
+            // template-apply endpoint skip a separate `cache:clear` artisan boot
+            // (~2s) — one process instead of two. Best-effort: a cache hiccup
+            // must not fail an otherwise-successful import.
+            try {
+                Artisan::call('cache:clear');
+            } catch (\Throwable $e) {
+                $this->warn('cache:clear after activate failed (non-fatal): '.$e->getMessage());
+            }
         }
 
         $pages = Content::query()->where('content_type', 'page')->where('is_deleted', 0)->count();
