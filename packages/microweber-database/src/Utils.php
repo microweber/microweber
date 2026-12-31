@@ -39,6 +39,42 @@ class Utils
         }
     }
 
+    /**
+     * Map a raw column type (as persisted in a backup's __table_structures,
+     * e.g. "varchar", "datetime", "int") to a Laravel Blueprint method name.
+     * The structures store DB-native types, but Blueprint has no varchar()/
+     * int()/blob() methods — calling one throws BadMethodCallException, which
+     * aborts build_table mid-restore. Inside the writer's transaction that
+     * rolls back the table's Schema::create too, so core tables (content,
+     * media) end up MISSING and every page 500s with "no such table". Unknown
+     * types fall back to string() so a restore never dies on an odd type.
+     */
+    public function mapRawTypeToBlueprint($type)
+    {
+        if (!is_string($type) || $type === '') {
+            return 'string';
+        }
+        $key = strtolower(trim($type));
+        if (($p = strpos($key, '(')) !== false) {
+            $key = substr($key, 0, $p); // strip length/precision: varchar(255) -> varchar
+        }
+        $map = [
+            'varchar' => 'string', 'char' => 'string', 'string' => 'string',
+            'tinytext' => 'text', 'text' => 'text', 'mediumtext' => 'mediumText', 'longtext' => 'longText',
+            'int' => 'integer', 'integer' => 'integer', 'tinyint' => 'tinyInteger',
+            'smallint' => 'smallInteger', 'mediumint' => 'mediumInteger', 'bigint' => 'bigInteger',
+            'decimal' => 'decimal', 'numeric' => 'decimal', 'float' => 'float', 'double' => 'double', 'real' => 'float',
+            'bool' => 'boolean', 'boolean' => 'boolean',
+            'date' => 'date', 'datetime' => 'dateTime', 'timestamp' => 'timestamp', 'time' => 'time', 'year' => 'integer',
+            'json' => 'json', 'blob' => 'binary', 'binary' => 'binary', 'uuid' => 'uuid',
+        ];
+        if (isset($map[$key])) {
+            return $map[$key];
+        }
+
+        return method_exists(\Illuminate\Database\Schema\Blueprint::class, $type) ? $type : 'string';
+    }
+
     public function build_table($table_name, $fields_to_add, $use_cache = false)
     {
 
@@ -116,7 +152,7 @@ class Utils
 
 
                         if (!$col_exist) {
-                            $fluent = $schema->$type($name);
+                            $fluent = $schema->{$class->mapRawTypeToBlueprint($type)}($name);
                             if ($is_default !== null) {
                                 $fluent->default($is_default)->nullable();
                             }

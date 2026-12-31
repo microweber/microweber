@@ -307,11 +307,7 @@ class DatabaseWriter
             $this->_deleteOldContent();
 
 
-            if (isset($this->content->__table_structures)) {
-                $this->log('Building database tables');
-
-                DatabaseManager::build_tables($this->content->__table_structures);
-            }
+            $this->buildTablesFromContent();
             $success = array();
 
 
@@ -362,9 +358,7 @@ class DatabaseWriter
             return array("success" => "Nothing to import in database on this step.");
         }
 
-        if (isset($this->content->__table_structures)) {
-            DatabaseManager::build_tables($this->content->__table_structures);
-        }
+        $this->buildTablesFromContent();
 
         // All db tables
         $topItemsForSave = array();
@@ -477,6 +471,66 @@ class DatabaseWriter
                 }
             }
         }
+    }
+
+    /**
+     * Create any tables declared in the backup's __table_structures that do not
+     * yet exist (and add missing columns). Two bugs made this a no-op before:
+     *   1. The structures were read via object syntax ($this->content->__table_
+     *      structures) but setContent() stores an array (the reader + Restore's
+     *      rel_type pass hand it back as an assoc array), so isset() was always
+     *      false and build_tables never ran — a template whose default-content
+     *      restore needed to (re)create core tables (content, media) ended up
+     *      with them MISSING and every page 500'd with "no such table: content".
+     *   2. build_table only adds columns when the per-table field map is an
+     *      array; a stdClass (json_decode without assoc) yields an id-only
+     *      table. We force deep-array form here so both paths build real tables.
+     */
+    private function buildTablesFromContent()
+    {
+        $structures = null;
+        if (is_object($this->content) && isset($this->content->__table_structures)) {
+            $structures = $this->content->__table_structures;
+        } elseif (is_array($this->content) && isset($this->content['__table_structures'])) {
+            $structures = $this->content['__table_structures'];
+        }
+        if (empty($structures)) {
+            return;
+        }
+        $structures = json_decode(json_encode($structures), true);
+        if (!is_array($structures)) {
+            return;
+        }
+
+        // Augment each table's structure with any column that appears in the
+        // backup's DATA rows but is missing from its (possibly stale) structure
+        // — e.g. a column added by a later migration (media.is_synced_to_cdn)
+        // that predates the saved structure. Without this the row insert fails
+        // with "table X has no column named Y", the whole restore transaction
+        // rolls back, and the freshly-built core tables (content, media) vanish
+        // — leaving the site 500ing on "no such table: content". Unknown
+        // columns are added as nullable text (SQLite affinity is loose; the
+        // value round-trips fine).
+        $dataset = is_array($this->content) ? $this->content : (array) $this->content;
+        foreach ($dataset as $table => $rows) {
+            if ($table === '__table_structures' || !isset($structures[$table]) || !is_array($structures[$table])) {
+                continue;
+            }
+            if (!is_array($rows) || empty($rows)) {
+                continue;
+            }
+            foreach ($rows as $row) {
+                foreach ((array) $row as $col => $val) {
+                    if (is_string($col) && $col !== '' && $col[0] !== '$'
+                        && $col !== 'save_to_table' && !isset($structures[$table][$col])) {
+                        $structures[$table][$col] = 'text';
+                    }
+                }
+            }
+        }
+
+        $this->log('Building database tables');
+        DatabaseManager::build_tables($structures);
     }
 
     private function _deleteOldContent()

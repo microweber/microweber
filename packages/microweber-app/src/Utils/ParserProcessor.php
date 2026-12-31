@@ -1495,7 +1495,28 @@ class ParserProcessor
         // Bridge to the real edit-field store so saved region content replaces
         // each .edit default — the piece that lets real pages render their
         // authored content through the new pipeline.
-        $editFieldLoader = function ($field, $rel, $relId, $cid) {
+        // Editable region values are stored with the portable {SITE_URL}
+        // placeholder (see ExtendedSave / ReplaceSiteUrlCast). The legacy read
+        // path resolved it on the way out via replace_site_url_back; this new
+        // loader reads the content ROW column (and edit_field) directly, so it
+        // must resolve the token itself or restored/imported demo content
+        // renders image/link URLs literally as "{SITE_URL}templates/..." (also
+        // its URL-encoded form once a browser resolves the broken relative URL).
+        // Mirrors the layout-level replacement at the top of this method.
+        $resolveSiteUrlToken = static function ($value) {
+            if (!is_string($value) || $value === '') {
+                return $value;
+            }
+            if (strpos($value, '{SITE_URL}') === false
+                && strpos($value, '{MW_SITE_URL}') === false
+                && strpos($value, '%7BSITE_URL%7D') === false) {
+                return $value;
+            }
+            $site = UrlManager::site();
+            return str_replace(['{SITE_URL}', '{MW_SITE_URL}', '%7BSITE_URL%7D'], $site, $value);
+        };
+
+        $editFieldLoader = function ($field, $rel, $relId, $cid) use ($resolveSiteUrlToken) {
             if (!$field || !$rel) {
                 return null;
             }
@@ -1511,7 +1532,7 @@ class ParserProcessor
                 && in_array($rel, ['content', 'page', 'post', 'inherit'], true)) {
                 $row = app()->content_manager->get_by_id((int) $cid);
                 if (is_array($row) && isset($row[$field]) && is_string($row[$field]) && $row[$field] !== '') {
-                    return $row[$field];
+                    return $resolveSiteUrlToken($row[$field]);
                 }
                 // fall through to edit_field for content stored that way instead
             }
@@ -1522,7 +1543,7 @@ class ParserProcessor
                 $query .= '&rel_id=' . (int) $cid;
             }
             $value = app()->content_manager->edit_field($query);
-            return is_string($value) ? $value : null;
+            return is_string($value) ? $resolveSiteUrlToken($value) : null;
         };
 
         // Match the legacy flow: tell the Blade MicroweberModuleTagCompiler to
@@ -1558,6 +1579,17 @@ class ParserProcessor
                 if (method_exists($this, 'replace_url_placeholders')) {
                     $result = $this->replace_url_placeholders($result);
                 }
+                // Legacy parity: the phpQuery flow resolved the portable site-url
+                // placeholders at the end of process(). Saved page content and
+                // shipped demo content store them (src="{SITE_URL}templates/...")
+                // so without this the public render emits them literally and
+                // every such image 404s.
+                $siteUrl = UrlManager::site();
+                $result = str_replace(
+                    ['{SITE_URL}', '{MW_SITE_URL}', '%7BSITE_URL%7D'],
+                    $siteUrl,
+                    $result
+                );
             }
 
             return $result;

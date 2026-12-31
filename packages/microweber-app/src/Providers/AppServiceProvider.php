@@ -598,6 +598,25 @@ class AppServiceProvider extends ServiceProvider
     {
         View::addNamespace('app', __DIR__ . '/../resources/views');
 
+        // Make Laravel's `cache:clear` / `optimize:clear` ALSO flush the
+        // Microweber cache_manager. The MW cache is a separate file-backed
+        // adapter (rendered full-page / module / parsed-layout output), not
+        // Laravel's default store, so `cache:clear` alone left it stale — e.g.
+        // a page whose output cache still held unresolved {SITE_URL} tokens
+        // survived the clear. Clearing the MW adapter here does not recurse
+        // into Laravel's store, so there is no loop.
+        $this->app['events']->listen(\Illuminate\Console\Events\CommandFinished::class, function ($event) {
+            if (in_array($event->command, ['cache:clear', 'optimize:clear'], true)) {
+                try {
+                    if ($this->app->bound('cache_manager')) {
+                        $this->app->make('cache_manager')->clear();
+                    }
+                } catch (\Throwable $e) {
+                    // Cache cleanup must never break the artisan command.
+                }
+            }
+        });
+
 
         //   \Illuminate\Support\Facades\Vite::useBuildDirectory('build');
 
