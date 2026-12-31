@@ -99,6 +99,15 @@
         // default design-vars.css and before the saved scheme + child base.css + live_edit.css.
         $mwChildVarsRel = 'templates/' . $mwActiveTplLower . '/design-styles/design-vars.css';
         $mwChildVarsFile = function_exists('public_path') ? public_path($mwChildVarsRel) : '';
+        // NOTE: the is_file() guards below are @-suppressed on purpose. Under a SaaS
+        // tenant open_basedir (see saas-php-open-basedir-hardening) these public
+        // paths can be symlinks whose target resolves OUTSIDE the allowed roots
+        // (e.g. a template base.css symlinked to a dev/build path); a bare is_file()
+        // on such a path raises an open_basedir ErrorException that fatals the WHOLE
+        // page (every render of that child template 500s). @is_file() makes an
+        // unreadable/restricted path simply read as "absent" so the link is skipped
+        // and the site still renders. The <link href> itself is an HTTP URL that
+        // Apache serves regardless of PHP's open_basedir, so a present file still loads.
         // Colour scheme: read from the per-template `template_css` option — the same
         // store the Live Edit colour editor writes via
         // TemplateCustomCss::liveEdit()->saveContent(). DB-backed, so it needs no
@@ -109,7 +118,7 @@
             $mwSchemeCss = (string) get_option('template_css', 'template_' . $mwActiveTpl);
         }
     @endphp
-    @if ($mwActiveTplLower !== '' && $mwActiveTplLower !== 'base' && $mwChildVarsFile && is_file($mwChildVarsFile))
+    @if ($mwActiveTplLower !== '' && $mwActiveTplLower !== 'base' && $mwChildVarsFile && @is_file($mwChildVarsFile))
         {{-- 4. Child (extra) template design tokens — its identity design-vars.css.
              Loaded after Base's default tokens (so the child's --mw-* win) and before
              the saved colour scheme + child base.css + live_edit.css (so those override). --}}
@@ -120,7 +129,7 @@
              editor's live edits since it is the same option the editor saves to. --}}
         <style id="mw-template-design-vars" type="text/css">{!! $mwSchemeCss !!}</style>
     @endif
-    @if ($mwActiveTplLower !== '' && $mwActiveTplLower !== 'base' && $mwChildCssFile && is_file($mwChildCssFile))
+    @if ($mwActiveTplLower !== '' && $mwActiveTplLower !== 'base' && $mwChildCssFile && @is_file($mwChildCssFile))
         <link rel="stylesheet" href="{{ asset($mwChildCssRel) }}" id="mw-template-design" type="text/css" media="all">
     @endif
 
