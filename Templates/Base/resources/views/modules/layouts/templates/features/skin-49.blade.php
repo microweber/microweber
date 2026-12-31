@@ -49,15 +49,15 @@
     <x-row class="d-flex">
                 <div class="mb-4 text-center">
                     <h2 data-mwplaceholder="{{ _e('Enter title here') }}">Our solutions</h2>
-                    <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your.</p>
+                    <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                 </div>
 
                 <div class="col-sm-10 col-md-6 col-xl-3 mb-4 cloneable element safe-mode">
                     <a class="d-flex flex-column text-center shadow features-49-boxes background-color-element element p-4 safe-mode">
                         <i class="mb-4 d-inline-block safe-element no-typing mw-micon-Address-Book" style="font-size: 40px;" data-mw-live-edithover="true"></i>
                         <div class="safe-mode">
-                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Feature Title</h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your.</p>
+                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Here is a little more about what we do.</h5>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </a>
                 </div>
@@ -66,8 +66,8 @@
                     <a class="d-flex flex-column text-center shadow features-49-boxes background-color-element element p-4 safe-mode">
                         <i class="mb-4 d-inline-block safe-element no-typing mw-micon-Address-Book" style="font-size: 40px;" data-mw-live-edithover="true"></i>
                         <div class="safe-mode">
-                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Feature Title</h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your.</p>
+                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Here is a little more about what we do.</h5>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </a>
                 </div>
@@ -76,8 +76,8 @@
                     <a class="d-flex flex-column text-center shadow features-49-boxes background-color-element element p-4 safe-mode">
                         <i class="mb-4 d-inline-block safe-element no-typing mw-micon-Address-Book" style="font-size: 40px;" data-mw-live-edithover="true"></i>
                         <div class="safe-mode">
-                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Feature Title</h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your.</p>
+                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Here is a little more about what we do.</h5>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </a>
                 </div>
@@ -86,8 +86,8 @@
                     <a class="d-flex flex-column text-center shadow features-49-boxes background-color-element element p-4 safe-mode">
                         <i class="mb-4 d-inline-block safe-element no-typing mw-micon-Address-Book" style="font-size: 40px;" data-mw-live-edithover="true"></i>
                         <div class="safe-mode">
-                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Feature Title</h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your.</p>
+                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Here is a little more about what we do.</h5>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </a>
                 </div>

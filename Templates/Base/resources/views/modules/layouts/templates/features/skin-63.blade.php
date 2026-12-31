@@ -99,7 +99,7 @@
                             </svg>
                             <i class="mw-micon-Basket-Ball"></i>
                         </div>
-                        <h4 data-mwplaceholder="{{ _e('Enter title here') }}"><a href="">Lorem Ipsum</a></h4>
+                        <h4 data-mwplaceholder="{{ _e('Enter title here') }}"><a href="">Your Heading Here</a></h4>
                         <p data-mwplaceholder="{{ _e('Enter text here') }}">Voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi</p>
                     </div>
                 </div>

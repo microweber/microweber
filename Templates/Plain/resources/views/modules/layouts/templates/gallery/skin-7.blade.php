@@ -20,7 +20,7 @@ categories: Gallery
                         <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-2.jpg') }}" alt=""/>
                     </div>
                     <div class="py-4 mt-md-auto">
-                        <h5 class="mb-2">Pictures In The Sky</h5>
+                        <h5 class="mb-2">Featured Highlights</h5>
                         <p>History of modern astronomy, there is probably no one.</p>
                     </div>
                 </div>
@@ -30,7 +30,7 @@ categories: Gallery
                         <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-3.jpg') }}" alt=""/>
                     </div>
                     <div class="py-4 mt-md-auto">
-                        <h5 class="mb-2">Radio Astronomy</h5>
+                        <h5 class="mb-2">Our Approach</h5>
                         <p>History of modern astronomy, there is probably no one.</p>
                     </div>
                 </div>
@@ -40,7 +40,7 @@ categories: Gallery
                         <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-4.jpg') }}" alt=""/>
                     </div>
                     <div class="py-4 mt-md-auto">
-                        <h5 class="mb-2">The Amazing Hubble</h5>
+                        <h5 class="mb-2">Our Latest Work</h5>
                         <p>History of modern astronomy, there is probably no one.</p>
                     </div>
                 </div>
@@ -50,7 +50,7 @@ categories: Gallery
                         <img loading="lazy" src="{{ asset('templates/big/img/layouts/gallery-1-5.jpg') }}" alt=""/>
                     </div>
                     <div class="py-4 mt-md-auto">
-                        <h5 class="mb-2">Look Up In The Sky</h5>
+                        <h5 class="mb-2">What Sets Us Apart</h5>
                         <p>History of modern astronomy, there is probably no one.</p>
                     </div>
                 </div>

@@ -36,7 +36,7 @@ categories: Content
                         </div>
 
                         <div class="col-md-6  regular-mode allow-drop allow-select">
-                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">Stu Unger Rise And Fall Of A Poker Genius</h5>
+                            <h5 data-mwplaceholder="{{ _e('Enter title here') }}">A Story Worth Telling</h5>
                             <p data-mwplaceholder="{{ _e('Enter text here') }}">According to the research firm Frost & Sullivan, the estimated size of the North American </p>
                         </div>
                     </x-row>

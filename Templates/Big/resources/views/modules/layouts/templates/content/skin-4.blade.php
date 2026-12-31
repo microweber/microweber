@@ -29,19 +29,19 @@ categories: Content
     </x-row>
 
     <x-row class="mb-3 py-4 nodrop no-select">
-        <x-feature-item title="First Title" text="Point of Sale hardware, the till at a shop check out, has become very complex" col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
+        <x-feature-item title="Our Mission" text="Everything is designed to be straightforward, dependable and easy to rely on day to day." col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
             <module type="btn" button_style="btn-primary" text="Learn more"/>
         </x-feature-item>
 
-        <x-feature-item title="Second Title" text="Point of Sale hardware, the till at a shop check out, has become very complex" col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
+        <x-feature-item title="Our Approach" text="Everything is designed to be straightforward, dependable and easy to rely on day to day." col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
             <module type="btn" button_style="btn-primary" text="Learn more"/>
         </x-feature-item>
 
-        <x-feature-item title="Third Title" text="Point of Sale hardware, the till at a shop check out, has become very" col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
+        <x-feature-item title="Our Promise" text="Everything is designed to be straightforward, dependable and easy to rely on." col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
             <module type="btn" button_style="btn-primary" text="Learn more"/>
         </x-feature-item>
 
-        <x-feature-item title="Last Title" text="Point of Sale hardware, the till at a shop check out, has become very complex" col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
+        <x-feature-item title="Our Values" text="Everything is designed to be straightforward, dependable and easy to rely on day to day." col-class="col-12 col-md-6 col-lg-3" class="mb-md-4 p-4 d-flex flex-column allow-select allow-drop">
             <module type="btn" button_style="btn-primary" text="Learn more"/>
         </x-feature-item>
     </x-row>

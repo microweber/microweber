@@ -15,8 +15,8 @@ categories: Testimonials
 >
     <x-row class="text-center">
                 <div class="col-12 col-lg-10 col-lg-8 mx-auto">
-                    <h5>Pictures In The Sky</h5>
-                    <p>The $79 iWork ’08 appears to be a good deal for anyone needing an affordable office suite for the Mac. Apple has finally added a spreadsheet application. At first glance, Numbers is an elegant no-brainer for anyone migrating from Microsoft Excel.</p>
+                    <h5>Featured Highlights</h5>
+                    <p>Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.</p>
                     <br /><br /><br />
                 </div>
             </x-row>

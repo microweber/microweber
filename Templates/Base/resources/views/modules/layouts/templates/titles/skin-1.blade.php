@@ -24,7 +24,7 @@ categories: Titles
     <x-row class="text-center mb-5">
         <x-col size-lg="10" class="mx-auto regular-mode text-center">
             <module type="breadcrumb"/>
-            <x-section-heading tag="h1" subtitle="It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout." class="mb-3">Design Concept</x-section-heading>
+            <x-section-heading tag="h1" subtitle="We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you." class="mb-3">Design Concept</x-section-heading>
         </x-col>
     </x-row>
 </x-layout-section>

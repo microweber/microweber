@@ -28,38 +28,38 @@ categories: Price Lists
                     <div class="col-md-6 allow-select regular-mode">
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">MUSSALES SOUP</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 23.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 23.00</span></div>
                             <hr class="price-list-hr">
                         </div>
 
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">SICILIAN MEATBALLS</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 30.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 30.00</span></div>
                             <hr class="price-list-hr">
                         </div>
 
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">ITALIAN SPAGHETTI</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 35.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 35.00</span></div>
                             <hr class="price-list-hr">
                         </div>
                     </div>
                     <div class="col-md-6 allow-select regular-mode">
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">BEEF BURGER</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 23.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 23.00</span></div>
                             <hr class="price-list-hr">
                         </div>
 
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">ROAST CHIKEN</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 30.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 30.00</span></div>
                             <hr class="price-list-hr">
                         </div>
 
                         <div class="cloneable element py-2">
                             <div class="py-2"><h6 class="safe-element">SEAFOOD SALAD</h6></div>
-                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Lorem Ipsum has been the industry's standard dummy text</p><span class="col-4 justify-content-end text-end text-right px-0">$ 35.00</span></div>
+                            <div class="d-flex"><p class="price-list-content col-8 safe-element px-0">Quality work, delivered with care.</p><span class="col-4 justify-content-end text-end text-right px-0">$ 35.00</span></div>
                             <hr class="price-list-hr">
                         </div>
                     </div>

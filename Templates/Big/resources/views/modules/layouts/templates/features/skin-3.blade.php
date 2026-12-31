@@ -31,7 +31,7 @@ categories: Features
                         </div>
 
                         <div class="col-md-9 regular-mode">
-                            <h4 data-mwplaceholder="<?php _e('Enter title here'); ?>">Pictures In The Sky</h4>
+                            <h4 data-mwplaceholder="<?php _e('Enter title here'); ?>">Featured Highlights</h4>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>" class="mb-2">Naturally, as you grow in your love of astronomy, you will</p>
                             <module type="btn" text="Learn More" button_style="btn-primary" class="mt-3" button_size=""/>
                         </div>
@@ -47,7 +47,7 @@ categories: Features
                         </div>
 
                         <div class="col-md-9 regular-mode">
-                            <h4 data-mwplaceholder="<?php _e('Enter title here'); ?>">Pictures In The Sky</h4>
+                            <h4 data-mwplaceholder="<?php _e('Enter title here'); ?>">Featured Highlights</h4>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>" class="mb-2">Naturally, as you grow in your love of astronomy, you will</p>
                             <module type="btn" text="Learn More" button_style="btn-primary" class="mt-3" button_size=""/>
                         </div>

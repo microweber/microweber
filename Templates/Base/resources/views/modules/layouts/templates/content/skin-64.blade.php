@@ -20,7 +20,7 @@ categories: Content
 >
     <div class="col-lg-10 mx-auto   regular-mode allow-drop allow-select">
                 <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-3">Design Concept</h3>
-                <p class="pb-md-4" data-mwplaceholder="{{ _e('Enter text here') }}">It is a long established fact that a reader will be distracted by
+                <p class="pb-md-4" data-mwplaceholder="{{ _e('Enter text here') }}">Clear, dependable and built around what you need.
                     <br> the readable content of a page when looking at its layout.</p>
             </div>
 

@@ -15,7 +15,7 @@ categories: Text block
 >
     <x-row class="text-center">
                 <div class="mw-default-layout-background-text col-8 mx-auto regular-mode">
-                    <p data-mwplaceholder="<?php _e('Enter text here'); ?>" class="mb-0">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
+                    <p data-mwplaceholder="<?php _e('Enter text here'); ?>" class="mb-0">Quality work, delivered with care.</p>
                 </div>
             </x-row>
 </x-layout-section>

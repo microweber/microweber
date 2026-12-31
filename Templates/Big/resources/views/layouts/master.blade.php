@@ -31,6 +31,14 @@
     <?php // print get_template_stylesheet(); ?>
 
     @yield('head')
+    <style>
+        @media (max-width: 767.98px) {
+            .navigation-holder .mw-big-header-logo {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+    </style>
 
 </head>
 

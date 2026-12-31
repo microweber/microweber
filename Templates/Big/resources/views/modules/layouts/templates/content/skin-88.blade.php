@@ -40,7 +40,7 @@ type: layout
                         </div>
                         <div>
                             <h3>Web Design</h3>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat. Aenean eu felis nisi.</p>
+                            <p>Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
                         </div>
                     </div>
                 </div>
@@ -52,7 +52,7 @@ type: layout
                         </div>
                         <div>
                             <h3>Product Design</h3>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat. Aenean eu felis nisi.</p>
+                            <p>Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
                         </div>
                     </div>
                 </div>
@@ -64,7 +64,7 @@ type: layout
                         </div>
                         <div>
                             <h3>Branding</h3>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat. Aenean eu felis nisi.</p>
+                            <p>Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
                         </div>
                     </div>
                 </div>
@@ -76,7 +76,7 @@ type: layout
                         </div>
                         <div>
                             <h3>Graphic and video</h3>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat. Aenean eu felis nisi.</p>
+                            <p>Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
                         </div>
                     </div>
                 </div>

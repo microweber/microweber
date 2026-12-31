@@ -31,7 +31,7 @@
                         <img loading="lazy" src="{{ template_asset('img/layouts/gallery-1-6.jpg') }}" alt=""/>
                     </div>
                     <div class="mt-3 col-md-10 mx-auto regular-mode">
-                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Radio Astronomy</h3>
+                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Our Approach</h3>
                         <p data-mwplaceholder="{{ _e('Enter text here') }}">There are a number of instructions to be followed at the time of refilling an inkjet cartridge. So whenever your printer ink runs dry you need to follow the below steps for inkjet cartridge refill.</p>
                         <br/>
                         <module type="btn" button_style="btn-primary" button_size="btn-md" text="Learn more"/>

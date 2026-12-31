@@ -43,7 +43,7 @@ categories: Team
 
                         <div class="col-12 col-md-6 col-12 mx-auto text-center text-xl-start d-flex align-items-center justify-content-center">
                             <div>
-                                <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tincidunt amet sit placerat diam praesent pharetra at. Gravida ornare mauris pretium tortor, ac in nulla eleifend.</p>
+                                <p class="mb-4">Every detail matters to us. We take the time to understand your goals and deliver work that is thoughtful, reliable and built to last.</p>
                                 <br/>
                                 <module type="btn" button_text="View All" button_style="team-17-btn"/>
                             </div>

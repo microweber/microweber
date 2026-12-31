@@ -101,9 +101,7 @@ categories: Features
                     <div class="why-box background-color-element element">
                         <h3>Why Choose Yummy?</h3>
                         <p>
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Duis aute irure dolor in reprehenderit
-                            Asperiores dolores sed et. Tenetur quia eos. Autem tempore quibusdam vel necessitatibus optio ad corporis.
-                            Tenetur quia eos. Autem tempore quibusdam vel necessitatibus optio ad corporis. Tenetur quia eos. Autem tempore quibusdam vel necessitatibus optio ad corporis.
+                            We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                         </p>
                         <div class="text-center">
                            <module type="btn" button_style="btn btn-outline" button_text="Learn More"/>

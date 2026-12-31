@@ -65,7 +65,7 @@ type: layout
                 </div>
 
                 <div class="col-lg-6 col-12 mt-5 mt-lg-0 allow-select safe-mode">
-                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut dolore</h4>
+                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Here is a little more about what we do.</h4>
                     <div class="avatar-group border-top py-5 mt-5">
                         <img class="img-fluid avatar-image cloneable element p-0" loading="lazy" src="{{ asset('modules/teamcard/default-content/1.jpg') }}" alt=""/>
                         <img class="img-fluid avatar-image avatar-image-left cloneable element p-0" loading="lazy" src="{{ asset('modules/teamcard/default-content/2.jpg') }}" alt=""/>

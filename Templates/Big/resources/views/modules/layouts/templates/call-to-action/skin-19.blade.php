@@ -16,7 +16,7 @@ categories: Call to Action
 >
     <x-row>
                 <div class="col-12 mx-auto text-center regular-mode">
-                    <h3 data-mwplaceholder="{{ _e('Enter title here') }}">The Amazing Hubble</h3>
+                    <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Our Latest Work</h3>
                     <p data-mwplaceholder="{{ _e('Enter title here') }}">Have you ever finally just gave in to the temptation and read your horoscope in the newspaper on Sunday morning? Sure, we all have.</p>
                 </div>
             </x-row>

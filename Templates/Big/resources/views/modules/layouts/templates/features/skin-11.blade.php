@@ -21,7 +21,7 @@
                         </div>
                         <div class="col-md-10 regular-mode">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Features Title</h4>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Astronomy is one of the oldest sciences of all time. When archeologists unearth ancient civilizations, even as far back as the cavemen, they invariably find art that shows mans unquenchable fascination.</p>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                             <module class="mt-3" type="btn" text="Learn More" button_style="btn-primary" button_size=" "/>
                         </div>
                     </div>
@@ -34,7 +34,7 @@
                         </div>
                         <div class="col-md-10 regular-mode">
                             <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Features Title</h4>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Astronomy is one of the oldest sciences of all time. When archeologists unearth ancient civilizations, even as far back as the cavemen, they invariably find art that shows mans unquenchable fascination.</p>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                             <module class="mt-3" type="btn" text="Learn More" button_style="btn-primary" button_size=" "/>
                         </div>
                     </div>

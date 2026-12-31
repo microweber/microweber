@@ -22,7 +22,7 @@ categories: Titles
             <x-row class="text-center">
                 <div class="col-8 col-md-6 mx-auto background-color-element element" style="background-color: #FFFFFF; padding: 80px 50px">
                     <h3 data-mwplaceholder="{{ __('Enter title here') }}">The future is here and belongs to you.</h3>
-                    <p data-mwplaceholder="{{ __('Enter text here') }}">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.</p>
+                    <p data-mwplaceholder="{{ __('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                 </div>
             </x-row>
         </div>

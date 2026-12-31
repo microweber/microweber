@@ -67,7 +67,7 @@ type: layout
                 <div class="col-lg-6">
                     <div class="section-heading mt-5">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}">Discover More About Our Country</h4>
-                        <p data-mwplaceholder="{{ _e('Enter text here') }}">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
+                        <p data-mwplaceholder="{{ _e('Enter text here') }}">Here is a little more about what we do.</p>
                     </div>
                     <x-row>
                         <div class="col-sm-6 cloneable element safe-mode">
@@ -97,7 +97,7 @@ type: layout
                             </div>
                         </div>
                     </x-row>
-                    <p style="color: #afafaf; margin-top: 15px;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
+                    <p style="color: #afafaf; margin-top: 15px;">Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.</p>
                     <div class="main-button mt-5">
                         <module type="btn" button_style="btn btn-primary" button_text="Discover More" />
                     </div>

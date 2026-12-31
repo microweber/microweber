@@ -16,7 +16,7 @@ categories: Testimonials
     <x-row class="text-center">
                 <div class="col-12 col-lg-8 col-lg-6 mx-auto">
                     <h4>Testimonials</h4>
-                    <p>Stu Unger is one of the biggest superstars to have emerged from the professional poker world.</p>
+                    <p>Every detail matters to us. We take the time to understand your goals and deliver work that is thoughtful, reliable and built to last.</p>
                     <br /><br /><br />
                 </div>
             </x-row>

@@ -44,11 +44,11 @@
                             <div class="d-flex align-items-center justify-content-md-start justify-content-center safe-mode mb-2">
                                 <i class="me-3 safe-element no-typing mw-micon-Sun" style="font-size: 40px;"></i>
                                 <div class="regular-mode">
-                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Feature Title</h4>
+                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Here is a little more about what we do.</h4>
                                 </div>
                             </div>
                             <div class="regular-mode">
-                                <p data-mwplaceholder="{{ _e('Enter text here') }}">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters.</p>
+                                <p data-mwplaceholder="{{ _e('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                             </div>
                         </div>
 
@@ -56,11 +56,11 @@
                             <div class="d-flex align-items-center justify-content-md-start justify-content-center safe-mode mb-2">
                                 <i class="me-3 safe-element no-typing mw-micon-Sun-CloudyRain" style="font-size: 40px;"></i>
                                 <div class="regular-mode">
-                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Feature Title</h4>
+                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Here is a little more about what we do.</h4>
                                 </div>
                             </div>
                             <div class="regular-mode">
-                                <p data-mwplaceholder="{{ _e('Enter text here') }}">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters.</p>
+                                <p data-mwplaceholder="{{ _e('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                             </div>
                         </div>
 
@@ -68,11 +68,11 @@
                             <div class="d-flex align-items-center justify-content-md-start justify-content-center safe-mode mb-2">
                                 <i class="me-3 icon-size-36px safe-element no-typing mw-micon-Cloud-Rain"></i>
                                 <div class="regular-mode">
-                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Feature Title</h4>
+                                    <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-0">Here is a little more about what we do.</h4>
                                 </div>
                             </div>
                             <div class="regular-mode">
-                                <p data-mwplaceholder="{{ _e('Enter text here') }}">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters.</p>
+                                <p data-mwplaceholder="{{ _e('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                             </div>
                         </div>
 

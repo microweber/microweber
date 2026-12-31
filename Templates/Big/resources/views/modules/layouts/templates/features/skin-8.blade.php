@@ -33,7 +33,7 @@ categories: Features
                 <div class="col-lg-3 col-md-6 col-12 mb-3 cloneable element safe-mode background-color-element">
                     <div class="h-100 d-flex flex-column border hover-bg-body p-4">
                         <div class="regular-mode">
-                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Feature Title</h5>
+                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Here is a little more about what we do.</h5>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Many of us are incredibly lucky to be doing what we love now.</p>
                         </div>
                         <module type="btn" button_style="btn-outline-primary" button_size="btn-md" text="Learn More"/>
@@ -43,7 +43,7 @@ categories: Features
                 <div class="col-lg-3 col-md-6 col-12 mb-3 cloneable element safe-mode background-color-element">
                     <div class="h-100 d-flex flex-column border hover-bg-body p-4">
                         <div class="regular-mode">
-                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Feature Title</h5>
+                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Here is a little more about what we do.</h5>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Many of us are incredibly lucky to be doing what we love now.</p>
                         </div>
                         <module type="btn" button_style="btn-outline-primary" button_size="btn-md" text="Learn More"/>
@@ -53,7 +53,7 @@ categories: Features
                 <div class="col-lg-3 col-md-6 col-12 mb-3 cloneable element safe-mode background-color-element">
                     <div class="h-100 d-flex flex-column border hover-bg-body p-4">
                         <div class="regular-mode">
-                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Feature Title</h5>
+                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Here is a little more about what we do.</h5>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Many of us are incredibly lucky to be doing what we love now.</p>
                         </div>
                         <module type="btn" button_style="btn-outline-primary" button_size="btn-md" text="Learn More"/>
@@ -63,7 +63,7 @@ categories: Features
                 <div class="col-lg-3 col-md-6 col-12 mb-3 cloneable element safe-mode background-color-element">
                     <div class="h-100 d-flex flex-column border hover-bg-body p-4">
                         <div class="regular-mode">
-                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Feature Title</h5>
+                            <h5 data-mwplaceholder="<?php _e('Enter title here'); ?>">Here is a little more about what we do.</h5>
                             <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Many of us are incredibly lucky to be doing what we love now.</p>
                         </div>
                         <module type="btn" button_style="btn-outline-primary" button_size="btn-md" text="Learn More"/>

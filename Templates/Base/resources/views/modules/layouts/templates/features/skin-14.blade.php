@@ -20,7 +20,7 @@
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}" class="d-flex align-items-center">
                                 <i class="me-4 d-inline-block safe-element no-typing mw-micon-Bow-5" style="font-size: 35px;"></i>
                                 Features Title</h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your PC’s</p>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}" class="d-flex align-items-center">
                                 <i class="me-4 d-inline-block safe-element no-typing mw-micon-Aim" style="font-size: 35px;"></i> Features Title
                             </h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your PC’s</p>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </div>
                 </div>
@@ -42,7 +42,7 @@
                             <h5 data-mwplaceholder="{{ _e('Enter title here') }}" class="d-flex align-items-center">
                                 <i class="me-4 d-inline-block safe-element no-typing mw-micon-Bow-6" style="font-size: 35px;"></i> Features Title
                             </h5>
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}">Before we discuss all of the things that could be affecting your PC’s</p>
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}">We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.</p>
                         </div>
                     </div>
                 </div>

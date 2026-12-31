@@ -101,7 +101,7 @@ categories: Misc
                     <div class="misc-15-heading mt-lg-0 mt-3">
                         <p style="color: #7A6AD8;" data-mwplaceholder="{{ _e('Enter title here') }}">About Us</p>
                         <h4 class="font-weight-bold" data-mwplaceholder="{{ _e('Enter title here') }}">What makes us the best academy online?</h4>
-                        <p data-mwplaceholder="{{ _e('Enter title here') }}">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravid risus commodo.</p>
+                        <p data-mwplaceholder="{{ _e('Enter title here') }}">Every detail matters to us. We take the time to understand your goals and deliver work that is thoughtful, reliable and built to last.</p>
                         <div class="misc-15-main-button">
                             <module type="btn" text="Read More" button_style="btn-primary"/>
                         </div>

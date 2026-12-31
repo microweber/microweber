@@ -17,7 +17,7 @@ categories: Team
     <x-row>
                 <div class="mb-5">
                     <h3>Meet our Team</h3>
-                    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. <br> Deserunt doloribus ducimus expedita labore non odit quibusdam repellendus sunt.</p>
+                    <p> Clear, dependable and built around what you need. <br> Deserunt doloribus ducimus expedita labore non odit quibusdam repellendus sunt.</p>
                 </div>
             </x-row>
 

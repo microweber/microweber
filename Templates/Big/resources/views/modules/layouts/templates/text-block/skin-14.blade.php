@@ -20,9 +20,9 @@ categories: Text block
             <div class="mw-layout-container no-element container safe-mode {{ $layout_classes ?? '' }} edit" field="layout-text-block-skin-14-{{ $params['id'] }}" rel="module">
                 <x-row class="text-center">
                     <div class="col-12 regular-mode col-lg-10 mx-auto">
-                        <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Lorem Ipsum is simply dummy text of the printing.</p>
+                        <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Quality work, delivered with care.</p>
                         <br>
-                        <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
+                        <p data-mwplaceholder="<?php _e('Enter text here'); ?>">Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.</p>
                     </div>
                 </x-row>
             </div>

@@ -17,7 +17,7 @@ categories: Call to Action
                 <x-row class="d-flex align-items-center justify-content-between">
                     <div class="col-12 col-lg-8 text-center text-lg-start mx-auto regular-mode">
                         <h3 data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #ffffff;">Get Free Marketing Analysis </h3>
-                        <p data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #ffffff;">Amet minim mallit non desnit Lorem Ipsum ast sit aliqua dolor do amet sit velit lorem ipsum velit</p>
+                        <p data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #ffffff;">Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
                     </div>
 
                     <div class="col-12 col-lg-4">

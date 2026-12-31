@@ -62,8 +62,7 @@
                 <div class="col-lg-8 pt-4 pt-lg-0 content safe-mode">
                     <h3 data-mwplaceholder="{{ _e('Enter title here') }}">UI/UX Designer &amp; Web Developer.</h3>
                     <p data-mwplaceholder="{{ _e('Enter text here') }}" class="fst-italic mb-4">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-                        magna aliqua.
+                        We focus on what makes a real difference: clear communication, dependable quality, and a team that genuinely cares about getting it right for you.
                     </p>
                     <x-row>
                         <div class="col-lg-6">

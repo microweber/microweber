@@ -20,7 +20,7 @@ categories: Content
                 <div class="col-xl-5 col-lg-6   position-lg-absolute px-0" style="left: 5%; top: 20%; z-index: 1; min-height: 400px!important;">
                     <div class="regular-mode mh-400 p-5 element no-drag background-color-element allow-select allow-drop" style="background-color: #000;">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #fff;">Become a Explorer</h4>
-                        <p data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #fff;">It is a long established fact that a reader will be distracted by
+                        <p data-mwplaceholder="{{ _e('Enter title here') }}" style="color: #fff;">Clear, dependable and built around what you need.
                             <br> the readable content of a page when looking at its layout.
                         </p>
                     </div>

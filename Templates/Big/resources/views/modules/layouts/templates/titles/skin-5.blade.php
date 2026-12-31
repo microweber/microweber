@@ -19,7 +19,7 @@ categories: Titles
     <x-row class="text-center mb-5">
                 <div class="col-lg-10 mx-auto text-left regular-mode">
                     <h5 data-mwplaceholder="{{ __('Enter title here') }}">A universe is a concept that usually means the entire space-time continuum in which we exist.</h5>
-                    <p data-mwplaceholder="{{ __('Enter text here') }}">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.</p>
+                    <p data-mwplaceholder="{{ __('Enter text here') }}">We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.</p>
                 </div>
             </x-row>
 </x-layout-section>

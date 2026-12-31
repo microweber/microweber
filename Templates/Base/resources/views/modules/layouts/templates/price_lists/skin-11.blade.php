@@ -26,49 +26,49 @@ categories: Price Lists
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">Mussales soup</span></div>
                     <div class="price">$ 23.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">Sicilian meatballs</span></div>
                     <div class="price">$ 25.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">ITALIAN SPAGHETTI</span></div>
                     <div class="price">$ 12.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">SEAFOOD SALAD</span></div>
                     <div class="price">$ 17.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">BEEF BURGER</span></div>
                     <div class="price">$ 10.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">ROAST CHICKEN</span></div>
                     <div class="price">$ 23.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">STUFFED STRAWBERRY</span></div>
                     <div class="price">$ 15.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
 
                 <div class="col-md-6 item cloneable element regular-mode">
                     <div class="title"><span class="safe-element">GRILLED FISH</span></div>
                     <div class="price">$ 37.00</div>
-                    <p>Lorem Ipsum has been the industry's standard dummy text</p>
+                    <p>Quality work, delivered with care.</p>
                 </div>
             </x-row>
 

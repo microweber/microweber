@@ -24,8 +24,8 @@ categories: Content
                 <div class="col-12 col-sm-10 col-lg-6 mx-auto text-center text-lg-start d-flex align-items-center">
 
                     <div class="col-md-10 mx-auto   text-center regular-mode allow-drop allow-select">
-                        <h5 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-4  ">Look Up In The Sky</h5>
-                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-4">The Basics Of Buying A Telescope</h3>
+                        <h5 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-4  ">What Sets Us Apart</h5>
+                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-4">Everything You Need to Know</h3>
 
                         <p data-mwplaceholder="{{ _e('Enter text here') }}">To ensure the blackest blacks and sharpest colors on every print job, the Eclipse OEM-compatible toner cartridges use just premium</p>
                         <br/>

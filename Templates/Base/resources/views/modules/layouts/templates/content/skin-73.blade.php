@@ -27,7 +27,7 @@ categories: Content
                            </div>
 
                            <div class="regular-mode allow-drop allow-select">
-                            <p data-mwplaceholder="{{ _e('Enter text here') }}" class="py-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. <br> Tincidunt amet sit placerat diam praesent pharetra at.
+                            <p data-mwplaceholder="{{ _e('Enter text here') }}" class="py-4">Clear, dependable and built around what you need. <br> Tincidunt amet sit placerat diam praesent pharetra at.
                                 <br> Gravida ornare mauris pretium tortor, ac in nulla eleifend.</p>
                             <br/>
                             <module type="btn" text="Contact Us" button_style="content-73-btn"/>
@@ -43,7 +43,7 @@ categories: Content
                                </div>
 
                                <div class="regular-mode allow-drop allow-select">
-                               <p>Lorem upsum dolor sit amet, consectetur adipiscing elit.</p>
+                               <p>Clear, dependable and built around what you need.</p>
 
                            </div>
                            </div>
@@ -54,7 +54,7 @@ categories: Content
                                </div>
 
                                <div class="regular-mode allow-drop allow-select">
-                               <p data-mwplaceholder="{{ _e('Enter text here') }}">Lorem upsum dolor sit amet, consectetur adipiscing elit.</p>
+                               <p data-mwplaceholder="{{ _e('Enter text here') }}">Clear, dependable and built around what you need.</p>
                            </div>
                            </div>
                        </div>

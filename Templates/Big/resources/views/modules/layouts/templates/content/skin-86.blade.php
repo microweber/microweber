@@ -30,7 +30,7 @@ type: layout
                 <x-row class="align-items-center py-5">
                     <div class="col-lg-9 col-12">
                         <h2 data-mwplaceholder="{{ _e('Enter title here') }}" class="text-white mb-3">Become an <u class="text-info">event speaker?</u></h2>
-                        <p data-mwplaceholder="{{ _e('Enter text here') }}"> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut dolore</p>
+                        <p data-mwplaceholder="{{ _e('Enter text here') }}"> Here is a little more about what we do.</p>
                     </div>
                     <div class="col-lg-3 col-12 ms-lg-auto mt-4 mt-lg-0">
                         <module type="btn" button_style="btn-primary" text="Register Today"/>

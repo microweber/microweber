@@ -16,15 +16,15 @@ categories: Features
 >
     <x-row class="text-center">
         <x-col size="12" size-lg="8" class="mx-auto regular-mode">
-            <x-section-heading tag="h3">The Feature Title</x-section-heading>
+            <x-section-heading tag="h3">Clear, dependable and built around what you need.</x-section-heading>
         </x-col>
     </x-row>
 
     <x-row class="text-center mt-sm-5 mt-3">
-        <x-feature-item icon="mw-micon-Android-Store" title="Feature Title" text="Speaking comes to most people as naturally as breathing. On many occasions our words are." col-class="col-sm-6 col-md-3" class="mx-auto" />
+        <x-feature-item icon="mw-micon-Android-Store" title="A Feature You Offer" text="We make complex things simple and keep you informed at every step, so you always know what is happening and why." col-class="col-sm-6 col-md-3" class="mx-auto" />
 
-        <x-feature-item icon="mw-micon-Add" title="Feature Title" text="Speaking comes to most people as naturally as breathing. On many occasions our words are." col-class="col-sm-6 col-md-3" class="mx-auto" />
+        <x-feature-item icon="mw-micon-Add" title="A Feature You Offer" text="We make complex things simple and keep you informed at every step, so you always know what is happening and why." col-class="col-sm-6 col-md-3" class="mx-auto" />
 
-        <x-feature-item icon="mw-micon-Add-Window" title="Feature Title" text="Speaking comes to most people as naturally as breathing. On many occasions our words are." col-class="col-sm-6 col-md-3" class="mx-auto" />
+        <x-feature-item icon="mw-micon-Add-Window" title="A Feature You Offer" text="We make complex things simple and keep you informed at every step, so you always know what is happening and why." col-class="col-sm-6 col-md-3" class="mx-auto" />
     </x-row>
 </x-layout-section>

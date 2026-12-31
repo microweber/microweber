@@ -21,7 +21,7 @@ categories: Content
                     <i class="mw-micon-Atom icon-size-62px safe-element"></i>
 
 
-                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Pictures In The Sky</h3>
+                        <h3 data-mwplaceholder="{{ _e('Enter title here') }}">Featured Highlights</h3>
                         <p data-mwplaceholder="{{ _e('Enter text here') }}">What if you "think" you don't know enough about your topic? Then, do some research. Read books and magazines. Do some searches on the Internet. Who knows? You might find an area, a niche, that is just waiting for you to fill it with useful information.</p>
                         <br>
                         <module type="btn" text="Explore" button_style="btn-primary"/>

@@ -151,9 +151,7 @@
                 <div class="col-lg-5 text-center">
                     <h2 class="mw-featured4-heading mb-4">Our Features</h2>
                     <p class="mw-featured4-sub-heading mb-4">
-                        Image fifth midst the greater may, firmament have. Grass two created seed said, won't and. Open fill our
-                        moved make divided morning give created, one dominion can't is wherein isn't seas living give seed forth
-                        isn't dominion.
+                        We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                     </p>
                 </div>
             </x-row>
@@ -175,9 +173,7 @@
                         <div class="mw-featured4-icon mb-4 safe-element no-typing"><i class="fa fa-random no-typing"></i></div>
                         <h4 class="mw-featured4-title fw-bold mb-3">Branding</h4>
                         <p class="mw-featured4-content mb-0">
-                            Creepeth isn't created firmament whose doesn't from meat, is gathering make had cattle multiply form us
-                            replenish third appear good creeping. You're the fruit face morning, day to own midst them. Had from
-                            also you're over gathered in waters behold.
+                            Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.
                         </p>
                     </div>
                 </div>

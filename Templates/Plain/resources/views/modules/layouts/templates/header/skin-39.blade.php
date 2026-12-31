@@ -96,7 +96,7 @@ $layout_classes .= ' ' . $classes['padding_top'] . ' ' . $classes['padding_botto
                 <div class="col-lg-12">
                     <h5 class="header-39-title" data-mwplaceholder="@lang('Enter title here')">Book Prefered Deal Here</h5>
                     <h3 class="mb-4" data-mwplaceholder="@lang('Enter title here')">Make Your Reservation</h3>
-                    <p data-mwplaceholder="@lang('Enter text here')">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt uttersi labore et dolore magna aliqua is ipsum suspendisse ultrices gravida</p>
+                    <p data-mwplaceholder="@lang('Enter text here')">Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
 
                     <div class="main-button my-5">
                        <module type="btn" button_style="btn btn-secondary" button_text="Discover More" />

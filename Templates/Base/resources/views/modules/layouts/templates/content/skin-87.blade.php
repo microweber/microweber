@@ -72,11 +72,9 @@ type: layout
                         </div>
                     </div>
                     <p class="mb-0 p-xl-4 p-3">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                        Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                        We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                         <br><br>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                        Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                        We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                     </p>
                 </div>
 
@@ -91,11 +89,9 @@ type: layout
                     </div>
                     <div class="content-87-p-wrapper order-sm-1 order-2">
                         <p class="mb-0 p-xl-4 p-3">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                            Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                            Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.
                             <br><br>
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                            Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                            Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.
                         </p>
                     </div>
                 </div>
@@ -110,11 +106,9 @@ type: layout
                         </div>
                     </div>
                     <p class="mb-0 p-xl-4 p-3">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                        Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                        We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                         <br><br>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                        Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                        We keep things simple and do them well. That means clear communication at every stage, dependable quality you can count on, and a friendly team that treats your project as if it were our own. Whatever you are planning, we will help you shape it, refine it and see it through with confidence.
                     </p>
                 </div>
 
@@ -129,11 +123,9 @@ type: layout
                     </div>
                     <div class="content-87-p-wrapper order-sm-1 order-2">
                         <p class="mb-0 p-xl-4 p-3">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                            Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                            Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.
                             <br><br>
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi scelerisque justo sed mattis volutpat.
-                            Aenean eu felis nisi. Suspendisse quis porta tortor, id cursus mauris. Nulla facilisi.
+                            Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.
                         </p>
                     </div>
                 </div>

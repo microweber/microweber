@@ -42,7 +42,7 @@ type: layout
                     <div class="content-82-white-box shadow-sm background-color-element element">
                         <h4 data-mwplaceholder="{{ _e('Enter title here') }}" class="mb-3">Your awesome title</h4>
                         <p data-mwplaceholder="{{ _e('Enter text here') }}">Update your audience on new developments and how you're overcoming challenges.</p>
-                        <p data-mwplaceholder="{{ _e('Enter text here') }}">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
+                        <p data-mwplaceholder="{{ _e('Enter text here') }}">Great results start with really understanding what you need. Our team pairs years of hands-on experience with a sharp eye for detail and a real commitment to getting things right the first time. From the first conversation to the final handover we keep you informed, listen closely to your feedback, and make sure every step moves you closer to the outcome you want.</p>
                         <p></p>
                         <module type="btn" button_style="btn-primary" button_size="btn-md" text="Learn more"/>
                     </div>

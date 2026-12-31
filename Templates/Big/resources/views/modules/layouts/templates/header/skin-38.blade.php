@@ -89,7 +89,7 @@ categories: Header
                         <h4 data-mwplaceholder="@lang('Enter title here')">EXPLORE OUR COUNTRY</h4>
                         <div class="line-dec background-color-element element"></div>
                         <h2 data-mwplaceholder="@lang('Enter title here')">Welcome To Caribbean</h2>
-                        <p data-mwplaceholder="@lang('Enter text here')">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt uttersi labore et dolore magna aliqua is ipsum suspendisse ultrices gravida</p>
+                        <p data-mwplaceholder="@lang('Enter text here')">Thoughtful, dependable and built around what you actually need is how we approach every project.</p>
 
                         <div class="main-button">
                             <module type="btn" button_style="btn btn-secondary" text="Discover More"/>
