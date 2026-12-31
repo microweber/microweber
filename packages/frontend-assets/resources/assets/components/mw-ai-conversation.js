@@ -804,6 +804,20 @@ export class MwAiConversation extends MicroweberBaseClass {
         // Strip Kimi's stray <think> tags.
         s = s.replace(/<\/?think>/gi, "").replace(/\r\n/g, "\n");
 
+        // Strip the model's NATIVE in-band tool-call tokens (GLM/Kimi/DeepSeek
+        // harmony style): `<|tool_calls_section_begin|> … <|tool_calls_section_end|>`,
+        // and per-call `toolName:idx<|tool_call_argument_begin|>{json}<|tool_call_end|>`.
+        // These are the raw form of tool calls the agent ALSO emits as structured SSE
+        // `tool` frames (which render as collapsed chips). When a model leaks them into
+        // its text channel they must never show as prose — they'd dump a wall of JSON
+        // args (the "bleeding out of the box" symptom). Remove whole blocks (handling a
+        // stream cut mid-block via the `$` fallback), the tool-name:idx prefix that
+        // precedes an argument token, then any leftover `<|…|>` sentinel.
+        s = s.replace(/<\|tool_calls_section_begin\|>[\s\S]*?(?:<\|tool_calls_section_end\|>|$)/g, "");
+        s = s.replace(/[^\s<`]*<\|tool_call_(?:begin|argument_begin)\|>[\s\S]*?(?:<\|tool_call_end\|>|$)/g, "");
+        s = s.replace(/<\|[a-z0-9_]+\|>/gi, "");
+        s = s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+
         // Pull out fenced code blocks first so their contents aren't parsed.
         const codeBlocks = [];
         s = s.replace(/```[a-z]*\n?([\s\S]*?)```/gi, (_m, code) => {
