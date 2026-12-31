@@ -1949,6 +1949,10 @@ function MwAi() {
             get_edit_fields: function() { return { ok: true, message: 'edit fields read' }; },
             get_computed_styles: function() { return { ok: true, message: 'computed styles read' }; },
             get_css_vars: function() { return { ok: true, message: 'css vars read' }; },
+            // Read-only: the server-side get_css tool returns the current AI CSS
+            // (global/page/all) to the model. No canvas effect — ack as a clean chip
+            // so it doesn't render as "unknown tool get_css". task-2026-12-31.
+            get_css: function() { return { ok: true, message: 'css read' }; },
             get_selected_element: function() { return { ok: true, message: 'selection read' }; },
             get_selected_layout: function() { return { ok: true, message: 'selection read' }; },
 

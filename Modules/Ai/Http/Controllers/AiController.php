@@ -329,9 +329,9 @@ class AiController extends Controller
             // Extract response content
             $responseContent = '';
             if ($response instanceof \NeuronAI\Chat\Messages\Message) {
-                $responseContent = $response->getContent();
+                $responseContent = $this->stripModelControlTokens((string) $response->getContent());
             } elseif (is_string($response)) {
-                $responseContent = $response;
+                $responseContent = $this->stripModelControlTokens($response);
             } else {
                 $responseContent = 'I processed your message but couldn\'t generate a proper response.';
             }
@@ -728,12 +728,43 @@ class AiController extends Controller
     protected function neuronMessageText(mixed $result): string
     {
         if ($result instanceof \NeuronAI\Chat\Messages\Message) {
-            return (string) $result->getContent();
+            return $this->stripModelControlTokens((string) $result->getContent());
         }
         if (is_string($result)) {
-            return $result;
+            return $this->stripModelControlTokens($result);
         }
         return '';
+    }
+
+    /**
+     * Strip a model's NATIVE in-band tool-call tokens from assistant TEXT.
+     *
+     * Some local/cloud models (GLM/Kimi/DeepSeek harmony style) leak their tool-call
+     * format into the text channel instead of (or alongside) the structured call:
+     *   toolName:idx<|tool_call_argument_begin|>{json args}<|tool_call_end|>
+     *   <|tool_calls_section_begin|> … <|tool_calls_section_end|>
+     * Those calls are ALSO parsed into real tool executions (rendered as chips), so
+     * the raw tokens are duplicate machinery that would dump a wall of JSON into the
+     * chat bubble ("bleeding out of the box"). Strip them HERE so BOTH the stored
+     * AgentChatMessage.content (clean history reloads) and the emitted done.response
+     * are clean — authoritative, independent of the client bundle version. The client
+     * renderMarkdown() strips the same tokens as a second layer. task-2026-12-31.
+     */
+    protected function stripModelControlTokens(string $s): string
+    {
+        if ($s === '' || strpos($s, '<|') === false) {
+            return $s;
+        }
+        // Whole tool-calls section (the `$` fallback handles a stream cut mid-block).
+        $s = preg_replace('/<\|tool_calls_section_begin\|>.*?(?:<\|tool_calls_section_end\|>|$)/s', '', $s) ?? $s;
+        // Per-call block incl. the `toolName:idx` prefix that precedes an argument token.
+        $s = preg_replace('/[^\s<`]*<\|tool_call_(?:begin|argument_begin)\|>.*?(?:<\|tool_call_end\|>|$)/s', '', $s) ?? $s;
+        // Any leftover sentinel token.
+        $s = preg_replace('/<\|[a-z0-9_]+\|>/i', '', $s) ?? $s;
+        // Tidy trailing whitespace the removal leaves behind.
+        $s = preg_replace('/[ \t]+\n/', "\n", $s) ?? $s;
+        $s = preg_replace('/\n{3,}/', "\n\n", $s) ?? $s;
+        return trim($s);
     }
 
     /**
