@@ -45,6 +45,8 @@ class SiteStatsPage extends Page
             \Modules\SiteStats\Filament\Widgets\BrowsersWidget::class,
             \Modules\SiteStats\Filament\Widgets\LanguagesWidget::class,
             \Modules\SiteStats\Filament\Widgets\RecentVisitorsWidget::class,
+            // Captured user-action events (GA4 / UTM + LOGIN / SIGN_UP / PURCHASE …)
+            \Modules\SiteStats\Filament\Widgets\UserActivityWidget::class,
         ];
     }
 

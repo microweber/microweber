@@ -45,10 +45,23 @@ trait ReadsSiteTemplates
             }
 
             foreach ($map as $dir) {
+                // Skip dotfiles (e.g. .gitkeep) up front. Under a tenant
+                // open_basedir (SaaS hardening) with symlinked template roots,
+                // an is_file()/is_dir() call on a dotfile path can raise an
+                // open_basedir ErrorException, 500-ing the whole template scan
+                // (and the Setup Wizard page that relies on site_templates()).
+                $base = basename((string) $dir);
+                if ($base === '' || $base[0] === '.') {
+                    continue;
+                }
+
                 $template_path = normalize_path($path . DIRECTORY_SEPARATOR . $dir);
                 $template_path = rtrim(ltrim($template_path, '.'), '\\');
 
-                if (is_file($template_path) || !is_dir($template_path)) {
+                // Suppress warnings so an open_basedir notice can't bubble up as
+                // an exception — a non-directory / unreadable entry is simply
+                // skipped.
+                if (@is_file($template_path) || !@is_dir($template_path)) {
                     continue;
                 }
 
