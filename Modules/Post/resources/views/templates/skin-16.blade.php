@@ -13,7 +13,7 @@ description: Posts 16
 @once
     <link rel="stylesheet" href="{{ asset('modules/post/css/post-skins.css') }}">
 @endonce
-<div class="row merry-blog-posts blog-posts-3">
+<div class="container-fluid"><div class="row merry-blog-posts blog-posts-3">
     @if(empty($data))
        <p class="mw-pictures-clean">No posts added. Please add posts to the module.</p>
    @else
@@ -59,7 +59,7 @@ description: Posts 16
             </div>
         @endforeach
     @endif
-</div>
+</div></div>
 
 @if (isset($pages_count) and $pages_count > 1 and isset($paging_param))
     <module type="pagination" pages_count="{{ $pages_count }}" paging_param="{{ $paging_param }}"/>

@@ -10,7 +10,7 @@ description: Posts 3
 */
 @endphp
 
-<div class="row blog-posts-3">
+<div class="container-fluid"><div class="row blog-posts-3">
     @if(empty($data))
        <p class="mw-pictures-clean">No posts added. Please add posts to the module.</p>
    @else
@@ -55,7 +55,7 @@ description: Posts 3
             </div>
         @endforeach
     @endif
-</div>
+</div></div>
 
 @if (isset($pages_count) and $pages_count > 1 and isset($paging_param))
     <module type="pagination" pages_count="{{ $pages_count }}" paging_param="{{ $paging_param }}"/>
