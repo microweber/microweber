@@ -336,3 +336,9 @@ scratchpad-*/
 /Templates/Yummy/
 Templates/Biolinks/
 Templates/School/
+
+# AI assistant working dirs / agent instruction files (local-only, untracked)
+.autodev/
+.claude/
+.grok/
+AGENTS.md
