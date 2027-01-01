@@ -76,14 +76,29 @@ class BaseTemplateTest extends TestCase
      */
     public function testMasterLayoutLoadsCssFramework()
     {
-        $layoutPath = templates_path() . 'Base/resources/views/layouts/master.blade.php';
-        $content = file_get_contents($layoutPath);
+        // The CSS framework <link> lives in the shared head-asset partial since the
+        // engine-slice-R1 extraction; assert against master + partial together.
+        $content = $this->headChainSource();
 
         $this->assertStringContainsString(
             'microweber-css-framework-bootstrap/css/mw-framework.css',
             $content,
             'Master layout must load the shared CSS framework'
         );
+    }
+
+    /**
+     * The Base head-asset cascade now lives in a shared partial that the master
+     * @includes (engine slice R1). Tests that assert on the emitted head chain read
+     * master + partial together so they pin behaviour regardless of which file a
+     * given link physically sits in.
+     */
+    private function headChainSource(): string
+    {
+        $base = templates_path() . 'Base/resources/views/layouts/';
+        return file_get_contents($base . 'master.blade.php')
+            . "\n"
+            . file_get_contents($base . 'partials/template-head.blade.php');
     }
 
     /**
@@ -224,41 +239,52 @@ class BaseTemplateTest extends TestCase
     }
 
     /**
-     * Test that the Base template has the same number of module skins as Big.
+     * Base must be a SUPERSET of Big's module skins (engine slice R14).
+     *
+     * The old assertion required Base and Big to have an EQUAL skin count. That is
+     * wrong for the "one stack, two parents" architecture: Base is the canonical
+     * skin superset (430) and Big is a strict subset (406). What actually matters
+     * for a child rendering through either parent is that every skin Big ships also
+     * exists in Base (by relative path), so a Big-origin layout always resolves.
      */
-    public function testModuleSkinsCountMatchesBig()
+    public function testBaseIsSupersetOfBigModuleSkins()
     {
         $basePath = templates_path() . 'Base/resources/views/modules/layouts/templates';
         $bigPath = templates_path() . 'Big/resources/views/modules/layouts/templates';
 
-        $baseSkins = glob($basePath . '/**/*.blade.php') ?: [];
-        $bigSkins = glob($bigPath . '/**/*.blade.php') ?: [];
-
-        // Use recursive directory iterator for full count
-        $baseCount = 0;
-        if (is_dir($basePath)) {
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($basePath));
-            foreach ($it as $file) {
-                if ($file->getExtension() === 'php' && str_contains($file->getFilename(), '.blade.')) {
-                    $baseCount++;
+        $relSkins = static function (string $root): array {
+            $out = [];
+            if (is_dir($root)) {
+                $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root));
+                foreach ($it as $file) {
+                    if ($file->getExtension() === 'php' && str_contains($file->getFilename(), '.blade.')) {
+                        $out[] = ltrim(str_replace($root, '', $file->getPathname()), '/');
+                    }
                 }
             }
-        }
+            sort($out);
+            return $out;
+        };
 
-        $bigCount = 0;
-        if (is_dir($bigPath)) {
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($bigPath));
-            foreach ($it as $file) {
-                if ($file->getExtension() === 'php' && str_contains($file->getFilename(), '.blade.')) {
-                    $bigCount++;
-                }
-            }
-        }
+        $baseSkins = $relSkins($basePath);
+        $bigSkins = $relSkins($bigPath);
 
-        $this->assertEquals(
-            $bigCount,
-            $baseCount,
-            'Base template must have the same number of module skins as Big'
+        $this->assertNotEmpty($baseSkins, 'Base must ship module skins');
+        $this->assertNotEmpty($bigSkins, 'Big must ship module skins');
+
+        $missingInBase = array_values(array_diff($bigSkins, $baseSkins));
+        $this->assertSame(
+            [],
+            $missingInBase,
+            'Base must contain every Big module skin (Base is the skin superset). Missing: '
+                . implode(', ', array_slice($missingInBase, 0, 20))
+        );
+
+        // Base is expected to be strictly larger (it is the superset).
+        $this->assertGreaterThanOrEqual(
+            count($bigSkins),
+            count($baseSkins),
+            'Base skin count must be >= Big skin count (superset)'
         );
     }
 
@@ -324,12 +350,82 @@ class BaseTemplateTest extends TestCase
      */
     public function testMasterLayoutHasSavedColorSchemeLoader()
     {
-        $layoutPath = templates_path() . 'Base/resources/views/layouts/master.blade.php';
-        $content = file_get_contents($layoutPath);
+        // The saved-scheme loader moved into the shared head-asset partial (R1).
+        $content = $this->headChainSource();
 
         $this->assertStringContainsString('mw-template-saved-design', $content, 'Saved design style block ID must exist');
         $this->assertStringContainsString('mw-template-', $content, 'Template option group loader must exist');
         $this->assertStringContainsString('--mw', $content, 'Must reference --mw CSS variables');
+    }
+
+    /**
+     * Engine slice 1: the head-asset cascade is extracted to ONE shared partial
+     * (R1), the <body> carries a stable mw-tpl-<slug> scope class (R2), the
+     * header/footer skins come from template config with today's values as
+     * defaults (R3), the child identity CSS prefers css/template.css then falls
+     * back to css/base.css (R5), and the saved --mw-* block emits after the child
+     * token + identity layers (R11).
+     */
+    public function testMasterIncludesSharedHeadPartial()
+    {
+        $masterPath = templates_path() . 'Base/resources/views/layouts/master.blade.php';
+        $master = file_get_contents($masterPath);
+
+        $this->assertStringContainsString(
+            "@include('templates.base::layouts.partials.template-head')",
+            $master,
+            'Master must include the shared head-asset partial (R1)'
+        );
+        $this->assertFileExists(
+            templates_path() . 'Base/resources/views/layouts/partials/template-head.blade.php',
+            'The shared head-asset partial must exist (R1)'
+        );
+    }
+
+    public function testBodyHasStableTemplateScopeClass()
+    {
+        $master = file_get_contents(templates_path() . 'Base/resources/views/layouts/master.blade.php');
+
+        // R2: a stable mw-tpl-<slug> (+ mw-parent-<slug>) class, additive to the
+        // legacy helper_body_classes() folder-name class.
+        $this->assertStringContainsString('mw-tpl-', $master, 'Body must carry a stable mw-tpl-<slug> scope class (R2)');
+        $this->assertStringContainsString('helper_body_classes()', $master, 'Legacy body classes must be preserved (R2, back-compat)');
+    }
+
+    public function testChromeSkinsComeFromConfigWithLegacyDefaults()
+    {
+        $master = file_get_contents(templates_path() . 'Base/resources/views/layouts/master.blade.php');
+
+        // R3: skins read from config `layout.header`/`layout.footer`, defaulting to
+        // today's hardcoded values so no-config templates render unchanged.
+        $this->assertMatchesRegularExpression('/layout\W+\[?.?header/s', $master, 'Header skin must read from layout config (R3)');
+        $this->assertStringContainsString("'menus/skin-1'", $master, 'Header skin default must stay menus/skin-1 (R3)');
+        $this->assertStringContainsString("'footers/skin-19'", $master, 'Footer skin default must stay footers/skin-19 (R3)');
+    }
+
+    public function testHeadPartialPrefersTemplateCssThenBaseCss()
+    {
+        $partial = file_get_contents(templates_path() . 'Base/resources/views/layouts/partials/template-head.blade.php');
+
+        // R5: child identity CSS prefers css/template.css, falls back to css/base.css.
+        $this->assertStringContainsString('/css/template.css', $partial, 'Child identity must prefer css/template.css (R5)');
+        $this->assertStringContainsString('/css/base.css', $partial, 'Child identity must fall back to css/base.css (R5)');
+        $posTemplate = strpos($partial, '/css/template.css');
+        $posBase = strpos($partial, '/css/base.css');
+        $this->assertLessThan($posBase, $posTemplate, 'template.css must be probed before base.css (R5)');
+    }
+
+    public function testSavedVarsEmitAfterChildTokenLayer()
+    {
+        $partial = file_get_contents(templates_path() . 'Base/resources/views/layouts/partials/template-head.blade.php');
+
+        // R11: the saved --mw-* design-picker block must emit AFTER the child token
+        // link so a user's saved scheme wins over the child template's defaults.
+        $posChildVars = strpos($partial, 'mw-template-design-vars-child');
+        $posSavedVars = strpos($partial, 'mw-template-saved-design');
+        $this->assertNotFalse($posChildVars, 'Child token link must be present');
+        $this->assertNotFalse($posSavedVars, 'Saved --mw-* block must be present');
+        $this->assertLessThan($posSavedVars, $posChildVars, 'Saved --mw-* block must emit after the child token layer (R11)');
     }
 
     /**
