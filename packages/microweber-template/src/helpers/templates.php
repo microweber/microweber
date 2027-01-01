@@ -65,12 +65,23 @@ if (!function_exists('template_asset')) {
         $path = ltrim((string) $path, '/');
         $slug = strtolower((string) template_name());
 
+        // @is_file() is @-suppressed on purpose (same open_basedir hazard the Base
+        // master guards, see saas-php-open-basedir-hardening): under a SaaS tenant
+        // open_basedir a public path may be a symlink whose target resolves outside
+        // the allowed roots; a bare is_file() would raise an ErrorException. The
+        // suppressed call simply reads such a path as "absent" and falls through.
         if ($slug !== '' && $slug !== 'big'
             && function_exists('public_path')
-            && is_file(public_path('templates/' . $slug . '/' . $path))) {
+            && @is_file(public_path('templates/' . $slug . '/' . $path))) {
             return asset('templates/' . $slug . '/' . $path);
         }
 
+        // NOTE (engine migration R7, deferred): the canonical layout demo asset set
+        // (~84 files) currently lives only in templates/big/, so Base children fall
+        // back here. The full fix — relocate that set into Base and walk the
+        // parent_template chain instead of hardcoding big — is a separate slice
+        // (it touches 132 Base skin call sites + publishes the assets) and must be
+        // render-verified; tracked in template-parent-migration-true-state memory.
         return asset('templates/big/' . $path);
     }
 }
