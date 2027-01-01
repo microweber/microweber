@@ -1649,11 +1649,17 @@ function MwAi() {
                         + '. Use edit_menu_item(id=' + (menuL.itemId || '<get it from get_menu>') + ', url="' + url + '") (or content_id for an internal page) so the link persists — a DOM href on a menu item is not saved.' };
                 }
                 if (el.tagName !== 'A') {
+                    // Prefer an <a> INSIDE the target (e.g. a wrapper div), then an
+                    // <a> AROUND it (the common "button label span inside an anchor"
+                    // shape — without this, header/CTA buttons reported "no anchor").
                     const inner = el.querySelector('a');
+                    const outer = inner ? null : (el.closest ? el.closest('a') : null);
                     if (inner) { el = inner; }
+                    else if (outer) { el = outer; }
                 }
                 if (el.tagName !== 'A') {
-                    return { ok: false, message: 'no anchor at ' + selector + ' (set_link needs an <a>)' };
+                    return { ok: false, message: 'no <a> at, inside or around ' + selector
+                        + '. If this is a button MODULE, its link is a module setting — read it with get_module_settings and set the link there; otherwise target the <a> element directly (e.g. "' + selector + ' a" or the anchor\'s own selector).' };
                 }
                 const href = url.trim();
                 if (href) {
