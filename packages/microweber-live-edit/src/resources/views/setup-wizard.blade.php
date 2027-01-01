@@ -17,133 +17,159 @@
 
 </head>
 
-<body class="bg-gray-50">
+<body class="bg-gray-50 sw-body">
 
-<main class="w-full min-h-screen py-10 bg-[#ececec]">
+<main class="sw-page w-full min-h-screen">
     <link href="//fonts.googleapis.com/css?family=Inter:200,300,400,500,600,700,800,900" rel="stylesheet"/>
-    <div class="templates-wrapper max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <!-- Loading Overlay -->
-        <div id="form-loading-overlay"
-             class="hidden fixed inset-0   bg-opacity-50 flex items-center justify-center z-50"
-             style="background-color: rgb(149 187 221);">
-            <div class="bg-white rounded-lg p-8 flex items-center gap-x-4 shadow-xl">
-                <svg class="animate-spin h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
-                     viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"
-                            fill="none"></circle>
-                    <path class="opacity-75" fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          style="fill: #ffffff;stroke-width: 0px;"></path>
-                </svg>
-                <span class="text-lg font-medium text-gray-700"
-                      id="installing_template_text">Installing template...</span>
+    @php
+        $swLogo = '';
+        try {
+            $swLogo = (string) app()->ui->admin_logo();
+        } catch (\Throwable $e) {
+            $swLogo = '';
+        }
+        $swTemplateCount = is_array($templates) ? count($templates) : 0;
+        $swCategoryCount = is_array($categories) ? count($categories) : 0;
+    @endphp
+    <div class="templates-wrapper relative">
+        <!-- Loading Overlay (id + .hidden toggle are used by installTemplate()) -->
+        <div id="form-loading-overlay" class="hidden sw-overlay" role="status" aria-live="polite">
+            <div class="sw-overlay-card">
+                <div class="sw-spinner" aria-hidden="true"></div>
+                <h2 class="sw-overlay-title">Setting up your website</h2>
+                <p class="sw-overlay-status" id="installing_template_text">Installing template...</p>
+                <div class="sw-progress" aria-hidden="true"><span></span></div>
+                <p class="sw-overlay-note">This usually takes less than a minute. Please keep this tab open.</p>
             </div>
         </div>
 
-        <div class="text-center mb-6 p-10">
-            <h2 class="text-3xl font-thin text-gray-800 mb-3">Select template for your Website</h2>
-            <p>Choose template and customize it to fit your
-                style and ideas</p>
-        </div>
+        <!-- Hero -->
+        <header class="sw-hero">
+            @if(!empty($swLogo))
+                <img class="sw-hero-logo" src="{{ $swLogo }}" alt="{{ app()->ui->brand_name() }}">
+            @endif
+            <span class="sw-eyebrow">
+                <span class="sw-eyebrow-dot" aria-hidden="true"></span>
+                Your website is ready to design
+            </span>
+            <h1 class="sw-title">Choose a template to get started</h1>
+            <p class="sw-subtitle">
+                Pick a starting point you like. Every template is fully editable, so you can
+                change the text, images, colors and layout to fit your style and ideas.
+            </p>
+            @if($swTemplateCount > 0)
+                <p class="sw-meta">
+                    <strong>{{ $swTemplateCount }}</strong> templates
+                    @if($swCategoryCount > 0)
+                        <span aria-hidden="true">&middot;</span>
+                        <strong>{{ $swCategoryCount }}</strong> categories
+                    @endif
+                </p>
+            @endif
+        </header>
 
-        <!-- Categories Pills - Centered -->
-        <div class="mb-8 flex justify-center">
-            <div
-                class="bg-[#f4f4f4] rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-3 inline-flex flex-wrap gap-2 justify-center">
-                <button onclick="filterTemplates('')"
-                        class="live-edit-label px-4 py-2 rounded-lg hover:bg-gray-100 hover:text-gray-900 hover:scale-[1.02] transition-all duration-200 text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 category-filter active"
+        <!-- Category pills -->
+        <nav class="sw-filters" aria-label="Template categories">
+            <div class="sw-pills" id="sw-pills">
+                <button type="button" onclick="filterTemplates('')"
+                        class="category-filter active"
                         data-category="">
                     All categories
                 </button>
                 @foreach($categories as $category)
-                    <button onclick="filterTemplates('{{ $category }}')"
-                            class="live-edit-label px-4 py-2 rounded-lg hover:bg-gray-100 hover:text-gray-900 hover:scale-[1.02] transition-all duration-200 text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 category-filter mt-0 mb-0"
+                    <button type="button" onclick="filterTemplates('{{ $category }}')"
+                            class="category-filter"
                             data-category="{{ $category }}">
                         {{ $category }}
                     </button>
                 @endforeach
             </div>
-        </div>
+            <button type="button" class="sw-pills-toggle" id="sw-pills-toggle" aria-expanded="false"
+                    aria-controls="sw-pills" style="display:none">
+                <span class="sw-pills-toggle-label">Show all categories</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </nav>
 
         <!-- Templates Grid -->
-        <div class="templates-container grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div class="templates-container">
             @foreach($templates as $template)
-                <div
-                    class="template-item group bg-[#f4f4f4] rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 mb-4"
-                    data-categories="{{ json_encode($template['categories']) }}">
-                    {{-- audit-test 2026-05-08 PM TASK-017 / TICKET-AB cycle-52 sweep:
-                         <img> migration. Empty <div bg-image> had nothing on top so
-                         <img> is the simpler shape; click handler kept on the wrapper. --}}
-                    {{-- Fixed-height preview box so every card is uniform: a tall
-                         screenshot (e.g. Big's full-page capture) is cropped to the
-                         top instead of blowing out the card height; a template with
-                         no screenshot shows its name on a neutral placeholder. --}}
-                    <div class="template-preview"
-                         onclick="installTemplate('{{ $template['dir_name'] }}')"
-                         style="cursor:pointer; height: 220px; overflow: hidden; display:flex; align-items:center; justify-content:center; background-color: {{ empty($template['screenshot']) ? '#e5e7eb' : 'transparent' }};">
-                        @if(!empty($template['screenshot']))
-                            <img src="{{ $template['screenshot'] }}"
-                                 alt="{{ $template['name'] ?? 'Template' }}"
-                                 loading="lazy"
-                                 decoding="async"
-                                 class="d-block w-100"
-                                 style="width:100%; height:100%; object-fit: cover; object-position: top;">
-                        @else
-                            <span style="color:#6b7280; font-size:1rem; font-weight:600; letter-spacing:.02em;">
-                                {{ preg_replace('/\s*\d+$/', '', $template['name'] ?? 'Template') }}
-                            </span>
-                        @endif
-                    </div>
-                    <div class="template-info">
+                @php
+                    $displayName = $template['name'] ?? 'Untitled Template';
 
-                        @php
-                            $displayName = $template['name'] ?? 'Untitled Template';
+                    //remove numbers from the end
+                    $displayName = preg_replace('/\s*\d+$/', '', $displayName);
 
-                            //remove numbers from the end
-                            $displayName = preg_replace('/\s*\d+$/', '', $displayName);
+                    $remove = ['cms', 'template', 'templates', 'default', 'website', 'default-template'];
+                    $filteredCategories = [];
+                    if (!empty($template['categories'])) {
+                        foreach ($template['categories'] as $category) {
+                            if (!in_array(strtolower($category), $remove) && !in_array($category, $filteredCategories)) {
+                                $filteredCategories[] = $category;
+                            }
+                        }
+                    }
+                    $swVisibleCategories = array_slice($filteredCategories, 0, 3);
+                    $swMoreCategories = count($filteredCategories) - count($swVisibleCategories);
 
-                        @endphp
+                    // Stable per-template hue for the no-screenshot placeholder.
+                    $swHue = abs(crc32((string) $template['dir_name'])) % 360;
+                    $swInitial = strtoupper(substr(trim($displayName) !== '' ? trim($displayName) : 'T', 0, 1));
+                @endphp
+                <div class="template-item group"
+                     data-categories="{{ json_encode($template['categories']) }}">
+                    <div class="sw-card">
+                        {{-- Fixed-height preview box so every card is uniform: a tall
+                             screenshot (e.g. Big's full-page capture) is cropped to the
+                             top and pans down on hover; a template with no screenshot
+                             shows a tinted monogram placeholder. --}}
+                        <div class="template-preview {{ empty($template['screenshot']) ? 'is-placeholder' : '' }}"
+                             onclick="installTemplate('{{ $template['dir_name'] }}')"
+                             title="Use {{ $displayName }}"
+                             style="--sw-hue: {{ $swHue }};">
+                            @if(!empty($template['screenshot']))
+                                <img src="{{ $template['screenshot'] }}"
+                                     alt="{{ $template['name'] ?? 'Template' }}"
+                                     loading="lazy"
+                                     decoding="async">
+                            @else
+                                <span class="sw-placeholder" aria-hidden="true">
+                                    <span class="sw-placeholder-bar"><i></i><i></i><i></i></span>
+                                    <span class="sw-placeholder-mark">{{ $swInitial }}</span>
+                                    <span class="sw-placeholder-name">{{ $displayName }}</span>
+                                </span>
+                            @endif
+                        </div>
+                        <div class="template-info">
+                            <h3 class="sw-card-title">{{ $displayName }}</h3>
 
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ $displayName }}</h3>
-                        {{--                                @if(isset($template['description']))--}}
-                        {{--                                    <div class="template-description mb-4">--}}
-                        {{--                                        <p class="text-sm text-gray-600 line-clamp-2">{{ $template['description'] }}</p>--}}
-                        {{--                                    </div>--}}
-                        {{--                                @endif--}}
-
-                        @if(!empty($template['categories']))
-                            <div class="template-categories mb-4">
-                                <div class="flex flex-wrap gap-1">
-                                    @php
-                                        $remove = ['cms', 'template', 'templates', 'default', 'website', 'default-template'];
-                                        $filteredCategories = [];
-                                        foreach($template['categories'] as $category) {
-                                            if(!in_array(strtolower($category), $remove)) {
-                                                $filteredCategories[] = $category;
-                                            }
-                                        }
-                                    @endphp
-                                    @foreach($filteredCategories as $category)
-                                        <label
-                                            class="live-edit-label !font-thin">{{ $category }}{{ !$loop->last ? ', ' : '' }}</label>
+                            @if(!empty($swVisibleCategories))
+                                <div class="template-categories">
+                                    @foreach($swVisibleCategories as $category)
+                                        <span class="sw-chip">{{ $category }}</span>
                                     @endforeach
+                                    @if($swMoreCategories > 0)
+                                        <span class="sw-chip sw-chip-more">+{{ $swMoreCategories }}</span>
+                                    @endif
                                 </div>
-                            </div>
-                        @endif
+                            @endif
 
-                        <button
-                            type="button"
-                            class="use-template-btn btn btn-outline-dark w-full hover:bg-gray-800 text-black hover:text-white py-2.5 px-4 rounded-lg transition-colors duration-200 transform hover:scale-[1.02] shadow-sm flex items-center justify-center"
-                            data-mw-action="install-template"
-                            data-mw-template="{{ $template['dir_name'] }}">
-                            <span>Use this template</span>
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                 class="h-5 w-5 ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
-                        </button>
+                            <button
+                                type="button"
+                                class="use-template-btn"
+                                data-mw-action="install-template"
+                                data-mw-template="{{ $template['dir_name'] }}">
+                                <span>Use this template</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -329,6 +355,29 @@
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelector('.category-filter').classList.add('bg-gray-100', 'text-gray-900');
 
+            // Category pills: collapse to a few rows and offer a "show all"
+            // toggle only when the list actually overflows.
+            var swPills = document.getElementById('sw-pills');
+            var swPillsToggle = document.getElementById('sw-pills-toggle');
+            if (swPills && swPillsToggle) {
+                var swSyncPillsToggle = function () {
+                    var expanded = swPills.classList.contains('is-expanded');
+                    var overflows = swPills.scrollHeight > swPills.clientHeight + 4;
+                    swPillsToggle.style.display = (expanded || overflows) ? '' : 'none';
+                    swPills.classList.toggle('has-overflow', !expanded && overflows);
+                };
+                swPillsToggle.addEventListener('click', function () {
+                    var expanded = swPills.classList.toggle('is-expanded');
+                    swPillsToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    swPillsToggle.classList.toggle('is-expanded', expanded);
+                    swPillsToggle.querySelector('.sw-pills-toggle-label').textContent =
+                        expanded ? 'Show fewer categories' : 'Show all categories';
+                    swSyncPillsToggle();
+                });
+                window.addEventListener('resize', swSyncPillsToggle);
+                swSyncPillsToggle();
+            }
+
             // Wire the primary "Use this template" CTA. It was refactored to a
             // data-mw-action + delegated listener that was supposed to live in a
             // setup-wizard.js — but that file is not loaded here, so the button was
@@ -371,109 +420,542 @@
     </script>
 
     <style>
-        /* You can keep this section for compatibility with existing styles */
-        .templates-wrapper {
-            padding: 20px;
+        /* Setup wizard - page-scoped styles. Everything is written here (not as
+           utility classes) because the pre-built install.css bundle only ships
+           the utilities that existed at build time. */
+        .sw-body {
+            margin: 0;
+            background: #f5f7fb;
+        }
+
+        .sw-page {
+            --sw-primary: #0d6efd;
+            --sw-primary-dark: #0b5ed7;
+            --sw-primary-soft: #e7f0ff;
+            --sw-ink: #182433;
+            --sw-muted: #5b6676;
+            --sw-line: #e3e8ef;
+            --sw-surface: #ffffff;
+            display: block;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            color: var(--sw-ink);
+            background:
+                radial-gradient(900px 420px at 50% -120px, rgba(13, 110, 253, 0.13), rgba(13, 110, 253, 0) 70%),
+                #f5f7fb;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .sw-page *,
+        .sw-page *::before,
+        .sw-page *::after {
+            box-sizing: border-box;
+        }
+
+        .sw-page .templates-wrapper {
+            max-width: 1400px;
             margin: 0 auto;
+            padding: 56px 32px 96px;
         }
 
         .hidden {
             display: none !important;
         }
 
-        .templates-container {
-            gap: 20px;
+        /* ---------- Hero ---------- */
+        .sw-hero {
+            max-width: 720px;
+            margin: 0 auto 36px;
+            text-align: center;
         }
 
-        .template-item {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            overflow: hidden;
-            transition: all 0.3s ease;
+        .sw-hero-logo {
             display: block;
+            height: 34px;
+            width: auto;
+            max-width: 200px;
+            margin: 0 auto 28px;
+            object-fit: contain;
+        }
+
+        .sw-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--sw-primary-soft);
+            color: var(--sw-primary-dark);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            letter-spacing: .01em;
+        }
+
+        .sw-eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2fb344;
+            box-shadow: 0 0 0 3px rgba(47, 179, 68, 0.2);
+        }
+
+        .sw-page .sw-title {
+            margin: 20px 0 14px;
+            font-size: 44px;
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--sw-ink);
+        }
+
+        .sw-page .sw-subtitle {
+            margin: 0 auto;
+            max-width: 600px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--sw-muted);
+        }
+
+        .sw-page .sw-meta {
+            margin: 18px 0 0;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 14px;
+            color: var(--sw-muted);
+        }
+
+        .sw-page .sw-meta strong {
+            color: var(--sw-ink);
+            font-weight: 700;
+        }
+
+        /* ---------- Category pills ---------- */
+        .sw-filters {
+            max-width: 1120px;
+            margin: 0 auto 40px;
+            text-align: center;
+        }
+
+        .sw-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-height: 88px; /* two rows of 40px pills + gap */
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sw-pills.is-expanded {
+            max-height: none;
+        }
+
+        .sw-page .category-filter {
+            appearance: none;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            margin: 0;
+            padding: 0 16px;
+            border: 1px solid var(--sw-line);
+            border-radius: 999px !important; /* admin theme forces a button radius */
+            background: var(--sw-surface);
+            color: #3b4656;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1;
+            letter-spacing: 0;
+            text-transform: none;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(24, 36, 51, 0.04);
+            transform: none;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+        }
+
+        .sw-page .category-filter:hover {
+            border-color: #b9d3fe;
+            background: #f3f8ff;
+            color: var(--sw-primary-dark);
+            transform: none;
+        }
+
+        .sw-page .category-filter:focus-visible,
+        .sw-page .sw-pills-toggle:focus-visible,
+        .sw-page .use-template-btn:focus-visible {
+            outline: 3px solid rgba(13, 110, 253, 0.35);
+            outline-offset: 2px;
+        }
+
+        .sw-page .category-filter.active,
+        .sw-page .category-filter.active:hover {
+            background: var(--sw-primary);
+            border-color: var(--sw-primary);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.28);
+        }
+
+        .sw-page .sw-pills-toggle {
+            appearance: none;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+            margin: 10px 0 0;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 999px !important;
+            background: transparent;
+            color: var(--sw-primary);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sw-page .sw-pills-toggle:hover {
+            background: var(--sw-primary-soft);
+        }
+
+        .sw-page .sw-pills-toggle.is-expanded svg {
+            transform: rotate(180deg);
+        }
+
+        /* ---------- Grid ---------- */
+        .sw-page .templates-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+        }
+
+        /* .template-item keeps display:block - filterTemplates() sets it inline. */
+        .sw-page .template-item {
+            display: block;
+            min-width: 0;
+            margin: 0;
             opacity: 1;
             transform: scale(1);
+            transition: opacity .25s ease, transform .25s ease;
         }
 
-        .template-item:hover {
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        .sw-page .template-item.opacity-0 {
+            opacity: 0;
         }
 
-        .template-preview {
-            width: 100%;
-            height: 350px;
-            background-size: cover;
-            background-position: top center;
-            background-repeat: no-repeat;
-            transition: background-position 3s ease-in-out;
+        .sw-page .template-item.scale-95 {
+            transform: scale(.95);
         }
 
-        .template-preview:hover {
-            background-position: bottom center;
-        }
-
-        .template-info {
-            border-top: 1px solid #9d9d9d;
-            padding: 20px;
-        }
-
-        .template-info h3 {
-            margin: 0 0 15px 0;
-            font-size: 16px;
-        }
-
-        /* Line clamp for description */
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
+        .sw-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--sw-surface);
+            border: 1px solid var(--sw-line);
+            border-radius: 16px;
             overflow: hidden;
+            box-shadow: 0 1px 2px rgba(24, 36, 51, 0.04), 0 2px 8px rgba(24, 36, 51, 0.04);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
         }
 
-        /* Active category style - enhanced */
-        .category-filter.active {
-            background-color: #f3f4f6;
-            color: #111827;
-            font-weight: 600;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        .template-item:hover .sw-card,
+        .template-item:focus-within .sw-card {
+            transform: translateY(-4px);
+            border-color: #b9d3fe;
+            box-shadow: 0 2px 4px rgba(24, 36, 51, 0.04), 0 18px 40px rgba(24, 36, 51, 0.12);
         }
 
-        /* Add hover effect for sidebar items */
-        .category-filter {
+        .sw-page .template-preview {
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 220px;
+            flex: 0 0 auto;
             overflow: hidden;
+            cursor: pointer;
+            background: #eef2f7;
+            border-bottom: 1px solid var(--sw-line);
         }
 
-        .category-filter:hover {
+        .sw-page .template-preview img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: object-position 3s ease-in-out;
+        }
+
+        /* Tall full-page screenshots pan down on hover for a quick look. */
+        .template-item:hover .template-preview img {
+            object-position: bottom center;
+        }
+
+        /* No-screenshot placeholder: a tinted "mini browser" tile. */
+        .sw-page .template-preview.is-placeholder {
+            background: linear-gradient(135deg,
+                hsl(var(--sw-hue, 215) 80% 96%) 0%,
+                hsl(calc(var(--sw-hue, 215) + 30) 75% 90%) 100%);
+        }
+
+        .sw-placeholder {
+            position: absolute;
+            inset: 22px 28px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding-top: 22px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 10px 30px hsl(var(--sw-hue, 215) 45% 40% / 0.14);
+        }
+
+        .sw-placeholder-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 10px;
+            border-bottom: 1px solid hsl(var(--sw-hue, 215) 40% 90%);
+        }
+
+        .sw-placeholder-bar i {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: hsl(var(--sw-hue, 215) 45% 80%);
+        }
+
+        .sw-placeholder-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: hsl(var(--sw-hue, 215) 65% 48%);
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1;
+            box-shadow: 0 6px 14px hsl(var(--sw-hue, 215) 65% 48% / 0.3);
+        }
+
+        .sw-placeholder-name {
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: hsl(var(--sw-hue, 215) 30% 30%);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .01em;
+        }
+
+        .sw-page .template-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            gap: 12px;
+            padding: 20px;
+            border-top: 0;
+        }
+
+        .sw-page .sw-card-title {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.3;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--sw-ink);
+            overflow-wrap: anywhere;
+        }
+
+        .sw-page .template-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .sw-chip {
+            display: inline-flex;
+            align-items: center;
+            max-width: 100%;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f1f4f8;
+            color: #4a5567;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sw-chip-more {
+            background: transparent;
+            border: 1px solid var(--sw-line);
+            color: var(--sw-muted);
+        }
+
+        .sw-page .use-template-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            margin: auto 0 0; /* pin to the card bottom so rows line up */
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: 10px !important;
+            background: var(--sw-primary-soft);
+            color: var(--sw-primary-dark);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+        }
+
+        .sw-page .use-template-btn svg {
+            flex: 0 0 auto;
+            transition: transform .18s ease;
+        }
+
+        .template-item:hover .use-template-btn:not(:disabled),
+        .sw-page .use-template-btn:hover:not(:disabled),
+        .sw-page .use-template-btn:focus-visible:not(:disabled) {
+            background: var(--sw-primary);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.3);
+        }
+
+        .sw-page .use-template-btn:hover:not(:disabled) {
+            background: var(--sw-primary-dark);
+        }
+
+        .template-item:hover .use-template-btn:not(:disabled) svg {
             transform: translateX(3px);
         }
 
-        .top-5 {
-            top: 20px !important;
+        .sw-page .use-template-btn:disabled,
+        .sw-page .use-template-btn.cursor-not-allowed {
+            cursor: not-allowed;
+            opacity: .5;
+            box-shadow: none;
         }
 
-        .template-categories {
-            label {
-                font-weight: 400 !important;
+        /* Touch devices have no hover: show the solid primary CTA up front. */
+        @media (hover: none) {
+            .sw-page .use-template-btn {
+                background: var(--sw-primary);
+                color: #ffffff;
             }
         }
 
-        .use-template-btn {
-            &:hover:not(:disabled) {
-                background-color: #1f2937 !important;
-                color: #ffffff !important;
-            }
+        /* ---------- Installing overlay ---------- */
+        .sw-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(240, 245, 252, 0.82);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
 
-            &:disabled {
-                cursor: not-allowed !important;
-                transform: none !important;
-            }
+        .sw-overlay-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px 32px;
+            border: 1px solid var(--sw-line);
+            border-radius: 20px;
+            background: #ffffff;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(24, 36, 51, 0.18), 0 4px 12px rgba(24, 36, 51, 0.06);
+            animation: sw-pop .25s ease-out;
+        }
 
-            svg {
-                &:hover {
-                    fill: #ffffff !important;
-                }
-            }
+        .sw-spinner {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            border: 5px solid var(--sw-primary-soft);
+            border-top-color: var(--sw-primary);
+            animation: spin .9s linear infinite;
+        }
+
+        .sw-page .sw-overlay-title {
+            margin: 0 0 8px;
+            font-size: 22px;
+            line-height: 1.3;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--sw-ink);
+        }
+
+        .sw-page .sw-overlay-status {
+            margin: 0;
+            min-height: 24px;
+            font-size: 16px;
+            line-height: 1.5;
+            font-weight: 500;
+            color: var(--sw-primary-dark);
+        }
+
+        .sw-progress {
+            position: relative;
+            height: 6px;
+            margin: 24px 0 18px;
+            border-radius: 999px;
+            background: var(--sw-primary-soft);
+            overflow: hidden;
+        }
+
+        .sw-progress span {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 40%;
+            border-radius: 999px;
+            background: var(--sw-primary);
+            animation: sw-progress 1.6s ease-in-out infinite;
+        }
+
+        .sw-page .sw-overlay-note {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--sw-muted);
         }
 
         .animate-spin {
@@ -486,6 +968,102 @@
             }
             to {
                 transform: rotate(360deg);
+            }
+        }
+
+        @keyframes sw-progress {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(250%);
+            }
+        }
+
+        @keyframes sw-pop {
+            from {
+                transform: translateY(8px) scale(.98);
+            }
+            to {
+                transform: none;
+            }
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .sw-page .templates-wrapper {
+                padding: 44px 24px 72px;
+            }
+
+            .sw-page .sw-title {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .sw-page .templates-wrapper {
+                padding: 32px 16px 56px;
+            }
+
+            .sw-hero {
+                margin-bottom: 28px;
+            }
+
+            .sw-hero-logo {
+                height: 28px;
+                margin-bottom: 20px;
+            }
+
+            .sw-page .sw-title {
+                margin-top: 16px;
+                font-size: 30px;
+                letter-spacing: -0.02em;
+            }
+
+            .sw-page .sw-subtitle {
+                font-size: 16px;
+            }
+
+            .sw-filters {
+                margin-bottom: 28px;
+            }
+
+            /* 44px tap targets; three rows visible before "show all". */
+            .sw-page .category-filter {
+                min-height: 44px;
+            }
+
+            .sw-pills {
+                max-height: 148px;
+            }
+
+            .sw-page .templates-container {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 20px;
+            }
+
+            .sw-page .use-template-btn {
+                min-height: 48px;
+            }
+
+            .sw-overlay-card {
+                padding: 32px 22px 26px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sw-page .template-preview img,
+            .sw-card,
+            .sw-page .template-item {
+                transition: none;
+            }
+
+            .template-item:hover .sw-card {
+                transform: none;
+            }
+
+            .sw-progress span {
+                animation-duration: 3s;
             }
         }
     </style>
