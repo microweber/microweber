@@ -90,10 +90,17 @@ class DatabaseSave
         }
 
 
-        $product = Product::where('title', $productData['title'])->first();
+        // Harden against malformed catalog entries: a priced item with no
+        // title would otherwise throw "Undefined array key" and abort the
+        // whole default-content import for the template.
+        $productTitle = (isset($productData['title']) && $productData['title'] !== '')
+            ? $productData['title']
+            : 'Untitled product';
+
+        $product = Product::where('title', $productTitle)->first();
         if ($product == null) {
             $product = new Product();
-            $product->title = $productData['title'];
+            $product->title = $productTitle;
             $product->parent = $shopPage->id;
         }
 
@@ -123,7 +130,7 @@ class DatabaseSave
             $product->description = $productData['description'];
         }
 
-        $product->price = $productData['price'];
+        $product->price = $productData['price'] ?? 0;
 
         if (isset($productData['content_data']) && !empty($productData['content_data'])) {
             $product->setContentData($productData['content_data']);
@@ -138,10 +145,14 @@ class DatabaseSave
         if (isset($productData['variants']) && !empty($productData['variants'])) {
             foreach ($productData['variants'] as $variantData) {
 
-                $productVariant = ProductVariant::where('title', $variantData['title'])->where('parent', $product->id)->first();
+                $variantTitle = (isset($variantData['title']) && $variantData['title'] !== '')
+                    ? $variantData['title']
+                    : 'Untitled variant';
+
+                $productVariant = ProductVariant::where('title', $variantTitle)->where('parent', $product->id)->first();
                 if ($productVariant == null) {
                     $productVariant = new ProductVariant();
-                    $productVariant->title = $variantData['title'];
+                    $productVariant->title = $variantTitle;
                     $productVariant->parent = $product->id;
                 }
 
@@ -152,7 +163,7 @@ class DatabaseSave
                     $productVariant->description = $variantData['description'];
                 }
 
-                $productVariant->price = $variantData['price'];
+                $productVariant->price = $variantData['price'] ?? 0;
 
                 if (isset($variantData['content_data']) && !empty($variantData['content_data'])) {
                     $productVariant->setContentData($variantData['content_data']);

@@ -100,10 +100,24 @@ trait TaggableTrait
         static::saving(function ($model) {
             // append tags to content
 
+            // `tagged` is the pivot RELATION, never a column. A content-restore
+            // backup can carry a scalar `tagged` key that gets set as a model
+            // attribute and shadows the tagged() relation — making $this->tagged
+            // a string, which fatals vendor tagNames()/untag()/tagSlugs() on
+            // ->map(). Strip it up front (it must never persist or shadow).
+            if (array_key_exists('tagged', $model->attributes)) {
+                unset($model->attributes['tagged']);
+            }
 
             if (isset($model->attributes['tags'])) {
                 $tags = $model->attributes['tags'];
 
+                // Remove the raw 'tags' string attribute up front so it cannot
+                // shadow the `tags` Eloquent accessor when untag()/tagNames()
+                // run during this same save. The content-restore import path
+                // sets `tags` as a plain string; left in place it makes
+                // $this->tags a string and untag() fatals on ->map().
+                unset($model->attributes['tags']);
 
                 //parse_str($model->attributes['tags'],$tags);
                 if (is_string($tags)) {
@@ -155,10 +169,31 @@ trait TaggableTrait
 
     }
 
+    /**
+     * Resolve the `tagged` relation as a Collection, defensively.
+     *
+     * During a content-restore import, a scalar `tagged`/`tags` value from the
+     * backup can be set as a model attribute and shadow the tagged() relation,
+     * making $this->tagged a string. That would fatal any accessor doing
+     * ->map() on it. When we detect a scalar shadow we query the real relation
+     * (or an empty collection for an unsaved row) instead.
+     */
+    protected function taggedCollectionSafe()
+    {
+        $attr = $this->attributes['tagged'] ?? null;
+        if ($attr !== null && !($attr instanceof \Illuminate\Support\Collection)) {
+            return $this->getKey() ? $this->tagged()->getResults() : collect();
+        }
+
+        $val = $this->getRelationValue('tagged');
+
+        return $val instanceof \Illuminate\Support\Collection ? $val : collect();
+    }
+
     public function getTagNamesAttribute()
     {
-        return $this->tagged->map(function (Tagged $item) {
-            if (isset($item->tag_name)) {
+        return $this->taggedCollectionSafe()->map(function ($item) {
+            if (is_object($item) && isset($item->tag_name)) {
                 return $item->tag_name;
             }
         })->toArray();
@@ -175,8 +210,8 @@ trait TaggableTrait
     public function getTagsAttribute()
     {
 
-        return $this->tagged->map(function (Tagged $item) {
-            if (isset($item->tag_slug)) {
+        return $this->taggedCollectionSafe()->map(function ($item) {
+            if (is_object($item) && isset($item->tag_slug)) {
                 return $item;
             }
         });
