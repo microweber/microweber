@@ -1418,8 +1418,21 @@ function MwAi() {
                 const text = (args && typeof args.text !== 'undefined') ? String(args.text) : '';
                 if (!selector) { return { ok: false, message: 'no selector' }; }
                 const doc = api.canvasDocument();
-                const el = doc.querySelector(selector);
-                if (!el) { return { ok: false, message: 'no element for ' + selector }; }
+                let el = doc.querySelector(selector);
+                let relaxed = false;
+                if (!el && selector.indexOf('>') !== -1) {
+                    // The model frequently emits an over-strict direct-child chain
+                    // (e.g. ".row.text-center > p") when the target is nested one
+                    // level deeper than it guessed — the exact selector then misses.
+                    // Relax every ">" to a descendant combinator, but accept the
+                    // match ONLY when it resolves to exactly one element, so a loose
+                    // selector can never silently edit the WRONG node.
+                    const loose = selector.replace(/\s*>\s*/g, ' ');
+                    let cand = null;
+                    try { cand = doc.querySelectorAll(loose); } catch (e) { cand = null; }
+                    if (cand && cand.length === 1) { el = cand[0]; relaxed = true; }
+                }
+                if (!el) { return { ok: false, message: 'no element for ' + selector + ' (a descendant-combinator relax was tried too and did not resolve to a single element). Call get_dom to re-read the module\'s CURRENT structure and copy a selector that exists.' }; }
                 // A navigation menu is a DB-backed module — a DOM text edit is thrown
                 // away on the next render. Redirect to edit_menu_item so it persists.
                 const menu = api.menuTargetInfo(el);
@@ -1439,7 +1452,7 @@ function MwAi() {
                 }
                 el.textContent = text;
                 try { mw.top().app.registerChangedState(el); } catch (e) {}
-                return { ok: true, message: 'text updated' };
+                return { ok: true, message: relaxed ? 'text updated (matched via relaxed selector)' : 'text updated' };
             },
 
             set_image: function(args, api) {
