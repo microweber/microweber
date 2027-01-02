@@ -1480,6 +1480,7 @@ export class MwAiConversation extends MicroweberBaseClass {
         let navigated = false;
         let visualEdit = false;
         let wroteEdit = false; // did the model call a real WRITE tool (not just read)?
+        const failedEdits = []; // WRITE edits that hit NO element (selector miss) — fed back for one correction pass
         const WRITE_TOOLS = ['apply_css','set_css_var','set_text','set_image','set_link','add_section',
             'insert_module','insert_layout','delete_element','move_element','duplicate_element',
             'add_menu_item','edit_menu_item','set_module_option','add_form_field','set_custom_field',
@@ -1529,6 +1530,21 @@ export class MwAiConversation extends MicroweberBaseClass {
                             visualEdit = true;
                         }
                         if (edit && WRITE_TOOLS.indexOf(edit.tool) !== -1 && result && result.ok !== false) { wroteEdit = true; }
+                        // Collect recoverable selector-miss failures so the turn can
+                        // feed them back once (the model is told "OK" server-side and
+                        // never sees these ✗, so it won't self-correct otherwise).
+                        // Gate on the selector-miss message (covers set_text, edit_html,
+                        // set_image, set_link, set_icon, …) rather than WRITE_TOOLS —
+                        // edit_html is NOT in WRITE_TOOLS yet is the #1 miss. Exclude
+                        // read tools (get_*) whose miss is not something to re-apply.
+                        if (edit && edit.tool && edit.tool.indexOf('get_') !== 0 && result && result.ok === false
+                            && /no element for|was not found inside/i.test(String(result.message || ''))) {
+                            const m = String(result.message || '');
+                            const sel = (edit.args && (edit.args.selector || edit.args.target)) ? String(edit.args.selector || edit.args.target) : '';
+                            if (sel && !failedEdits.some(function (f) { return f.tool === edit.tool && f.selector === sel; })) {
+                                failedEdits.push({ tool: edit.tool, selector: sel, message: m });
+                            }
+                        }
                         self.addEdit(editsWrap, edit, result);
                     },
                     onError(msg) {
@@ -1571,6 +1587,21 @@ export class MwAiConversation extends MicroweberBaseClass {
                     await this.retryNoWrite(editsWrap, turn);
                 } finally {
                     this._noWriteRetry = false;
+                }
+            }
+
+            // Selector-miss FEEDBACK pass. The server tools always return "OK", so
+            // the model never sees that a batch of set_text/edit_html hit no element
+            // (the classic "I invented .pizza-hero and edited it" cascade). If any
+            // write edit this turn missed its selector, feed the misses back ONCE so
+            // the model re-reads the DOM and re-targets real selectors. Runs before
+            // verification so the screenshot self-check sees the corrected page.
+            if (failedEdits.length && !navigated && !this._verifying && !this._failFixRetry && this.settings.canvas !== false) {
+                this._failFixRetry = true;
+                try {
+                    await this.retryFailedEdits(editsWrap, turn, failedEdits);
+                } finally {
+                    this._failFixRetry = false;
                 }
             }
 
@@ -1630,6 +1661,66 @@ export class MwAiConversation extends MicroweberBaseClass {
             + '(e.g. --mw-primary-color, --mw-btn-background-color, --mw-btn-secondary-background-color, '
             + '--mw-link-color, --mw-heading-color, --mw-background-color, --mw-footer-background-color) '
             + 'and apply_css for anything else. Emit the tool calls now; do not reply with prose only.';
+        try {
+            const done = await MwAi().agentChatStream(msg, {
+                chat_id: this.chatId || undefined,
+                content_id: this.settings.contentId || undefined,
+            }, {
+                onStart(data) { if (data && data.chat_id) { self._rememberChat(data.chat_id); } },
+                onTool(edit, result) {
+                    if (edit && edit.tool === 'offer_choices') { return; }
+                    wrote = true;
+                    self._dirty = true;
+                    self.addEdit(editsWrap, edit, result);
+                },
+                onError(msg2) { self.addEdit(editsWrap, { tool: 'error' }, { ok: false, message: msg2 }); },
+                onDone(data) { if (data && data.chat_id) { self._rememberChat(data.chat_id); } }
+            });
+            if (wrote) {
+                try { MwAi().saveCanvas(); self._dirty = false; } catch (e) {}
+                const extra = (done && done.response) ? done.response : '';
+                if (extra) {
+                    const b = document.createElement('div');
+                    b.className = 'mw-ai-conv-msg-bubble mw-ai-md';
+                    b.innerHTML = this.renderMarkdown(extra);
+                    turn.appendChild(b);
+                }
+            }
+        } catch (e) {
+            self.addEdit(editsWrap, { tool: 'error' }, { ok: false, message: String(e && e.message || e) });
+        } finally {
+            this._verifying = false;
+            this.scrollDown();
+        }
+        return wrote;
+    }
+
+    // Some write edits this turn hit NO element (the model invented selectors /
+    // targeted a class a silently-failed structural edit never created). The
+    // server told the model "OK" for each, so it cannot self-correct. Feed the
+    // misses back ONCE: list the dead selectors and force a get_dom + re-apply on
+    // selectors that actually exist. Applies returned edits into the same turn.
+    async retryFailedEdits(editsWrap, turn, failedEdits) {
+        const self = this;
+        this._verifying = true; // reuse the guard so nested loops don't fire
+        const note = document.createElement('div');
+        note.className = 'mw-ai-conv-edit';
+        note.textContent = '↻ ' + mw.lang('Some edits hit no element — re-targeting');
+        editsWrap.appendChild(note);
+        this.scrollDown();
+        let wrote = false;
+        const list = failedEdits.slice(0, 12).map(function (f) {
+            return '- ' + f.tool + ' ' + f.selector + ' → ' + f.message;
+        }).join('\n');
+        const msg = 'STOP — ' + failedEdits.length + ' of your last edits hit NO element and changed '
+            + 'nothing (the tools reported "OK" to you, but on the live page these selectors matched '
+            + 'no element, so the change did not happen):\n' + list + '\n\n'
+            + 'These selectors DO NOT EXIST — you likely invented class names (e.g. .pizza-hero, '
+            + '.pizza-features, .pizza-cta) or targeted a class a failed structural edit never added. '
+            + 'Call get_dom NOW to read the page\'s CURRENT markup, then re-apply each of those changes '
+            + 'targeting a selector that ACTUALLY EXISTS in that markup (the real tags/ids/classes the '
+            + 'starter ships — e.g. the hero h1/.display-4/.lead, each .col-md-4 h3 and p, the .btn). '
+            + 'Do not invent classes; edit the existing elements in place. Emit the tool calls now.';
         try {
             const done = await MwAi().agentChatStream(msg, {
                 chat_id: this.chatId || undefined,
