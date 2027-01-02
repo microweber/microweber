@@ -168,8 +168,8 @@ html.dark .mw-ai-conv-empty-title{ color:#e8eaed; }
 html.dark .mw-ai-conv-suggest button{ background:#ffffff08; border-color:#ffffff1a; }
 html.dark .mw-ai-conv-suggest button:hover{ background:#ffffff14; border-color:#ffffff2e; }
 
-.mw-ai-conv-typing{ display:inline-flex; align-items:center; gap:4px; padding:12px 14px; }
-.mw-ai-conv-typing-label{ font-size:13px; color:#6b7280; font-weight:600; margin-right:6px; }
+.mw-ai-conv-typing{ display:inline-flex; flex-wrap:nowrap; align-items:center; gap:4px; padding:12px 14px; max-width:none; }
+.mw-ai-conv-typing-label{ flex:0 0 auto; white-space:nowrap; font-size:13px; color:#6b7280; font-weight:600; margin-right:6px; }
 .mw-ai-conv-typing span{
     width:7px; height:7px; border-radius:50%; background:#9aa3af; animation:mwAiBlink 1.2s infinite both;
 }
@@ -1792,7 +1792,10 @@ export class MwAiConversation extends MicroweberBaseClass {
 
         const verifyMsg = "CRITIQUE your last change like a HARSH design reviewer who assumes it is broken. "
             + "The attached screenshot is EXACTLY how the page looks now — judge only what you SEE, and be "
-            + "honest. Check, in order: (1) IS THE PAGE EMPTY OR BROKEN? Did content disappear — is the page "
+            + "honest. FIRST, IGNORE THE EDITOR UI: the block/layout handles, the grey '+' / 'Add Layout' "
+            + "bars and ghost strips, the selection outlines and any toolbar are part of the EDITOR, NOT the "
+            + "page — they vanish on the published site. NEVER restyle, recolour, move, delete or comment on "
+            + "them; style only the real page content. Check, in order: (1) IS THE PAGE EMPTY OR BROKEN? Did content disappear — is the page "
             + "now mostly blank/coloured bands with no visible hero, text or sections? If the content is gone "
             + "or collapsed, your last change broke it — you MUST fix or REVERT it. (2) READABILITY: is any "
             + "text invisible or low-contrast (nearly the same colour as its background)? Every text colour "
@@ -1849,7 +1852,10 @@ export class MwAiConversation extends MicroweberBaseClass {
         this._verifying = true;
         const self = this;
         const compareMsg = "You are recreating the target design the user pasted earlier in this "
-            + "conversation. The attached screenshot is the CURRENT state of the page. Compare CURRENT "
+            + "conversation. The attached screenshot is the CURRENT state of the page. IGNORE THE EDITOR UI "
+            + "in it — block/layout handles, the grey '+' / 'Add Layout' bars and ghost strips, selection "
+            + "outlines and toolbars are the EDITOR, not the page; they disappear on the published site, so "
+            + "never recreate, restyle or move them. Compare CURRENT "
             + "to that TARGET design and make them match: if a section is MISSING add it (add_section "
             + "with matching css); if colours/spacing/typography/backgrounds differ fix them (apply_css, "
             + "styles are global and must win); if text differs fix it (set_text). Change only what does "
