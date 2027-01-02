@@ -168,7 +168,8 @@ html.dark .mw-ai-conv-empty-title{ color:#e8eaed; }
 html.dark .mw-ai-conv-suggest button{ background:#ffffff08; border-color:#ffffff1a; }
 html.dark .mw-ai-conv-suggest button:hover{ background:#ffffff14; border-color:#ffffff2e; }
 
-.mw-ai-conv-typing{ display:inline-flex; gap:4px; padding:12px 14px; }
+.mw-ai-conv-typing{ display:inline-flex; align-items:center; gap:4px; padding:12px 14px; }
+.mw-ai-conv-typing-label{ font-size:13px; color:#6b7280; font-weight:600; margin-right:6px; }
 .mw-ai-conv-typing span{
     width:7px; height:7px; border-radius:50%; background:#9aa3af; animation:mwAiBlink 1.2s infinite both;
 }
@@ -873,10 +874,16 @@ export class MwAiConversation extends MicroweberBaseClass {
         return s;
     }
 
-    addTyping() {
+    addTyping(label) {
         const t = document.createElement("div");
         t.className = "mw-ai-conv-msg assistant mw-ai-conv-typing-wrap";
-        t.innerHTML = `<div class="mw-ai-conv-typing"><span></span><span></span><span></span></div>`;
+        // An optional label turns the bare three-dot spinner into a captioned
+        // status ("Checking your page…") so a slow post-summary pass reads as a
+        // deliberate final check, not a turn that finished and then hung.
+        const cap = label
+            ? `<span class="mw-ai-conv-typing-label">${mw.lang(label)}</span>`
+            : "";
+        t.innerHTML = `<div class="mw-ai-conv-typing">${cap}<span></span><span></span><span></span></div>`;
         this.thread.appendChild(t);
         this.scrollDown();
         return t;
@@ -1480,6 +1487,7 @@ export class MwAiConversation extends MicroweberBaseClass {
         let navigated = false;
         let visualEdit = false;
         let wroteEdit = false; // did the model call a real WRITE tool (not just read)?
+        let okEditCount = 0; // successful, non-read edits this turn (gate the corrective retry)
         const failedEdits = []; // WRITE edits that hit NO element (selector miss) — fed back for one correction pass
         const WRITE_TOOLS = ['apply_css','set_css_var','set_text','set_image','set_link','add_section',
             'insert_module','insert_layout','delete_element','move_element','duplicate_element',
@@ -1530,6 +1538,12 @@ export class MwAiConversation extends MicroweberBaseClass {
                             visualEdit = true;
                         }
                         if (edit && WRITE_TOOLS.indexOf(edit.tool) !== -1 && result && result.ok !== false) { wroteEdit = true; }
+                        // Count every successful, non-read edit (edit_html included,
+                        // though it is not in WRITE_TOOLS) so a mostly-successful turn
+                        // doesn't trigger the corrective retry for a few stray misses.
+                        if (edit && edit.tool && edit.tool.indexOf('get_') !== 0
+                            && ['offer_choices','reference','vision','verify'].indexOf(edit.tool) === -1
+                            && result && result.ok !== false) { okEditCount++; }
                         // Collect recoverable selector-miss failures so the turn can
                         // feed them back once (the model is told "OK" server-side and
                         // never sees these ✗, so it won't self-correct otherwise).
@@ -1596,7 +1610,13 @@ export class MwAiConversation extends MicroweberBaseClass {
             // write edit this turn missed its selector, feed the misses back ONCE so
             // the model re-reads the DOM and re-targets real selectors. Runs before
             // verification so the screenshot self-check sees the corrected page.
-            if (failedEdits.length && !navigated && !this._verifying && !this._failFixRetry && this.settings.canvas !== false) {
+            //
+            // Only fire when the turn landed NOTHING successfully (okEditCount === 0)
+            // — i.e. a genuine all-miss cascade. A mostly-successful build with a few
+            // stray edit_html misses must NOT spawn a whole second (slow, error-prone)
+            // turn: it reads as "it was done, then it restarted and threw errors".
+            // task-2027-01-02 (user: "its done then makes second turn and has errors").
+            if (okEditCount === 0 && failedEdits.length && !navigated && !this._verifying && !this._failFixRetry && this.settings.canvas !== false) {
                 this._failFixRetry = true;
                 try {
                     await this.retryFailedEdits(editsWrap, turn, failedEdits);
@@ -1767,7 +1787,7 @@ export class MwAiConversation extends MicroweberBaseClass {
 
         this._verifying = true;
         this.addEdit(editsWrap, { tool: "verify" }, { ok: true });
-        const typing = this.addTyping();
+        const typing = this.addTyping("Checking your page…");
         const self = this;
 
         const verifyMsg = "CRITIQUE your last change like a HARSH design reviewer who assumes it is broken. "
