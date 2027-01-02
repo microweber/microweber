@@ -1519,7 +1519,34 @@ function MwAi() {
                     try { mw.top().app.registerChangedState(el); } catch (e) {}
                     return { ok: true, message: 'edited html in ' + selector + ' (whitespace-tolerant match)' };
                 }
-                return { ok: false, message: 'the "find" HTML was not found inside ' + selector + '. It may have ALREADY been changed by an earlier edit this turn — call get_dom to re-read the CURRENT HTML of ' + selector + ' and copy the snippet verbatim (do not paraphrase). For a visible-text change prefer set_text; for styling prefer apply_css.' };
+                // Own-tag fallback. The model frequently passes the element's OWN
+                // opening tag in `find` — e.g. to add a marker class:
+                //   find:    <section class="text-center py-5">
+                //   replace: <section class="text-center py-5 hero-pizza">
+                // That tag is NOT part of innerHTML, so every check above misses it
+                // and the edit fails ("was not found inside"). Retry against the
+                // element's OUTER HTML (which includes its own tag). Exact then
+                // whitespace-tolerant, UNAMBIGUOUS matches only; refuse the page
+                // content region / document root so a bad outer edit can't blow the
+                // page away. Replacing outerHTML detaches `el`, so mark the parent.
+                var isRegion = el.matches && el.matches('.edit[rel][field]');
+                var tagU = (el.tagName || '').toUpperCase();
+                var parentRef = el.parentNode;
+                if (parentRef && !isRegion && tagU !== 'BODY' && tagU !== 'HTML' && tagU !== 'HEAD') {
+                    var outer = String(el.outerHTML);
+                    if (outer.indexOf(find) !== -1 && outer.split(find).length === 2) {
+                        el.outerHTML = outer.split(find).join(replace);
+                        try { mw.top().app.registerChangedState(parentRef); } catch (e) {}
+                        return { ok: true, message: 'edited html in ' + selector + ' (matched the element\'s own tag)' };
+                    }
+                    var outMatches = flexRe ? outer.match(flexRe) : null;
+                    if (outMatches && outMatches.length === 1) {
+                        el.outerHTML = outer.split(outMatches[0]).join(replace);
+                        try { mw.top().app.registerChangedState(parentRef); } catch (e) {}
+                        return { ok: true, message: 'edited html in ' + selector + ' (own tag, whitespace-tolerant)' };
+                    }
+                }
+                return { ok: false, message: 'the "find" HTML was not found inside ' + selector + '. It may have ALREADY been changed by an earlier edit this turn — call get_dom to re-read the CURRENT HTML of ' + selector + ' and copy the snippet verbatim (do not paraphrase). To add a class/attribute to THIS element\'s own tag, pass its exact opening tag as find; for a visible-text change prefer set_text; for styling prefer apply_css.' };
             },
 
             // Surgical CSS edit — find/replace within the accumulated AI design CSS,
